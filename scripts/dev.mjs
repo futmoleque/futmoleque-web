@@ -14,7 +14,8 @@ if (!existsSync(projetoDaApi)) {
 }
 
 const processos = [
-  iniciar('api', 'dotnet', ['run', '--project', projetoDaApi]),
+  // Front__IniciarJunto=false: aqui quem sobe o Vite é este script, não a API.
+  iniciar('api', 'dotnet', ['run', '--project', projetoDaApi], { Front__IniciarJunto: 'false' }),
   iniciar('web', process.execPath, [resolve(raiz, 'node_modules/vite/bin/vite.js'), ...process.argv.slice(2)]),
 ]
 let encerrando = false
@@ -22,8 +23,8 @@ let encerrando = false
 process.on('SIGINT', () => encerrar(0))
 process.on('SIGTERM', () => encerrar(0))
 
-function iniciar(nome, comando, argumentos) {
-  const processo = spawn(comando, argumentos, { cwd: raiz, stdio: 'inherit' })
+function iniciar(nome, comando, argumentos, ambiente = {}) {
+  const processo = spawn(comando, argumentos, { cwd: raiz, stdio: 'inherit', env: { ...process.env, ...ambiente } })
   processo.on('error', (erro) => {
     console.error(`\n[${nome}] não iniciou: ${erro.message}`)
     encerrar(1)
