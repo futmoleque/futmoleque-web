@@ -621,6 +621,32 @@ code {
   font-size: clamp(2rem, min(5vw, 7vh), 3.75rem);
 }
 
+/* Nas telas de conta o fundo listrado cobre a página toda; o hero fica sem caixa própria. */
+.principal:has(.tela-conta) {
+  --veu: linear-gradient(to bottom, rgb(5 8 13 / 0.2), rgb(5 8 13 / 0.85) 55%, var(--fundo-escuro) 85%);
+  background:
+    var(--veu),
+    repeating-linear-gradient(90deg, var(--azul) 0 3.5rem, var(--azul-escuro) 3.5rem 7rem);
+  background-color: var(--fundo-escuro);
+}
+
+.layout:has(.tela-conta) .rodape {
+  color: var(--texto-sobre-escuro);
+  background: var(--fundo-escuro);
+}
+
+.layout:has(.tela-conta) .rodape__barra {
+  border-top-color: rgb(199 210 227 / 0.15);
+}
+
+.layout:has(.tela-conta) .rodape strong {
+  color: var(--fundo);
+}
+
+.tela-conta .tela-conta__hero {
+  background: none;
+}
+
 .tela-conta__cartao {
   align-self: center;
   justify-self: center;
