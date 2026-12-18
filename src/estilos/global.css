@@ -1,0 +1,87 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--fonte);
+  line-height: 1.5;
+  color: var(--texto);
+  background: var(--fundo-suave);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0 0 var(--espaco-3);
+  line-height: 1.2;
+  color: var(--texto-forte);
+}
+
+a {
+  color: var(--azul);
+}
+
+a:hover {
+  color: var(--azul-escuro);
+}
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.conteudo {
+  width: 100%;
+  max-width: var(--largura-max);
+  margin: 0 auto;
+  padding: 0 var(--espaco-3);
+}
+
+.topo {
+  background: var(--fundo-escuro);
+  color: var(--texto-sobre-escuro);
+}
+
+.topo__barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  min-height: 3.5rem;
+}
+
+.marca {
+  font-weight: 800;
+  font-size: 1.25rem;
+  color: var(--fundo);
+  text-decoration: none;
+}
+
+.marca:hover {
+  color: var(--amarelo);
+}
+
+.principal {
+  flex: 1;
+  padding-block: var(--espaco-5);
+}
+
+.cartao {
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: var(--espaco-4);
+  background: var(--fundo);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+}
+
+.rodape {
+  padding-block: var(--espaco-3);
+  background: var(--superficie-escura);
+  color: var(--texto-sobre-escuro);
+  font-size: 0.875rem;
+}
