@@ -22,4 +22,6 @@ npm test         # Vitest
 npm run build
 ```
 
-Estrutura: `src/paginas` (uma tela por arquivo), `src/layout`, `src/estilos` (`variaveis.css` com a paleta; use sempre as variáveis).
+Estrutura: `src/paginas` (uma tela por arquivo), `src/layout`, `src/componentes`, `src/sessao` (JWT e perfil com TanStack Query), `src/estilos` (`variaveis.css` com a paleta; use sempre as variáveis) e `src/api`.
+
+Cliente da API: `src/api/esquema.ts` é gerado do contrato (`futmoleque-api/contrato/openapi.json`, clone ao lado) com `npm run gerar:api`; não edite à mão. A URL da API vem de `VITE_API_URL` (padrão http://localhost:5000).
