@@ -25,7 +25,9 @@ export default function TelaDeConta({ hero = heroDaConta, children }: { hero?: H
   return (
     <div className="conteudo pagina">
       <div className="tela-conta">
-        <Hero {...hero} className="tela-conta__hero" />
+        <aside className="hero tela-conta__hero">
+          <Hero {...hero} />
+        </aside>
         <div className="tela-conta__cartao">{children}</div>
       </div>
     </div>

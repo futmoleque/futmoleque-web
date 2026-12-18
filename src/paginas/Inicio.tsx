@@ -3,74 +3,74 @@ import Hero from '../componentes/Hero.tsx'
 import { usePerfil } from '../sessao/sessao.ts'
 
 const passos = [
-  { selo: 'Grupo', titulo: 'Monte o grupo', texto: 'Crie o grupo e mande o código de convite para a turma.' },
-  { selo: 'Jogo', titulo: 'Marque o jogo', texto: 'Cada um confirma presença e você sabe quem vem.' },
-  { selo: 'Pós-jogo', titulo: 'Lance os números', texto: 'Gols e assistências de cada jogador, logo depois da partida.' },
-  { selo: 'Votação', titulo: 'Eleja o melhor', texto: 'Votação de 24 h para o melhor da partida e ranking do grupo.' },
+  { selo: 'Grupo', titulo: 'Monte o grupo', texto: 'Crie o grupo e mande o código de convite.' },
+  { selo: 'Jogo', titulo: 'Marque o jogo', texto: 'Cada um confirma presença no app.' },
+  { selo: 'Pós-jogo', titulo: 'Lance os números', texto: 'Gols e assistências de cada jogador.' },
+  { selo: 'Votação', titulo: 'Eleja o melhor', texto: 'Votação de 24 h e ranking do grupo.' },
 ]
 
+/** Início em uma tela só: hero à esquerda e o painel "Como funciona" à direita (embaixo no celular). */
 export default function Inicio() {
   const logado = Boolean(usePerfil().data)
 
   return (
-    <>
-      <Hero
-        principal
-        className="inicio__hero"
-        pilula="Pelada organizada"
-        titulo={
-          <>
-            Sua pelada, do convite ao <em>ranking</em>.
-          </>
-        }
-        texto={
-          <>
-            Grupo, jogos, presença, <b>gols e assistências</b> e o <b>melhor da partida</b> em um só lugar.
-          </>
-        }
-        acoes={
-          logado ? (
-            <Link to="/perfil" className="botao">
-              Abrir meu perfil
-            </Link>
-          ) : (
+    <section className="hero inicio">
+      <div className="conteudo inicio__grade">
+        <Hero
+          nivel="h1"
+          pilula="Pelada organizada"
+          titulo={
             <>
-              <Link to="/cadastro" className="botao">
-                Criar conta grátis
-              </Link>
-              <Link to="/entrar" className="botao botao--contorno">
-                Já tenho conta
-              </Link>
+              Sua pelada, do convite ao <em>ranking</em>.
             </>
-          )
-        }
-        metadados={[
-          ['Grupo', 'por código'],
-          ['Presença', 'no app'],
-          ['Votação', '24 h'],
-          ['Custo', 'grátis'],
-        ]}
-      />
-      <section className="conteudo secao">
-        <header className="secao__cabeca">
-          <span className="eyebrow">Como funciona</span>
-          <h2>Quatro passos por pelada</h2>
-        </header>
-        <ol className="passos">
-          {passos.map((passo, indice) => (
-            <li key={passo.titulo}>
-              <article className="cartao">
-                <div className="passos__topo">
-                  <span className="passo">{indice + 1}</span>
-                  <span className={indice === 3 ? 'selo selo--lilas' : 'selo'}>{passo.selo}</span>
+          }
+          texto={
+            <>
+              Grupo, jogos, presença, <b>gols e assistências</b> e o <b>melhor da partida</b> em um só lugar.
+            </>
+          }
+          acoes={
+            logado ? (
+              <Link to="/perfil" className="botao">
+                Abrir meu perfil
+              </Link>
+            ) : (
+              <>
+                <Link to="/cadastro" className="botao">
+                  Criar conta grátis
+                </Link>
+                <Link to="/entrar" className="botao botao--contorno">
+                  Já tenho conta
+                </Link>
+              </>
+            )
+          }
+          metadados={[
+            ['Grupo', 'por código'],
+            ['Presença', 'no app'],
+            ['Votação', '24 h'],
+            ['Custo', 'grátis'],
+          ]}
+        />
+        <section className="painel" aria-labelledby="como-funciona">
+          <span className="eyebrow eyebrow--claro">Como funciona</span>
+          <h2 id="como-funciona" className="painel__titulo">
+            Quatro passos por pelada
+          </h2>
+          <ol className="passos">
+            {passos.map((passo, indice) => (
+              <li key={passo.titulo} className="passos__item">
+                <span className="passo">{indice + 1}</span>
+                <div className="passos__texto">
+                  <h3>{passo.titulo}</h3>
+                  <p>{passo.texto}</p>
                 </div>
-                <h3>{passo.titulo}</h3>
-                <p>{passo.texto}</p>
-              </article>
-            </li>
-          ))}
-        </ol>
-      </section>
-    </>
+                <span className={indice === 3 ? 'selo selo--lilas' : 'selo'}>{passo.selo}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
+    </section>
   )
 }
