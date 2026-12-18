@@ -8,3 +8,15 @@ Front web do FutMoleque, o app para organizar peladas.
 ## Como contribuir
 
 Leia o [CONTRIBUTING.md](CONTRIBUTING.md) antes do primeiro commit.
+
+## Como rodar (PC)
+
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm run lint     # oxlint
+npm test         # Vitest
+npm run build
+```
+
+Estrutura: `src/paginas` (uma tela por arquivo), `src/layout`, `src/estilos` (`variaveis.css` com a paleta; use sempre as variáveis).

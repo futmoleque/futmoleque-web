@@ -1,0 +1,28 @@
+/* Paleta e medidas do FutMoleque. Use sempre as variáveis, nunca a cor direto. */
+:root {
+  --fundo-escuro: #05080d;
+  --superficie-escura: #0a1220;
+  --azul: #1c64e7;
+  --azul-escuro: #1d4ed8;
+  --azul-claro: #4e8ef6;
+  --azul-suave: #e3ecff;
+  --fundo: #ffffff;
+  --fundo-suave: #f7fafb;
+  --cinza-claro: #f1f5f9;
+  --borda: #e2e7f0;
+  --texto-forte: #0f172a;
+  --texto: #334155;
+  --texto-suave: #64748b;
+  --texto-sobre-escuro: #c7d2e3;
+  --amarelo: #fddf46;
+  --lilas-suave: #f2e7ff;
+
+  --fonte: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --espaco-1: 0.25rem;
+  --espaco-2: 0.5rem;
+  --espaco-3: 1rem;
+  --espaco-4: 1.5rem;
+  --espaco-5: 2.5rem;
+  --raio: 0.75rem;
+  --largura-max: 72rem;
+}
