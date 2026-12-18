@@ -1,0 +1,23 @@
+# Dependências e builds (Vite)
+node_modules/
+dist/
+dist-ssr/
+coverage/
+*.tsbuildinfo
+*.local
+npm-debug.log*
+
+# Segredos (o repositório é público)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# IDEs e sistema
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.DS_Store
+Thumbs.db
