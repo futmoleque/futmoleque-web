@@ -9,7 +9,7 @@ export default function ReenviarConfirmacao({ email }: { email: string }) {
 
   if (reenviar.isSuccess) return <Aviso tipo="sucesso">Enviamos um novo link para {email}.</Aviso>
   return (
-    <button type="button" className="botao botao--secundario" disabled={reenviar.isPending} onClick={() => reenviar.mutate()}>
+    <button type="button" className="botao botao--secundario botao--largo" disabled={reenviar.isPending} onClick={() => reenviar.mutate()}>
       Reenviar o e-mail de confirmação
     </button>
   )
