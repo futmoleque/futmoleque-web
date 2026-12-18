@@ -383,7 +383,7 @@ code {
   align-items: center;
   justify-content: space-between;
   gap: var(--espaco-3);
-  height: clamp(3.25rem, 7vh, 4rem);
+  height: clamp(3.75rem, 8.5vh, 5rem);
 }
 
 .marca {
@@ -404,7 +404,7 @@ code {
 /* Escudo oficial: ocupa quase toda a altura do topo. */
 .marca__escudo {
   width: auto;
-  height: clamp(2.5rem, 5.6vh, 3.25rem);
+  height: clamp(3.25rem, 7.5vh, 4.5rem);
 }
 
 .menu {
@@ -473,6 +473,14 @@ code {
   max-width: 32rem;
 }
 
+/* Escudo grande fora do hero (404). */
+.escudo-solto {
+  align-self: center;
+  width: auto;
+  height: clamp(6rem, 24vh, 12rem);
+  margin-bottom: clamp(0.75rem, 3vh, 1.5rem);
+}
+
 /* ---------- Hero: listras verticais azuis que somem no preto ---------- */
 .hero {
   --veu: linear-gradient(to bottom, rgb(5 8 13 / 0.2), rgb(5 8 13 / 0.85) 55%, var(--fundo-escuro) 85%);
@@ -488,6 +496,18 @@ code {
   flex-direction: column;
   align-items: flex-start;
   gap: clamp(0.75rem, 2.5vh, 1.5rem);
+}
+
+/* Escudo grande no alto do hero, com sombra para destacar das listras. */
+.hero__escudo {
+  width: auto;
+  height: clamp(5rem, 21vh, 12.5rem);
+  filter: drop-shadow(0 0.75rem 1.5rem rgb(0 0 0 / 0.5));
+}
+
+/* No início o hero divide a altura com mais conteúdo. */
+.inicio .hero__escudo {
+  height: clamp(5rem, 18vh, 11rem);
 }
 
 .hero__titulo {
@@ -653,6 +673,10 @@ code {
 
 /* ---------- Telas baixas: some o que é secundário ---------- */
 @media (max-height: 760px) {
+  .inicio .hero__escudo {
+    height: 17vh;
+  }
+
   .passos p {
     display: none;
   }
@@ -733,6 +757,29 @@ code {
 
   .tela-conta__hero .hero__corpo {
     gap: 0.5rem;
+  }
+
+  /* Na faixa da conta o escudo fica à direita, sem aumentar a altura. */
+  .tela-conta__hero {
+    position: relative;
+    min-height: clamp(5.5rem, 14vh, 8rem);
+  }
+
+  .tela-conta__hero .hero__escudo {
+    position: absolute;
+    right: var(--espaco-3);
+    top: 50%;
+    translate: 0 -50%;
+    height: calc(100% - 1rem);
+    max-height: 8rem;
+  }
+
+  .tela-conta__hero .hero__titulo {
+    padding-right: 5.5rem;
+  }
+
+  .inicio .hero__escudo {
+    height: clamp(3.25rem, 9vh, 7rem);
   }
 
   .tela-conta__hero .hero__titulo {
