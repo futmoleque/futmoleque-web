@@ -11,9 +11,12 @@ Leia o [CONTRIBUTING.md](CONTRIBUTING.md) antes do primeiro commit.
 
 ## Como rodar (PC)
 
+Precisa do clone `futmoleque-api` ao lado deste (com os segredos do README dele). `npm run dev` sempre sobe a API e o front juntos (a API sobe o Vite desta pasta); se um dos dois cair com erro, os dois param: corrija o erro e rode de novo. Se o `npm run dev` morrer, a API e o Vite param junto.
+
 ```bash
 npm install
-npm run dev      # http://localhost:5173
+npm run dev      # API (http://localhost:5000) e front (http://localhost:5173) juntos
+npm run dev:web  # só o front
 npm run lint     # oxlint
 npm test         # Vitest
 npm run build
