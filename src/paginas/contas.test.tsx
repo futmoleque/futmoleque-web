@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { fireEvent, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { abrir, clicar, preencher, simularApi } from '../testes/apoio.tsx'
 
@@ -35,7 +35,7 @@ describe('contas', () => {
     expect(await pedidos[0].json()).toEqual({ email: 'ana@exemplo.com', token: 'abc_123' })
   })
 
-  it('entra, guarda o token e abre o perfil com ele', async () => {
+  it('entra, guarda o token e abre o início do jogador', async () => {
     const pedidos = simularApi({
       'POST /contas/login': { status: 200, corpo: { token: 'jwt-de-teste', expiraEm: amanha } },
       'GET /contas/perfil': { status: 200, corpo: perfil },
@@ -44,7 +44,7 @@ describe('contas', () => {
 
     entrarComo('ana@exemplo.com', 'senha123')
 
-    expect(await screen.findByRole('heading', { name: 'Meu perfil' })).toBeDefined()
+    expect(await screen.findByRole('heading', { name: 'Olá, craque!' })).toBeDefined()
     expect(pedidos[1].headers.get('Authorization')).toBe('Bearer jwt-de-teste')
   })
 
@@ -66,6 +66,21 @@ describe('contas', () => {
     clicar('Salvar senha')
 
     expect((await screen.findByRole('alert')).textContent).toBe('A senha precisa ter um número.')
+  })
+
+  it('abre o menu do usuário no topo, vai ao perfil e sai da conta', async () => {
+    localStorage.setItem('futmoleque.sessao', JSON.stringify({ token: 'jwt-de-teste', expiraEm: amanha }))
+    simularApi({ 'GET /contas/perfil': { status: 200, corpo: perfil } })
+    abrir('/')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Ana' }))
+    fireEvent.click(screen.getByRole('link', { name: 'Meu perfil' }))
+    expect(await screen.findByRole('heading', { name: 'Meu perfil' })).toBeDefined()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ana' }))
+    clicar('Sair')
+    expect(await screen.findByRole('heading', { name: 'Entrar' })).toBeDefined()
+    expect(localStorage.getItem('futmoleque.sessao')).toBeNull()
   })
 
   it('manda para o login quem abre o perfil sem sessão', async () => {

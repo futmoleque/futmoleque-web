@@ -1,24 +1,38 @@
 import { Link, NavLink, Outlet } from 'react-router'
 import { usePerfil } from '../sessao/sessao.ts'
 import Escudo from '../componentes/Escudo.tsx'
+import MenuDoUsuario from './MenuDoUsuario.tsx'
+import { itensDoMenuLateral } from './itensDoMenuLateral.ts'
+import MenuLateral from './MenuLateral.tsx'
 
+/**
+ * Topo de ponta a ponta: escudo e marca no canto esquerdo (levam ao início) e, no direito,
+ * o menu do usuário (logado) ou Entrar e Criar conta. Abaixo do escudo fica o menu lateral
+ * da área logada, que só aparece quando tiver itens.
+ */
 export default function Layout() {
+  const perfil = usePerfil().data
+  const comLateral = Boolean(perfil) && itensDoMenuLateral.length > 0
+
   return (
     <div className="layout">
       <header className="topo">
-        <div className="conteudo topo__barra">
+        <div className="topo__barra">
           <Link to="/" className="marca">
             <Escudo className="marca__escudo" />
             FutMoleque
           </Link>
-          <Menu />
+          {perfil ? <MenuDoUsuario perfil={perfil} /> : <MenuPublico />}
         </div>
       </header>
-      <main className="principal">
-        <Outlet />
-      </main>
+      <div className="corpo">
+        {comLateral && <MenuLateral />}
+        <main className="principal">
+          <Outlet />
+        </main>
+      </div>
       <footer className="rodape">
-        <div className="conteudo rodape__barra">
+        <div className="rodape__barra">
           <span>
             <strong>FutMoleque</strong> · peladas organizadas
           </span>
@@ -29,22 +43,7 @@ export default function Layout() {
   )
 }
 
-function Menu() {
-  const perfil = usePerfil().data
-
-  if (perfil) {
-    return (
-      <nav className="menu">
-        <NavLink to="/perfil" className="menu__link menu__perfil" aria-label="Meu perfil">
-          <span className="avatar" aria-hidden="true">
-            {perfil.nome.charAt(0).toUpperCase()}
-          </span>
-          <span className="menu__nome">{perfil.nome}</span>
-        </NavLink>
-      </nav>
-    )
-  }
-
+function MenuPublico() {
   return (
     <nav className="menu">
       <NavLink to="/entrar" className="menu__link">
