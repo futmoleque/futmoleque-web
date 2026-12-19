@@ -1,13 +1,11 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import type { Perfil } from '../api/cliente.ts'
-import { isoParaTexto, limitesDoNascimento, mascararCelular, mascararData, PES, textoParaIso, validarDados, type ErrosDosDados } from '../cadastro/dados.ts'
-import Ilustrado from '../cadastro/Ilustrado.tsx'
-import { ILUSTRACAO_DO_PE } from '../cadastro/ilustracoes.ts'
+import { isoParaTexto, limitesDoNascimento, mascararCelular, mascararData, textoParaIso, validarDados, type ErrosDosDados } from '../cadastro/dados.ts'
 import { useCidades, useEstados } from '../cadastro/localidades.ts'
 import { erroNoCadastro, PASSOS } from '../cadastro/passos.ts'
 import TelaDoCadastro from '../cadastro/TelaDoCadastro.tsx'
-import CampoDoForm, { ErroDoCampo } from '../componentes/CampoDoForm.tsx'
+import CampoDoForm from '../componentes/CampoDoForm.tsx'
 import { CabecaDoCartao } from '../componentes/Cartao.tsx'
 import Combobox from '../componentes/Combobox.tsx'
 import { useNotificar } from '../componentes/notificacoes.ts'
@@ -53,7 +51,7 @@ function FormularioDosDados({ salvos }: { salvos: Salvos }) {
 
   return (
     <form className="cartao cartao--largo" onSubmit={enviar} noValidate>
-      <CabecaDoCartao eyebrow="Passo 1 de 3" titulo="Seus dados" />
+      <CabecaDoCartao eyebrow="Passo 1 de 4" titulo="Seus dados" />
       <div className="campos-lado-a-lado">
         <Campo rotulo="Nome completo" nome="nome" erro={erros.nome} autoComplete="name" padrao={salvos?.nome} dica="Só você vê." />
         <Campo rotulo="Apelido (opcional)" nome="apelido" erro={erros.apelido} autoComplete="nickname" maxLength={20} padrao={salvos?.apelido} dica="Vai na carta e no topo." />
@@ -81,18 +79,6 @@ function FormularioDosDados({ salvos }: { salvos: Salvos }) {
           )}
         </CampoDoForm>
       </div>
-      <fieldset className="campo opcoes" aria-describedby={erros.peDominante ? 'peDominante-erro' : undefined}>
-        <legend className="campo__rotulo">Pé dominante</legend>
-        <div className="ilustrados ilustrados--pes">
-          {PES.map((pe) => (
-            <label key={pe.valor} className="ilustrado ilustrado--pe">
-              <input type="radio" name="peDominante" value={pe.valor} defaultChecked={salvos?.peDominante === pe.valor} aria-label={pe.rotulo} />
-              <Ilustrado imagem={ILUSTRACAO_DO_PE[pe.valor]} rotulo={pe.rotulo} sigla={pe.detalhe} />
-            </label>
-          ))}
-        </div>
-        {erros.peDominante && <ErroDoCampo id="peDominante-erro">{erros.peDominante}</ErroDoCampo>}
-      </fieldset>
       <button type="submit" className="botao botao--largo" disabled={salvar.isPending}>
         {salvar.isPending ? 'Salvando...' : 'Avançar'}
       </button>

@@ -9,7 +9,6 @@ const validos = {
   celular: '(11) 98765-4321',
   uf: 'SP',
   cidadeId: '3550308',
-  peDominante: 'ambidestro',
 }
 
 describe('dados do cadastro', () => {
@@ -28,7 +27,7 @@ describe('dados do cadastro', () => {
     const { dados, erros } = validarDados({}, hoje)
 
     expect(dados).toBeNull()
-    expect(Object.keys(erros).sort()).toEqual(['celular', 'cidadeId', 'dataNascimento', 'nome', 'peDominante', 'uf'])
+    expect(Object.keys(erros).sort()).toEqual(['celular', 'cidadeId', 'dataNascimento', 'nome', 'uf'])
     expect(erros.nome).toBe('Informe o nome completo.')
   })
 

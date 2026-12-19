@@ -4,6 +4,7 @@ import Cadastro from './paginas/Cadastro.tsx'
 import Notificacoes from './componentes/Notificacoes.tsx'
 import CadastroAtributos from './paginas/CadastroAtributos.tsx'
 import CadastroDados from './paginas/CadastroDados.tsx'
+import CadastroPe from './paginas/CadastroPe.tsx'
 import CadastroPosicoes from './paginas/CadastroPosicoes.tsx'
 import ConfirmarEmail from './paginas/ConfirmarEmail.tsx'
 import Entrar from './paginas/Entrar.tsx'
@@ -28,6 +29,7 @@ export default function App() {
           <Route element={<RotaProtegida />}>
             <Route path="perfil" element={<Perfil />} />
             <Route path="cadastro/dados" element={<CadastroDados />} />
+            <Route path="cadastro/pe" element={<CadastroPe />} />
             <Route path="cadastro/posicoes" element={<CadastroPosicoes />} />
             <Route path="cadastro/atributos" element={<CadastroAtributos />} />
           </Route>

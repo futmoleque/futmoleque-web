@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { abrir, clicar, preencher, simularApi } from '../testes/apoio.tsx'
 
 const amanha = new Date(Date.now() + 86_400_000).toISOString()
-const dados = { nome: 'Ana Souza', apelido: 'Ana', dataNascimento: '1995-05-20', celular: '11987654321', uf: 'SP', cidadeId: 3550308, cidade: 'São Paulo', peDominante: 'direito' }
-const perfil = { id: '00000000-0000-0000-0000-000000000001', email: 'ana@exemplo.com', cadastroCompleto: true, dados, posicoes: { principal: 'MEI', secundaria: null }, atributos: { velocidade: 2, chute: 2, passe: 2, drible: 2, defesa: 1, fisico: 1, folego: 0 } }
+const dados = { nome: 'Ana Souza', apelido: 'Ana', dataNascimento: '1995-05-20', celular: '11987654321', uf: 'SP', cidadeId: 3550308, cidade: 'São Paulo' }
+const perfil = { id: '00000000-0000-0000-0000-000000000001', email: 'ana@exemplo.com', cadastroCompleto: true, dados, peDominante: 'direito', posicoes: { principal: 'MEI', secundaria: null }, atributos: { velocidade: 2, chute: 2, passe: 2, drible: 2, defesa: 1, fisico: 1, folego: 0 } }
 
 function entrarComo(email: string, senha: string) {
   preencher('E-mail', email)
@@ -83,13 +83,14 @@ describe('contas', () => {
     expect(localStorage.getItem('futmoleque.sessao')).toBeNull()
   })
 
-  it('mostra o radar dos atributos no perfil e edita o cadastro passando pelos 3 passos', async () => {
+  it('mostra o radar dos atributos no perfil e edita o cadastro passando pelos 4 passos', async () => {
     localStorage.setItem('futmoleque.sessao', JSON.stringify({ token: 'jwt-de-teste', expiraEm: amanha }))
     const pedidos = simularApi({
       'GET /contas/perfil': { status: 200, corpo: perfil },
       'GET /estados': { status: 200, corpo: [{ uf: 'SP', nome: 'São Paulo' }] },
       'GET /estados/SP/cidades': { status: 200, corpo: [{ id: 3550308, nome: 'São Paulo' }] },
       'PUT /contas/perfil/dados': { status: 200, corpo: perfil },
+      'PUT /contas/perfil/pe': { status: 200, corpo: perfil },
       'PUT /contas/perfil/posicoes': { status: 200, corpo: perfil },
       'PUT /contas/perfil/atributos': { status: 200, corpo: perfil },
     })
@@ -102,6 +103,8 @@ describe('contas', () => {
     fireEvent.click(screen.getByRole('link', { name: 'Editar cadastro' }))
     await screen.findByRole('heading', { name: 'Seus dados' })
     clicar('Avançar')
+    await screen.findByRole('heading', { name: 'Seu pé dominante' })
+    clicar('Avançar')
     await screen.findByRole('heading', { name: 'Suas posições' })
     clicar('Avançar')
     await screen.findByRole('heading', { name: 'Seus atributos' })
@@ -109,7 +112,7 @@ describe('contas', () => {
 
     expect((await screen.findByRole('status')).textContent).toContain('Cadastro atualizado')
     expect(await screen.findByRole('heading', { name: 'Meu perfil' })).toBeDefined()
-    expect(pedidos.filter((pedido) => pedido.method === 'PUT')).toHaveLength(3)
+    expect(pedidos.filter((pedido) => pedido.method === 'PUT')).toHaveLength(4)
   })
 
   it('manda para o login quem abre o perfil sem sessão', async () => {
@@ -121,7 +124,7 @@ describe('contas', () => {
 })
 
 describe('cadastro do jogador · passo 1', () => {
-  const semDados = { ...perfil, cadastroCompleto: false, dados: null, posicoes: null, atributos: null }
+  const semDados = { ...perfil, cadastroCompleto: false, dados: null, peDominante: null, posicoes: null, atributos: null }
   const logado = () => localStorage.setItem('futmoleque.sessao', JSON.stringify({ token: 'jwt-de-teste', expiraEm: amanha }))
 
   it.each(['/', '/perfil'])('trava: com o cadastro incompleto, %s leva ao passo 1', async (rota) => {
@@ -135,7 +138,7 @@ describe('cadastro do jogador · passo 1', () => {
 
   it('pré-preenche o que já está salvo (conta antiga só com o nome)', async () => {
     logado()
-    const soNome = { nome: 'Ana Souza', apelido: null, dataNascimento: null, celular: null, uf: null, cidadeId: null, cidade: null, peDominante: null }
+    const soNome = { nome: 'Ana Souza', apelido: null, dataNascimento: null, celular: null, uf: null, cidadeId: null, cidade: null }
     simularApi({ 'GET /contas/perfil': { status: 200, corpo: { ...semDados, dados: soNome } } })
     abrir('/')
 
@@ -154,7 +157,6 @@ describe('cadastro do jogador · passo 1', () => {
 
     expect(screen.getByLabelText('Nome completo').getAttribute('aria-invalid')).toBe('true')
     expect(screen.getByText('Escolha a UF.')).toBeDefined()
-    expect(screen.getByText('Escolha o pé dominante.')).toBeDefined()
     expect(screen.getByLabelText('Apelido (opcional)').getAttribute('aria-invalid')).toBe('false')
     expect(pedidos.some((pedido) => pedido.method === 'PUT')).toBe(false)
   })
@@ -185,23 +187,70 @@ describe('cadastro do jogador · passo 1', () => {
     preencher('Cidade', 'belo')
     expect(screen.getAllByRole('option').map((opcao) => opcao.textContent)).toEqual(['Belo Horizonte'])
     fireEvent.click(await screen.findByRole('option', { name: 'Belo Horizonte' }))
-    fireEvent.click(screen.getByLabelText('Ambidestro'))
     clicar('Avançar')
 
-    expect(await screen.findByRole('heading', { name: 'Suas posições' })).toBeDefined()
+    expect(await screen.findByRole('heading', { name: 'Seu pé dominante' })).toBeDefined()
     expect(screen.getByRole('button', { name: 'Ana' })).toBeDefined()
     const put = pedidos.find((pedido) => pedido.method === 'PUT')!
     expect(await put.json()).toEqual({
-      nome: 'Ana Souza', apelido: null, dataNascimento: '1995-05-20', celular: '11987654321', uf: 'MG', cidadeId: 3106200, peDominante: 'ambidestro',
+      nome: 'Ana Souza', apelido: null, dataNascimento: '1995-05-20', celular: '11987654321', uf: 'MG', cidadeId: 3106200,
     })
   })
 })
 
-describe('cadastro do jogador · passos 2 e 3', () => {
+describe('cadastro do jogador · passo 2 (pé dominante)', () => {
+  const semPe = { ...perfil, cadastroCompleto: false, peDominante: null, posicoes: null, atributos: null }
+  const logado = () => localStorage.setItem('futmoleque.sessao', JSON.stringify({ token: 'jwt-de-teste', expiraEm: amanha }))
+  const avancar = () => screen.getByRole('button', { name: 'Avançar' }) as HTMLButtonElement
+
+  it.each(['/perfil', '/cadastro/posicoes'])('trava: sem o pé, %s leva ao passo 2', async (rota) => {
+    logado()
+    simularApi({ 'GET /contas/perfil': { status: 200, corpo: semPe } })
+    abrir(rota)
+
+    expect(await screen.findByRole('heading', { name: 'Seu pé dominante' })).toBeDefined()
+    expect(screen.getByText('Passo 2 de 4')).toBeDefined()
+  })
+
+  it('só avança com um pé escolhido, salva e segue para as posições', async () => {
+    logado()
+    const pedidos = simularApi({
+      'GET /contas/perfil': { status: 200, corpo: semPe },
+      'PUT /contas/perfil/pe': { status: 200, corpo: { ...semPe, peDominante: 'esquerdo' } },
+    })
+    abrir('/cadastro/pe')
+
+    await screen.findByRole('heading', { name: 'Seu pé dominante' })
+    expect(avancar().disabled).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: /^Destro/ }))
+    fireEvent.click(screen.getByRole('button', { name: /^Canhoto/ }))
+    expect(screen.getByRole('button', { name: /^Canhoto/ }).getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByRole('button', { name: /^Destro/ }).getAttribute('aria-pressed')).toBe('false')
+    clicar('Avançar')
+
+    expect(await screen.findByRole('heading', { name: 'Suas posições' })).toBeDefined()
+    const put = pedidos.find((pedido) => pedido.method === 'PUT')!
+    expect(await put.json()).toEqual({ peDominante: 'esquerdo' })
+  })
+
+  it('vem pré-preenchido com o pé salvo e volta ao passo 1', async () => {
+    logado()
+    simularApi({ 'GET /contas/perfil': { status: 200, corpo: { ...semPe, peDominante: 'ambidestro' } } })
+    abrir('/cadastro/pe')
+
+    await screen.findByRole('heading', { name: 'Seu pé dominante' })
+    expect(screen.getByRole('button', { name: /^Ambidestro/ }).getAttribute('aria-pressed')).toBe('true')
+    expect(avancar().disabled).toBe(false)
+    fireEvent.click(screen.getByRole('link', { name: 'Voltar' }))
+    expect(await screen.findByRole('heading', { name: 'Seus dados' })).toBeDefined()
+  })
+})
+
+describe('cadastro do jogador · passos 3 e 4', () => {
   const comDados = { ...perfil, cadastroCompleto: false, posicoes: null, atributos: null }
   const logado = () => localStorage.setItem('futmoleque.sessao', JSON.stringify({ token: 'jwt-de-teste', expiraEm: amanha }))
 
-  it.each(['/perfil', '/cadastro/atributos'])('trava: sem as posições, %s leva ao passo 2', async (rota) => {
+  it.each(['/perfil', '/cadastro/atributos'])('trava: sem as posições, %s leva ao passo 3', async (rota) => {
     logado()
     simularApi({ 'GET /contas/perfil': { status: 200, corpo: comDados } })
     abrir(rota)

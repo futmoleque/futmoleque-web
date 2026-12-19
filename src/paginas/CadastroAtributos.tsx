@@ -56,11 +56,11 @@ export default function CadastroAtributos() {
   }
 
   return (
-    <TelaDoCadastro passo={3}>
+    <TelaDoCadastro passo={4}>
       <form className="cartao cartao--largo" onSubmit={enviar} noValidate>
         <div className="cabeca-com-radar">
           <div className="cabeca-com-radar__texto">
-            <CabecaDoCartao eyebrow="Passo 3 de 3" titulo="Seus atributos" />
+            <CabecaDoCartao eyebrow="Passo 4 de 4" titulo="Seus atributos" />
             <p className="pontos" aria-live="polite">
               <b>{usados}</b> de {SOMA_MAXIMA} pontos usados
               <span className={usados === SOMA_MAXIMA ? 'selo selo--verde' : 'selo'}>sobram {SOMA_MAXIMA - usados}</span>
@@ -82,7 +82,7 @@ export default function CadastroAtributos() {
             </div>
           ))}
         </div>
-        <AcoesDoPasso voltar={PASSOS[1]} enviando={salvar.isPending} botao={editando ? 'Salvar' : 'Concluir cadastro'} />
+        <AcoesDoPasso voltar={PASSOS[2]} enviando={salvar.isPending} botao={editando ? 'Salvar' : 'Concluir cadastro'} />
       </form>
     </TelaDoCadastro>
   )

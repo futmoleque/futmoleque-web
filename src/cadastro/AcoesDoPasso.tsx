@@ -8,7 +8,7 @@ type Props = {
   bloqueado?: boolean
 }
 
-/** Rodapé dos passos 2 e 3: Voltar ao passo anterior e o botão que salva e segue. */
+/** Rodapé dos passos 2 a 4: Voltar ao passo anterior e o botão que salva e segue. */
 export default function AcoesDoPasso({ voltar, enviando, botao = 'Avançar', bloqueado = false }: Props) {
   return (
     <div className="acoes-do-passo">

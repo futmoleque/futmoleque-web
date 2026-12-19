@@ -131,8 +131,25 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Passo 1 do cadastro: nome completo, apelido, nascimento (18+), celular, UF, cidade (id do IBGE, da UF) e pé dominante; apelido opcional. */
+        /** Passo 1 do cadastro: nome completo, apelido, nascimento (18+), celular, UF e cidade (id do IBGE, da UF); apelido opcional. */
         put: operations["SalvarDadosDoPerfil"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contas/perfil/pe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Passo 2 do cadastro: pé dominante (direito, esquerdo ou ambidestro). */
+        put: operations["SalvarPeDoPerfil"];
         post?: never;
         delete?: never;
         options?: never;
@@ -148,7 +165,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Passo 2 do cadastro: posição principal (obrigatória) e secundária (opcional). */
+        /** Passo 3 do cadastro: posição principal (obrigatória) e secundária (opcional). */
         put: operations["SalvarPosicoesDoPerfil"];
         post?: never;
         delete?: never;
@@ -165,7 +182,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Passo 3 do cadastro: Velocidade, Chute, Passe, Drible, Defesa e Físico, de 0 a 10 cada e soma de no máximo 10. */
+        /** Passo 4 do cadastro: Velocidade, Chute, Passe, Drible, Defesa, Físico e Fôlego, de 0 a 5 cada e soma de no máximo 15. */
         put: operations["SalvarAtributosDoPerfil"];
         post?: never;
         delete?: never;
@@ -253,7 +270,6 @@ export interface components {
             /** Format: int32 */
             cidadeId: null | number | string;
             cidade: null | string;
-            peDominante: null | components["schemas"]["PeDominante"];
         };
         DadosPessoais: {
             nome: string;
@@ -264,7 +280,6 @@ export interface components {
             uf: string;
             /** Format: int32 */
             cidadeId: null | number | string;
-            peDominante: null | components["schemas"]["PeDominante"];
         };
         EstadoResposta: {
             uf: string;
@@ -290,6 +305,9 @@ export interface components {
             /** Format: date-time */
             expiraEm: string;
         };
+        PeDoJogador: {
+            peDominante: null | components["schemas"]["PeDominante"];
+        };
         /** @enum {unknown} */
         PeDominante: "direito" | "esquerdo" | "ambidestro" | null;
         PerfilResposta: {
@@ -298,6 +316,7 @@ export interface components {
             email: string;
             cadastroCompleto: boolean;
             dados: null | components["schemas"]["DadosDoJogador"];
+            peDominante: null | components["schemas"]["PeDominante"];
             posicoes: null | components["schemas"]["Posicoes"];
             atributos: null | components["schemas"]["Atributos"];
         };
@@ -627,6 +646,48 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["DadosPessoais"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PerfilResposta"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SalvarPeDoPerfil: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PeDoJogador"];
             };
         };
         responses: {

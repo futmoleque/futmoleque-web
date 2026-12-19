@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, chamar, ErroDaApi, type Perfil } from '../api/cliente.ts'
 import type { DadosPessoais } from '../cadastro/dados.ts'
-import type { Atributos, Posicoes } from '../cadastro/passos.ts'
+import type { Atributos, PeDominante, Posicoes } from '../cadastro/passos.ts'
 import { apagarToken, lerToken, salvarToken } from './token.ts'
 
 const chaveDoPerfil = ['perfil']
@@ -42,6 +42,8 @@ function useSalvarNoPerfil<T>(salvar: (corpo: T) => Promise<Perfil>) {
 }
 
 export const useSalvarDados = () => useSalvarNoPerfil((corpo: DadosPessoais) => chamar(api.PUT('/contas/perfil/dados', { body: corpo })))
+
+export const useSalvarPe = () => useSalvarNoPerfil((corpo: { peDominante: PeDominante }) => chamar(api.PUT('/contas/perfil/pe', { body: corpo })))
 
 export const useSalvarPosicoes = () => useSalvarNoPerfil((corpo: Posicoes) => chamar(api.PUT('/contas/perfil/posicoes', { body: corpo })))
 

@@ -1,14 +1,13 @@
 import { Link } from 'react-router'
 import { nomeDeExibicao } from '../api/cliente.ts'
-import { PES } from '../cadastro/dados.ts'
-import { ATRIBUTOS, POSICOES, SOMA_MAXIMA, type Atributos, type ChaveDoAtributo, type Posicoes } from '../cadastro/passos.ts'
+import { ATRIBUTOS, PES, POSICOES, SOMA_MAXIMA, type Atributos, type ChaveDoAtributo, type Posicoes } from '../cadastro/passos.ts'
 import RadarDeAtributos from '../cadastro/RadarDeAtributos.tsx'
 import { CabecaDoCartao } from '../componentes/Cartao.tsx'
 import { Aviso, Dado } from '../componentes/Formulario.tsx'
 import TelaDeConta from '../componentes/TelaDeConta.tsx'
 import { usePerfil } from '../sessao/sessao.ts'
 
-/** Só abre com sessão (RotaProtegida). Sair fica no menu do usuário, no topo. "Editar cadastro" refaz os 3 passos, já preenchidos. */
+/** Só abre com sessão (RotaProtegida). Sair fica no menu do usuário, no topo. "Editar cadastro" refaz os 4 passos, já preenchidos. */
 export default function Perfil() {
   const perfil = usePerfil().data!
   const dados = perfil.dados
@@ -52,7 +51,7 @@ export default function Perfil() {
                 <Dado rotulo="Nome completo">{dados.nome}</Dado>
                 <Dado rotulo="Apelido">{dados.apelido ?? 'sem apelido'}</Dado>
                 <Dado rotulo="Cidade">{`${dados.cidade}/${dados.uf}`}</Dado>
-                <Dado rotulo="Pé dominante">{PES.find((pe) => pe.valor === dados.peDominante)?.rotulo}</Dado>
+                <Dado rotulo="Pé dominante">{PES.find((pe) => pe.valor === perfil.peDominante)?.rotulo}</Dado>
                 {perfil.posicoes && <Dado rotulo="Posições">{textoDasPosicoes(perfil.posicoes)}</Dado>}
               </>
             ) : (

@@ -5,15 +5,16 @@ import type { Notificacao } from '../componentes/notificacoes.ts'
 export type Posicoes = components['schemas']['Posicoes']
 export type Atributos = components['schemas']['Atributos']
 
-/** Os 3 passos do cadastro completo (RN02 a RN04), na ordem. */
-export const PASSOS = ['/cadastro/dados', '/cadastro/posicoes', '/cadastro/atributos'] as const
+/** Os 4 passos do cadastro completo (RN02 a RN04), na ordem. */
+export const PASSOS = ['/cadastro/dados', '/cadastro/pe', '/cadastro/posicoes', '/cadastro/atributos'] as const
 
 /** Primeiro passo ainda não salvo; null com o cadastro completo. */
 export function passoPendente(perfil: Perfil) {
   if (perfil.cadastroCompleto) return null
   if (perfil.dados?.cidadeId == null) return PASSOS[0]
-  if (!perfil.posicoes) return PASSOS[1]
-  return PASSOS[2]
+  if (!perfil.peDominante) return PASSOS[1]
+  if (!perfil.posicoes) return PASSOS[2]
+  return PASSOS[3]
 }
 
 /** Trava: com o cadastro incompleto, só abrem o passo pendente e os anteriores a ele. */
@@ -32,6 +33,15 @@ export function erroNoCadastro(erro: Error): Notificacao {
   const detalhe = erro instanceof ErroDaApi && erro.status === 400 ? `${erro.message} ` : ''
   return { tipo: 'erro', titulo: 'Erro no processo de cadastro', mensagem: `${detalhe}Tente novamente.` }
 }
+
+/** Passo 2: o pé dominante, com o rótulo do cartão e a perna do chute. */
+export const PES = [
+  { valor: 'direito', rotulo: 'Destro', detalhe: 'perna direita' },
+  { valor: 'esquerdo', rotulo: 'Canhoto', detalhe: 'perna esquerda' },
+  { valor: 'ambidestro', rotulo: 'Ambidestro', detalhe: 'as duas pernas' },
+] as const
+
+export type PeDominante = (typeof PES)[number]['valor']
 
 export const POSICOES = [
   { valor: 'GOL', rotulo: 'Goleiro' },

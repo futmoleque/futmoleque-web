@@ -12,7 +12,7 @@ import { usePerfil, useSalvarPosicoes } from '../sessao/sessao.ts'
 type Escolha = Posicao | null
 
 /**
- * Passo 2 do cadastro (RN02): o primeiro cartão tocado é a posição principal (obrigatória) e o seguinte, a secundária
+ * Passo 3 do cadastro (RN02): o primeiro cartão tocado é a posição principal (obrigatória) e o seguinte, a secundária
  * (opcional). "Redefinir" desfaz a última escolha. Avançar libera com a principal, salva e segue para os atributos.
  */
 export default function CadastroPosicoes() {
@@ -38,14 +38,14 @@ export default function CadastroPosicoes() {
     if (!principal) return
     salvar.mutate(
       { principal, secundaria },
-      { onSuccess: () => navegar(PASSOS[2]), onError: (falha) => notificar(erroNoCadastro(falha)) },
+      { onSuccess: () => navegar(PASSOS[3]), onError: (falha) => notificar(erroNoCadastro(falha)) },
     )
   }
 
   return (
-    <TelaDoCadastro passo={2}>
+    <TelaDoCadastro passo={3}>
       <form className="cartao cartao--largo" onSubmit={enviar} noValidate>
-        <CabecaDoCartao eyebrow="Passo 2 de 3" titulo="Suas posições" />
+        <CabecaDoCartao eyebrow="Passo 3 de 4" titulo="Suas posições" />
         <div className="ilustrados" role="group" aria-label="Posições">
           {POSICOES.map(({ valor, rotulo }) => {
             const papel = valor === principal ? 'Principal' : valor === secundaria ? 'Secundária' : null
@@ -71,7 +71,7 @@ export default function CadastroPosicoes() {
             </button>
           )}
         </div>
-        <AcoesDoPasso voltar={PASSOS[0]} enviando={salvar.isPending} bloqueado={!principal} />
+        <AcoesDoPasso voltar={PASSOS[1]} enviando={salvar.isPending} bloqueado={!principal} />
       </form>
     </TelaDoCadastro>
   )
