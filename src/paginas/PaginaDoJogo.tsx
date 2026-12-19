@@ -3,7 +3,7 @@ import { ErroDaApi } from '../api/cliente.ts'
 import Abas, { PainelDaAba } from '../componentes/Abas.tsx'
 import Icone from '../componentes/Icone.tsx'
 import AcoesDoAdmin from '../jogos/AcoesDoAdmin.tsx'
-import { abaDoPosJogo } from '../jogos/avaliacao.ts'
+import { abaDoPosJogo, fechaAs } from '../jogos/avaliacao.ts'
 import AvaliacaoDoJogo from '../jogos/AvaliacaoDoJogo.tsx'
 import { useJogo, type Jogo } from '../jogos/api.ts'
 import CompartilharPelada from '../jogos/CompartilharPelada.tsx'
@@ -166,12 +166,6 @@ function InfoDoJogo({ jogo, relogio, aberto, verJogadores, verPosJogo }: PropsDa
   )
 }
 
-/** "11:00 · 21/12": o prazo é 24 h depois do fim, então a hora sozinha parecia ser a de hoje. */
-function prazoDaAvaliacao(terminaEm: string) {
-  const { hora, dia } = partesDe(terminaEm)
-  return `${hora} · ${dia}`
-}
-
 /** Depois do fim: com a avaliação aberta, o prazo e "Avaliar agora"; publicado, "Ver resultados". */
 function AvisoDaAvaliacao({ avaliacao, abrir }: { avaliacao: Jogo['avaliacao']; abrir: () => void }) {
   // Back antigo (sem a avaliação no jogo): sem aviso.
@@ -185,7 +179,7 @@ function AvisoDaAvaliacao({ avaliacao, abrir }: { avaliacao: Jogo['avaliacao']; 
   return (
     <div className="aviso aviso--sucesso aviso-da-avaliacao" role="status">
       <strong>Avaliação aberta</strong>
-      <span>Avalie até {prazoDaAvaliacao(avaliacao.terminaEm)}</span>
+      <span>Avalie até {fechaAs(avaliacao.terminaEm)}</span>
       <button type="button" className="botao botao--dourado botao--pequeno" onClick={abrir}>
         Avaliar agora
       </button>

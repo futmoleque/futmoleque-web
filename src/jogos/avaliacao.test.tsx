@@ -377,11 +377,11 @@ describe('cartão da home com a avaliação', () => {
     abrir('/')
   }
 
-  it('aberta e sem avaliar: "Avalie até 11:00" e o botão leva à avaliação', async () => {
+  it('aberta e sem avaliar: "Avalie até 11:00 · 21/12" e o botão leva à avaliação', async () => {
     abrirHome(comAvaliacao('aberta', false))
 
     const proximas = await screen.findByRole('region', { name: 'Próximas peladas' })
-    expect(await within(proximas).findByText('Avalie até 11:00')).toBeDefined()
+    expect(await within(proximas).findByText('Avalie até 11:00 · 21/12')).toBeDefined()
     expect(within(proximas).getByRole('link', { name: 'Avaliar jogadores' }).getAttribute('href')).toBe(`${rotaDoJogo}?aba=avaliacao`)
   })
 
