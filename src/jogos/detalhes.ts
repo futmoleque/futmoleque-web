@@ -51,6 +51,13 @@ export function separarJogadores(jogadores: JogadorNoJogo[]) {
   }
 }
 
+/** Avulso solto: tem convite e admins próprios (o avulso de um mensal usa os do mensal). */
+export const avulsoSolto = (jogo: Pick<Jogo, 'tipo' | 'mensalId'>) => jogo.tipo === 'avulso' && !jogo.mensalId
+
+/** Ids dos admins escolhidos (o organizador fica de fora: ele é admin sempre). */
+export const adminsEscolhidos = (jogadores: JogadorNoJogo[]) =>
+  jogadores.filter((jogador) => jogador.administrador && jogador.origem !== 'organizador').map((jogador) => jogador.id)
+
 export const rotuloDaPosicao = (posicao: JogadorNoJogo['posicao']) => POSICOES.find((item) => item.valor === posicao)?.rotulo ?? 'Sem posição'
 
 export const ORIGENS = {

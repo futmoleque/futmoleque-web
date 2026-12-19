@@ -50,6 +50,26 @@ const desenhos = {
   link: <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />,
   compartilhar: <path d="M12 15V4m0 0L8 8m4-4 4 4M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />,
   confirmado: <path d="M12 3 4 6v5c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10V6l-8-3Zm-3.5 9 2.5 2.5 4.5-5" />,
+  coroa: <path d="M4 18h16M4.5 15 3 7l5 4 4-6 4 6 5-4-1.5 8h-15Z" />,
+  busca: (
+    <>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m16 16 4.5 4.5" />
+    </>
+  ),
+  mais: (
+    <>
+      <circle cx="12" cy="5.5" r="1" />
+      <circle cx="12" cy="12" r="1" />
+      <circle cx="12" cy="18.5" r="1" />
+    </>
+  ),
+  adicionar: (
+    <>
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M2.5 20c.7-3.6 3.4-5.5 6.5-5.5s5.8 1.9 6.5 5.5M19 8v6m-3-3h6" />
+    </>
+  ),
 } as const
 
 export type NomeDoIcone = keyof typeof desenhos
