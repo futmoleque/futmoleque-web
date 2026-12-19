@@ -1,7 +1,10 @@
 import { Route, Routes } from 'react-router'
 import Layout from './layout/Layout.tsx'
 import Cadastro from './paginas/Cadastro.tsx'
+import Notificacoes from './componentes/Notificacoes.tsx'
+import CadastroAtributos from './paginas/CadastroAtributos.tsx'
 import CadastroDados from './paginas/CadastroDados.tsx'
+import CadastroPosicoes from './paginas/CadastroPosicoes.tsx'
 import ConfirmarEmail from './paginas/ConfirmarEmail.tsx'
 import Entrar from './paginas/Entrar.tsx'
 import Inicio from './paginas/Inicio.tsx'
@@ -13,20 +16,24 @@ import RotaProtegida from './sessao/RotaProtegida.tsx'
 
 export default function App() {
   return (
-    <Routes>
-      <Route element={<Layout />}>
-        <Route index element={<Inicio />} />
-        <Route path="cadastro" element={<Cadastro />} />
-        <Route path="confirmar-email" element={<ConfirmarEmail />} />
-        <Route path="entrar" element={<Entrar />} />
-        <Route path="recuperar-senha" element={<RecuperarSenha />} />
-        <Route path="redefinir-senha" element={<RedefinirSenha />} />
-        <Route element={<RotaProtegida />}>
-          <Route path="perfil" element={<Perfil />} />
-          <Route path="cadastro/dados" element={<CadastroDados />} />
+    <Notificacoes>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route index element={<Inicio />} />
+          <Route path="cadastro" element={<Cadastro />} />
+          <Route path="confirmar-email" element={<ConfirmarEmail />} />
+          <Route path="entrar" element={<Entrar />} />
+          <Route path="recuperar-senha" element={<RecuperarSenha />} />
+          <Route path="redefinir-senha" element={<RedefinirSenha />} />
+          <Route element={<RotaProtegida />}>
+            <Route path="perfil" element={<Perfil />} />
+            <Route path="cadastro/dados" element={<CadastroDados />} />
+            <Route path="cadastro/posicoes" element={<CadastroPosicoes />} />
+            <Route path="cadastro/atributos" element={<CadastroAtributos />} />
+          </Route>
+          <Route path="*" element={<NaoEncontrada />} />
         </Route>
-        <Route path="*" element={<NaoEncontrada />} />
-      </Route>
-    </Routes>
+      </Routes>
+    </Notificacoes>
   )
 }

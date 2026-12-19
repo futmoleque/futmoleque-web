@@ -1,12 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, chamar, ErroDaApi, type Perfil } from '../api/cliente.ts'
 import type { DadosPessoais } from '../cadastro/dados.ts'
+import type { Atributos, Posicoes } from '../cadastro/passos.ts'
 import { apagarToken, lerToken, salvarToken } from './token.ts'
 
 const chaveDoPerfil = ['perfil']
-
-/** Primeiro passo do cadastro completo, para onde a trava leva quem ainda não completou. */
-export const ROTA_DO_CADASTRO = '/cadastro/dados'
 
 /** Perfil de quem está logado, ou null sem sessão. Um 401 encerra a sessão. */
 export function usePerfil() {
@@ -37,14 +35,17 @@ export function useEntrar() {
   })
 }
 
-/** Passo 1 do cadastro: salva os dados e já atualiza o perfil em cache. */
-export function useSalvarDados() {
+/** Salva um passo do cadastro e já atualiza o perfil em cache (a trava passa a liberar o passo seguinte). */
+function useSalvarNoPerfil<T>(salvar: (corpo: T) => Promise<Perfil>) {
   const cliente = useQueryClient()
-  return useMutation({
-    mutationFn: (dados: DadosPessoais) => chamar(api.PUT('/contas/perfil/dados', { body: dados })),
-    onSuccess: (perfil) => cliente.setQueryData(chaveDoPerfil, perfil),
-  })
+  return useMutation({ mutationFn: salvar, onSuccess: (perfil) => cliente.setQueryData(chaveDoPerfil, perfil) })
 }
+
+export const useSalvarDados = () => useSalvarNoPerfil((corpo: DadosPessoais) => chamar(api.PUT('/contas/perfil/dados', { body: corpo })))
+
+export const useSalvarPosicoes = () => useSalvarNoPerfil((corpo: Posicoes) => chamar(api.PUT('/contas/perfil/posicoes', { body: corpo })))
+
+export const useSalvarAtributos = () => useSalvarNoPerfil((corpo: Atributos) => chamar(api.PUT('/contas/perfil/atributos', { body: corpo })))
 
 export function useSair() {
   const cliente = useQueryClient()

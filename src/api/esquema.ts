@@ -157,6 +157,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/contas/perfil/atributos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Passo 3 do cadastro: Velocidade, Chute, Passe, Drible, Defesa e Físico, de 0 a 10 cada e soma de no máximo 10. */
+        put: operations["SalvarAtributosDoPerfil"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/estados": {
         parameters: {
             query?: never;
@@ -195,6 +212,22 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        Atributos: {
+            /** Format: int32 */
+            velocidade: null | number | string;
+            /** Format: int32 */
+            chute: null | number | string;
+            /** Format: int32 */
+            passe: null | number | string;
+            /** Format: int32 */
+            drible: null | number | string;
+            /** Format: int32 */
+            defesa: null | number | string;
+            /** Format: int32 */
+            fisico: null | number | string;
+            /** Format: int32 */
+            soma?: number | string;
+        };
         CadastroRequisicao: {
             email: string;
             senha: string;
@@ -264,6 +297,7 @@ export interface components {
             cadastroCompleto: boolean;
             dados: null | components["schemas"]["DadosDoJogador"];
             posicoes: null | components["schemas"]["Posicoes"];
+            atributos: null | components["schemas"]["Atributos"];
         };
         /** @enum {unknown} */
         Posicao: "GOL" | "ZAG" | "LAT" | "VOL" | "MEI" | "ATA" | null;
@@ -633,6 +667,48 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["Posicoes"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PerfilResposta"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SalvarAtributosDoPerfil: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Atributos"];
             };
         };
         responses: {

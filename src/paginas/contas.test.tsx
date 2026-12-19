@@ -4,7 +4,7 @@ import { abrir, clicar, preencher, simularApi } from '../testes/apoio.tsx'
 
 const amanha = new Date(Date.now() + 86_400_000).toISOString()
 const dados = { nome: 'Ana Souza', apelido: 'Ana', dataNascimento: '1995-05-20', celular: '11987654321', uf: 'SP', cidadeId: 3550308, cidade: 'São Paulo', peDominante: 'direito' }
-const perfil = { id: '00000000-0000-0000-0000-000000000001', email: 'ana@exemplo.com', cadastroCompleto: true, dados, posicoes: { principal: 'MEI', secundaria: null } }
+const perfil = { id: '00000000-0000-0000-0000-000000000001', email: 'ana@exemplo.com', cadastroCompleto: true, dados, posicoes: { principal: 'MEI', secundaria: null }, atributos: { velocidade: 2, chute: 2, passe: 2, drible: 2, defesa: 1, fisico: 1 } }
 
 function entrarComo(email: string, senha: string) {
   preencher('E-mail', email)
@@ -92,7 +92,7 @@ describe('contas', () => {
 })
 
 describe('cadastro do jogador · passo 1', () => {
-  const semDados = { ...perfil, cadastroCompleto: false, dados: null, posicoes: null }
+  const semDados = { ...perfil, cadastroCompleto: false, dados: null, posicoes: null, atributos: null }
   const logado = () => localStorage.setItem('futmoleque.sessao', JSON.stringify({ token: 'jwt-de-teste', expiraEm: amanha }))
 
   it.each(['/', '/perfil'])('trava: com o cadastro incompleto, %s leva ao passo 1', async (rota) => {
@@ -159,12 +159,66 @@ describe('cadastro do jogador · passo 1', () => {
     fireEvent.click(screen.getByLabelText('Ambidestro'))
     clicar('Avançar')
 
-    expect(await screen.findByRole('heading', { name: 'Dados salvos' })).toBeDefined()
-    expect(screen.getByText(/Posições em campo/)).toBeDefined()
+    expect(await screen.findByRole('heading', { name: 'Suas posições' })).toBeDefined()
     expect(screen.getByRole('button', { name: 'Ana' })).toBeDefined()
     const put = pedidos.find((pedido) => pedido.method === 'PUT')!
     expect(await put.json()).toEqual({
       nome: 'Ana Souza', apelido: null, dataNascimento: '1995-05-20', celular: '11987654321', uf: 'MG', cidadeId: 3106200, peDominante: 'ambidestro',
     })
+  })
+})
+
+describe('cadastro do jogador · passos 2 e 3', () => {
+  const comDados = { ...perfil, cadastroCompleto: false, posicoes: null, atributos: null }
+  const logado = () => localStorage.setItem('futmoleque.sessao', JSON.stringify({ token: 'jwt-de-teste', expiraEm: amanha }))
+
+  it.each(['/perfil', '/cadastro/atributos'])('trava: sem as posições, %s leva ao passo 2', async (rota) => {
+    logado()
+    simularApi({ 'GET /contas/perfil': { status: 200, corpo: comDados } })
+    abrir(rota)
+
+    expect(await screen.findByRole('heading', { name: 'Suas posições' })).toBeDefined()
+  })
+
+  it('avança das posições aos atributos, não deixa passar de 10 pontos e conclui com a notificação verde', async () => {
+    logado()
+    const comPosicoes = { ...comDados, posicoes: { principal: 'MEI', secundaria: null } }
+    const pedidos = simularApi({
+      'GET /contas/perfil': { status: 200, corpo: comDados },
+      'PUT /contas/perfil/posicoes': { status: 200, corpo: comPosicoes },
+      'PUT /contas/perfil/atributos': { status: 200, corpo: perfil },
+    })
+    abrir('/cadastro/posicoes')
+
+    await screen.findByRole('heading', { name: 'Suas posições' })
+    fireEvent.click(screen.getAllByRole('radio', { name: /Meia/ })[0])
+    clicar('Avançar')
+    expect(await screen.findByRole('heading', { name: 'Seus atributos' })).toBeDefined()
+
+    preencher('Velocidade', '8')
+    preencher('Chute', '5')
+    expect((screen.getByLabelText('Chute') as HTMLInputElement).value).toBe('2')
+    clicar('Concluir cadastro')
+
+    expect((await screen.findByRole('status')).textContent).toContain('Dados salvos com sucesso.')
+    expect(await screen.findByRole('heading', { name: 'Olá, craque!' })).toBeDefined()
+    const corpos = await Promise.all(pedidos.filter((pedido) => pedido.method === 'PUT').map((pedido) => pedido.json()))
+    expect(corpos).toEqual([
+      { principal: 'MEI', secundaria: null },
+      { velocidade: 8, chute: 2, passe: 0, drible: 0, defesa: 0, fisico: 0 },
+    ])
+  })
+
+  it('com erro ao salvar, fica no passo e mostra a notificação vermelha', async () => {
+    logado()
+    simularApi({ 'GET /contas/perfil': { status: 200, corpo: comDados }, 'PUT /contas/perfil/posicoes': { status: 500 } })
+    abrir('/cadastro/posicoes')
+
+    await screen.findByRole('heading', { name: 'Suas posições' })
+    fireEvent.click(screen.getAllByRole('radio', { name: /Goleiro/ })[0])
+    clicar('Avançar')
+
+    expect((await screen.findByRole('alert')).textContent).toContain('Erro no processo de cadastro')
+    expect(screen.getByRole('heading', { name: 'Suas posições' })).toBeDefined()
   })
 })

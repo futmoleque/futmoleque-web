@@ -1,9 +1,10 @@
 import { Navigate, Outlet, useLocation } from 'react-router'
-import { ROTA_DO_CADASTRO, usePerfil } from './sessao.ts'
+import { passoPendente, podeAbrir } from '../cadastro/passos.ts'
+import { usePerfil } from './sessao.ts'
 
 /**
  * Só deixa passar quem está logado; os outros vão para /entrar e voltam depois do login.
- * Trava do cadastro: com o cadastro incompleto, qualquer rota logada leva aos passos do cadastro.
+ * Trava do cadastro: com o cadastro incompleto, qualquer outra rota logada leva ao passo pendente.
  */
 export default function RotaProtegida() {
   const perfil = usePerfil()
@@ -11,6 +12,6 @@ export default function RotaProtegida() {
 
   if (perfil.isPending) return <p className="carregando">Carregando...</p>
   if (!perfil.data) return <Navigate to="/entrar" replace state={{ de: local.pathname }} />
-  if (!perfil.data.cadastroCompleto && !local.pathname.startsWith('/cadastro/')) return <Navigate to={ROTA_DO_CADASTRO} replace />
+  if (!podeAbrir(perfil.data, local.pathname)) return <Navigate to={passoPendente(perfil.data)!} replace />
   return <Outlet />
 }
