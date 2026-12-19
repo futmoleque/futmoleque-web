@@ -8,6 +8,7 @@ import CadastroPe from './paginas/CadastroPe.tsx'
 import CadastroPosicoes from './paginas/CadastroPosicoes.tsx'
 import ConfirmarEmail from './paginas/ConfirmarEmail.tsx'
 import Entrar from './paginas/Entrar.tsx'
+import GuiaDeEstilo from './paginas/GuiaDeEstilo.tsx'
 import Inicio from './paginas/Inicio.tsx'
 import NaoEncontrada from './paginas/NaoEncontrada.tsx'
 import Perfil from './paginas/Perfil.tsx'
@@ -24,6 +25,7 @@ export default function App() {
           <Route path="cadastro" element={<Cadastro />} />
           <Route path="confirmar-email" element={<ConfirmarEmail />} />
           <Route path="entrar" element={<Entrar />} />
+          <Route path="guia-de-estilo" element={<GuiaDeEstilo />} />
           <Route path="recuperar-senha" element={<RecuperarSenha />} />
           <Route path="redefinir-senha" element={<RedefinirSenha />} />
           <Route element={<RotaProtegida />}>

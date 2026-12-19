@@ -49,6 +49,21 @@ export const useSalvarPosicoes = () => useSalvarNoPerfil((corpo: Posicoes) => ch
 
 export const useSalvarAtributos = () => useSalvarNoPerfil((corpo: Atributos) => chamar(api.PUT('/contas/perfil/atributos', { body: corpo })))
 
+/** Envia a foto da cartinha (multipart, campo "foto"); o perfil volta com a nova fotoAtualizadaEm. */
+export const useEnviarFoto = () =>
+  useSalvarNoPerfil((foto: Blob) =>
+    chamar(
+      api.PUT('/contas/perfil/foto', {
+        body: { foto: foto as unknown as string },
+        bodySerializer: (corpo) => {
+          const formulario = new FormData()
+          formulario.append('foto', corpo.foto as unknown as Blob, 'foto.jpg')
+          return formulario
+        },
+      }),
+    ),
+  )
+
 export function useSair() {
   const cliente = useQueryClient()
   return () => {

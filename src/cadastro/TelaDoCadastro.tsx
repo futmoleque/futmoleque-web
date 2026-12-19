@@ -8,13 +8,13 @@ const textos: Record<Passo, Pick<HeroProps, 'texto' | 'metadados'>> = {
   1: {
     texto: (
       <>
-        <b>Seus dados</b>, depois <b>pé dominante</b>, <b>posições</b> e <b>atributos</b>.
+        Seus <b>dados</b> e a <b>foto da cartinha</b>. Todo jogador começa com a cartinha <b>bronze</b>.
       </>
     ),
     metadados: [
       ['Passo', '1 de 4'],
-      ['Idade', '18+'],
-      ['Celular', 'só você vê'],
+      ['Prata', '20 partidas'],
+      ['Ouro', '70 partidas'],
     ],
   },
   2: {
@@ -67,7 +67,7 @@ export default function TelaDoCadastro({ passo, children }: { passo: Passo; chil
     ...textos[passo],
   }
   return (
-    <TelaDeConta hero={hero} largura={passo === 4 ? 'extralarga' : 'larga'}>
+    <TelaDeConta hero={hero} largura={passo === 1 || passo === 4 ? 'extralarga' : 'larga'}>
       {children}
     </TelaDeConta>
   )

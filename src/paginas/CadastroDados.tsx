@@ -1,40 +1,51 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import type { Perfil } from '../api/cliente.ts'
 import { isoParaTexto, limitesDoNascimento, mascararCelular, mascararData, textoParaIso, validarDados, type ErrosDosDados } from '../cadastro/dados.ts'
 import { useCidades, useEstados } from '../cadastro/localidades.ts'
 import { erroNoCadastro, PASSOS } from '../cadastro/passos.ts'
+import AcoesDoPasso from '../cadastro/AcoesDoPasso.tsx'
 import TelaDoCadastro from '../cadastro/TelaDoCadastro.tsx'
+import Cartinha from '../cartinha/Cartinha.tsx'
+import { cartinhaDoPerfil, lerComoDataUrl, reduzirFoto, useFotoDoPerfil } from '../cartinha/foto.ts'
 import CampoDoForm from '../componentes/CampoDoForm.tsx'
 import { CabecaDoCartao } from '../componentes/Cartao.tsx'
 import Combobox from '../componentes/Combobox.tsx'
 import { useNotificar } from '../componentes/notificacoes.ts'
-import { usePerfil, useSalvarDados } from '../sessao/sessao.ts'
+import { useEnviarFoto, usePerfil, useSalvarDados } from '../sessao/sessao.ts'
 
 /**
  * Passo 1 do cadastro completo (SCRUM-30 e SCRUM-110): dados do jogador. A trava (RotaProtegida) traz para cá
  * quem ainda não salvou o passo. O formulário vem pré-preenchido com o que já estiver salvo (contas antigas já
  * têm o nome). Avançar salva (PUT /contas/perfil/dados) e vai para o passo 2; se der erro, fica e avisa.
+ * Ao lado, a foto e a prévia da cartinha. Quem está editando (cadastro completo) tem o Voltar ao perfil.
  */
 export default function CadastroDados() {
   return (
     <TelaDoCadastro passo={1}>
-      <FormularioDosDados salvos={usePerfil().data!.dados} />
+      <FormularioDosDados perfil={usePerfil().data!} />
     </TelaDoCadastro>
   )
 }
 
-type Salvos = Perfil['dados']
-
-function FormularioDosDados({ salvos }: { salvos: Salvos }) {
+function FormularioDosDados({ perfil }: { perfil: Perfil }) {
+  const salvos = perfil.dados
   const salvar = useSalvarDados()
   const navegar = useNavigate()
   const notificar = useNotificar()
   const [erros, setErros] = useState<ErrosDosDados>({})
   const [uf, setUf] = useState(salvos?.uf ?? '')
   const [cidade, setCidade] = useState(salvos?.cidadeId != null ? String(salvos.cidadeId) : '')
+  const [previa, setPrevia] = useState({ nome: salvos?.nome ?? '', apelido: salvos?.apelido ?? '' })
   const estados = useEstados()
   const cidades = useCidades(uf)
+  // Quem já tem o cadastro completo está editando: o Voltar do passo 1 leva ao perfil.
+  const [editando] = useState(perfil.cadastroCompleto)
+
+  function atualizarPrevia(evento: FormEvent<HTMLFormElement>) {
+    const campos = new FormData(evento.currentTarget)
+    setPrevia({ nome: String(campos.get('nome') ?? ''), apelido: String(campos.get('apelido') ?? '') })
+  }
 
   function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
@@ -50,38 +61,44 @@ function FormularioDosDados({ salvos }: { salvos: Salvos }) {
   }
 
   return (
-    <form className="cartao cartao--largo" onSubmit={enviar} noValidate>
-      <CabecaDoCartao eyebrow="Passo 1 de 4" titulo="Seus dados" />
-      <div className="campos-lado-a-lado">
-        <Campo rotulo="Nome completo" nome="nome" erro={erros.nome} autoComplete="name" padrao={salvos?.nome} dica="Só você vê." />
-        <Campo rotulo="Apelido (opcional)" nome="apelido" erro={erros.apelido} autoComplete="nickname" maxLength={20} padrao={salvos?.apelido} dica="Vai na carta e no topo." />
+    <form className="cartao cartao--largo passo-dados" onSubmit={enviar} onChange={atualizarPrevia} noValidate>
+      <CabecaDoCartao eyebrow="Passo 1 de 4" titulo="Seus dados e foto" />
+      <div className="passo-dados__corpo">
+        <div className="passo-dados__campos">
+          <Campo rotulo="Nome completo" nome="nome" erro={erros.nome} autoComplete="name" padrao={salvos?.nome} />
+          <div className="campos-lado-a-lado">
+            <Campo rotulo="Apelido (opcional)" nome="apelido" erro={erros.apelido} autoComplete="nickname" maxLength={20} padrao={salvos?.apelido} />
+            <CampoDeData erro={erros.dataNascimento} padrao={salvos?.dataNascimento ?? undefined} />
+          </div>
+          <div className="campos-lado-a-lado">
+            <CampoDoCelular erro={erros.celular} padrao={salvos?.celular ?? undefined} />
+            <CampoDoForm rotulo="E-mail" nome="email-da-conta">
+              {(atributos) => <input {...atributos} name={undefined} value={perfil.email} readOnly />}
+            </CampoDoForm>
+          </div>
+          <div className="campos-lado-a-lado campos-lado-a-lado--local">
+            <CampoDoForm rotulo="UF" nome="uf" erro={erros.uf ?? (estados.isError ? 'Não deu para carregar os estados.' : undefined)}>
+              {(atributos) => (
+                <Combobox {...atributos} opcoes={estados.data ?? []} valor={uf} aoEscolher={escolherUf} placeholder={estados.isPending ? 'Carregando...' : 'Digite ou escolha'} />
+              )}
+            </CampoDoForm>
+            <CampoDoForm rotulo="Cidade" nome="cidadeId" erro={erros.cidadeId ?? (cidades.isError ? 'Não deu para carregar as cidades.' : undefined)}>
+              {(atributos) => (
+                <Combobox
+                  {...atributos}
+                  opcoes={cidades.data ?? []}
+                  valor={cidade}
+                  aoEscolher={setCidade}
+                  disabled={!uf}
+                  placeholder={!uf ? 'Escolha a UF primeiro' : cidades.isPending ? 'Carregando...' : 'Digite para buscar'}
+                />
+              )}
+            </CampoDoForm>
+          </div>
+        </div>
+        <FotoDaCartinha perfil={perfil} previa={previa} />
       </div>
-      <div className="campos-lado-a-lado">
-        <CampoDeData erro={erros.dataNascimento} padrao={salvos?.dataNascimento ?? undefined} />
-        <CampoDoCelular erro={erros.celular} padrao={salvos?.celular ?? undefined} />
-      </div>
-      <div className="campos-lado-a-lado campos-lado-a-lado--local">
-        <CampoDoForm rotulo="UF" nome="uf" erro={erros.uf ?? (estados.isError ? 'Não deu para carregar os estados.' : undefined)}>
-          {(atributos) => (
-            <Combobox {...atributos} opcoes={estados.data ?? []} valor={uf} aoEscolher={escolherUf} placeholder={estados.isPending ? 'Carregando...' : 'Digite ou escolha'} />
-          )}
-        </CampoDoForm>
-        <CampoDoForm rotulo="Cidade" nome="cidadeId" erro={erros.cidadeId ?? (cidades.isError ? 'Não deu para carregar as cidades.' : undefined)}>
-          {(atributos) => (
-            <Combobox
-              {...atributos}
-              opcoes={cidades.data ?? []}
-              valor={cidade}
-              aoEscolher={setCidade}
-              disabled={!uf}
-              placeholder={!uf ? 'Escolha a UF primeiro' : cidades.isPending ? 'Carregando...' : 'Digite para buscar'}
-            />
-          )}
-        </CampoDoForm>
-      </div>
-      <button type="submit" className="botao botao--largo" disabled={salvar.isPending}>
-        {salvar.isPending ? 'Salvando...' : 'Avançar'}
-      </button>
+      <AcoesDoPasso voltar={editando ? '/perfil' : undefined} rotuloDoVoltar="Voltar ao perfil" enviando={salvar.isPending} />
     </form>
   )
 }
@@ -167,3 +184,44 @@ function CampoDoCelular({ erro, padrao }: { erro?: string; padrao?: string }) {
   )
 }
 
+
+/**
+ * Foto da cartinha: ao escolher, a imagem é reduzida no navegador e enviada na hora (PUT /contas/perfil/foto).
+ * Ao lado, a prévia da cartinha na cor da categoria, com o nome e o apelido que estão sendo digitados.
+ */
+function FotoDaCartinha({ perfil, previa }: { perfil: Perfil; previa: { nome: string; apelido: string } }) {
+  const salva = useFotoDoPerfil(perfil.cartinha.fotoAtualizadaEm).data
+  const enviar = useEnviarFoto()
+  const notificar = useNotificar()
+  const [escolhida, setEscolhida] = useState<{ nome: string; url: string } | null>(null)
+
+  async function escolher(evento: ChangeEvent<HTMLInputElement>) {
+    const arquivo = evento.target.files?.[0]
+    evento.target.value = ''
+    if (!arquivo) return
+    try {
+      const reduzida = await reduzirFoto(arquivo)
+      setEscolhida({ nome: arquivo.name, url: await lerComoDataUrl(reduzida) })
+      enviar.mutate(reduzida, { onError: (erro) => notificar(erroNoCadastro(erro)) })
+    } catch {
+      notificar({ tipo: 'erro', titulo: 'Foto não enviada', mensagem: 'Escolha uma imagem JPG, PNG ou WebP.' })
+    }
+  }
+
+  const situacao = enviar.isPending ? 'Enviando...' : enviar.isError ? 'Não foi enviada' : escolhida ? `✓ ${escolhida.nome} (enviada)` : salva ? '✓ Foto salva' : 'JPG, PNG ou WebP'
+
+  return (
+    <div className="passo-dados__foto">
+      <label className="envio-de-foto">
+        <input type="file" accept="image/jpeg,image/png,image/webp" onChange={escolher} disabled={enviar.isPending} />
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+          <circle cx="12" cy="13" r="3.5" />
+        </svg>
+        <strong>{salva || escolhida ? 'Trocar foto do jogador' : 'Enviar foto do jogador'}</strong>
+        <span>{situacao}</span>
+      </label>
+      <Cartinha {...cartinhaDoPerfil(perfil, escolhida?.url ?? salva, previa)} />
+    </div>
+  )
+}
