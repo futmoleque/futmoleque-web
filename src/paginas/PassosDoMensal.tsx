@@ -77,7 +77,7 @@ export function NovoMensal() {
   return <PassoGeral />
 }
 
-/** Passo 1 de quem edita (só o organizador): pré-preenchido; Avançar salva (PUT) e segue. */
+/** Passo 1 de quem edita (só os admins): pré-preenchido; Avançar salva (PUT) e segue. */
 export function EditarMensal() {
   const { id = '' } = useParams()
   const mensal = useMensal(id)
@@ -203,7 +203,7 @@ export function ConviteDoMensal() {
             {dados.codigoConvite ? (
               <LinkDeConvite codigo={dados.codigoConvite} aoGerarNovo={() => novoCodigo.mutate()} gerando={novoCodigo.isPending} />
             ) : (
-              <p className="estado-da-lista">Só o organizador vê o link de convite.</p>
+              <p className="estado-da-lista">Só os admins veem o link de convite.</p>
             )}
             <ListaDeMembros consulta={membros} total={Number(dados.mensalistas)} />
             <div className="acoes-do-passo">

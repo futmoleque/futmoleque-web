@@ -173,28 +173,6 @@
   list-style: none;
 }
 
-.lista-de-membros__itens li {
-  display: flex;
-  align-items: center;
-  gap: var(--espaco-2);
-  padding: 0.375rem 0.625rem;
-  background: var(--superficie-baixa);
-  border-radius: var(--raio-botao);
-}
-
-.lista-de-membros__itens strong {
-  color: var(--branco);
-}
-
-.lista-de-membros__itens small {
-  font-weight: 800;
-  color: var(--dourado);
-}
-
-.lista-de-membros__itens .selo {
-  margin-left: auto;
-}
-
 /* Presença direto no cartão */
 .presenca-rapida {
   display: flex;
