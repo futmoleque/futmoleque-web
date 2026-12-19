@@ -1,13 +1,17 @@
 import { useNotificar } from '../componentes/notificacoes.ts'
 import { useResponderPresenca, type JogoResumo } from './api.ts'
+import { estadoDaPresenca, type RespostaDaPresenca } from './presenca.ts'
 
-/** Vou / Não vou direto no cartão do jogo (o ativo fica destacado). Erros da API (jogo cancelado, já começou) viram notificação. */
+/**
+ * Presença direto no cartão do jogo: o meu estado e uma ação só ("Não vou mais" ou "Vou"; sem resposta, os dois).
+ * Erros da API (jogo cancelado, já começou) viram notificação.
+ */
 export default function PresencaRapida({ jogo }: { jogo: JogoResumo }) {
   const responder = useResponderPresenca(jogo.id)
   const notificar = useNotificar()
-  const atual = jogo.minhaPresenca?.resposta
+  const estado = estadoDaPresenca(jogo.minhaPresenca)
 
-  function marcar(resposta: 'vou' | 'naoVou') {
+  function marcar(resposta: RespostaDaPresenca) {
     responder.mutate(resposta, {
       onError: (erro) => notificar({ tipo: 'erro', titulo: 'Não deu para marcar a presença', mensagem: erro.message }),
     })
@@ -15,12 +19,18 @@ export default function PresencaRapida({ jogo }: { jogo: JogoResumo }) {
 
   return (
     <div className="presenca-rapida" role="group" aria-label="Sua presença">
-      <button type="button" className={atual === 'vou' ? 'botao botao--pequeno' : 'botao botao--contorno botao--pequeno'} aria-pressed={atual === 'vou'} disabled={responder.isPending} onClick={() => marcar('vou')}>
-        Vou
-      </button>
-      <button type="button" className={atual === 'naoVou' ? 'botao botao--secundario botao--pequeno' : 'botao botao--contorno botao--pequeno'} aria-pressed={atual === 'naoVou'} disabled={responder.isPending} onClick={() => marcar('naoVou')}>
-        Não vou
-      </button>
+      <strong className={`presenca-rapida__estado presenca-no-jogo__estado--${estado.tom}`}>{estado.texto}</strong>
+      {estado.acoes.map((acao, indice) => (
+        <button
+          key={acao.resposta}
+          type="button"
+          className={indice === 0 && acao.resposta === 'vou' ? 'botao botao--pequeno' : 'botao botao--contorno botao--pequeno'}
+          disabled={responder.isPending}
+          onClick={() => marcar(acao.resposta)}
+        >
+          {acao.rotulo}
+        </button>
+      ))}
     </div>
   )
 }

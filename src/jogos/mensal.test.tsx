@@ -198,9 +198,26 @@ describe('página do mensal', () => {
     expect(screen.getByRole('link', { name: '+ Marcar jogo extra' }).getAttribute('href')).toBe(`/avulsos/novo?mensal=${id}`)
     expect(screen.getByText('Ranking após o 1º jogo finalizado.')).toBeDefined()
 
-    fireEvent.click(within(screen.getByRole('group', { name: 'Sua presença' })).getByRole('button', { name: 'Não vou' }))
+    const presenca = within(screen.getByRole('group', { name: 'Sua presença' }))
+    expect(presenca.getByText('Você está dentro')).toBeDefined()
+    expect(presenca.queryByRole('button', { name: 'Vou' })).toBeNull()
+    fireEvent.click(presenca.getByRole('button', { name: 'Não vou mais' }))
     await waitFor(() => expect(pedidos.some((pedido) => pedido.method === 'PUT')).toBe(true))
     expect(await pedidos.find((pedido) => pedido.method === 'PUT')!.json()).toEqual({ resposta: 'naoVou' })
+  })
+
+  it.each([
+    [{ resposta: 'naoVou', posicaoNaEspera: null }, 'Você não vai', ['Vou']],
+    [{ resposta: 'vou', posicaoNaEspera: 3 }, 'Você está na espera (3º)', ['Não vou mais']],
+    [{ resposta: 'pendente', posicaoNaEspera: null }, 'Você ainda não respondeu', ['Vou', 'Não vou']],
+  ])('próximo jogo: presença %o mostra o estado e só a ação que muda', async (minhaPresenca, texto, botoes) => {
+    logar()
+    simularApi({ ...perfil, [`GET /mensais/${id}`]: { status: 200, corpo: { ...mensal, proximoJogo: { ...jogoDoMensal, minhaPresenca } } } })
+    abrir(`/mensais/${id}`)
+
+    const presenca = within(await screen.findByRole('group', { name: 'Sua presença' }))
+    expect(presenca.getByText(texto)).toBeDefined()
+    expect(presenca.getAllByRole('button').map((botao) => botao.textContent)).toEqual(botoes)
   })
 
   const membros = [
