@@ -1,5 +1,5 @@
 /* ---------- Cartinha do jogador ----------
-   No modelo enviado em 19/12/2026: contorno com os cantos de cima em orelha e base em ponta (SVG, em Cartinha.tsx),
+   No modelo enviado em 19/12/2026: contorno arredondado (topo em arco, ombros redondos e base em ponta) (SVG, em Cartinha.tsx),
    metal liso com facetas suaves, nota e posição no alto à esquerda, foto grande no alto, nome, atributos e rodapé.
    A moldura é o metal mais escuro e o miolo tem o mesmo contorno por dentro. Tudo escala com a largura (cqw). */
 .cartinha {

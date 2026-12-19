@@ -1493,6 +1493,7 @@ button.ilustrado:hover {
 .pontos-do-atributo__regua {
   display: flex;
   flex: 1;
+  min-width: 0;
   align-items: center;
   justify-content: center;
   gap: 0.25rem;
@@ -1780,4 +1781,11 @@ button.ilustrado:hover {
 .tela-conta__cartao:has(.ilustrados--pes) .cartao {
   width: min(100%, calc((100svh - 20.5rem) * 2.7 + 6rem));
   margin-inline: auto;
+}
+
+/* Celular: o cartão de atributo é estreito; as bolinhas douradas saem e fica só o "+N" do bônus. */
+@media (max-width: 40rem) {
+  .bolinha--bonus {
+    display: none;
+  }
 }
