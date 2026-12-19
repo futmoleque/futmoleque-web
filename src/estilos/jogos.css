@@ -363,7 +363,7 @@
 /* Uma linha por jogo, lado a lado: até 4 por fileira no PC. */
 .horarios-do-mensal__linhas {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(14.5rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
   gap: 0.5rem;
   margin: 0;
   padding: 0;
@@ -395,6 +395,7 @@
 }
 
 .linha-de-horario__dia {
+  white-space: nowrap;
   font-weight: 700;
   color: var(--branco);
 }

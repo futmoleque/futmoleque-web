@@ -94,7 +94,7 @@ function LinhaDoHorario({ indice, horarios, erro, aoMudar }: PropsDaLinha) {
           <Combobox id={`dia-${numero}`} name={`dia-${numero}`} opcoes={opcoesDeDia} valor={linha.dia} aoEscolher={(dia) => mudar({ dia: dia as DiaDaSemana })} placeholder="Dia" />
         </label>
       ) : (
-        <span className="linha-de-horario__dia">{linha.dia ? DIAS_DA_SEMANA[linha.dia] : 'Escolha o dia'}</span>
+        <span className="linha-de-horario__dia">{linha.dia ? DIAS_DA_SEMANA[linha.dia] : 'Sem dia'}</span>
       )}
       <HoraEMinuto sufixo={`-${numero}`} hora={linha.hora} minuto={linha.minuto} aoMudar={mudar} erro={Boolean(erro)} />
       {erro && <span className="campo__erro linha-de-horario__erro">{erro}</span>}
