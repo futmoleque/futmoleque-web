@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet } from 'react-router'
 import { usePerfil } from '../sessao/sessao.ts'
+import Escudo from '../componentes/Escudo.tsx'
 
 export default function Layout() {
   return (
@@ -7,7 +8,7 @@ export default function Layout() {
       <header className="topo">
         <div className="conteudo topo__barra">
           <Link to="/" className="marca">
-            <span className="marca__escudo" aria-hidden="true" />
+            <Escudo className="marca__escudo" />
             FutMoleque
           </Link>
           <Menu />

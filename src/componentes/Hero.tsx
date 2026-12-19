@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import Escudo from './Escudo.tsx'
 
 export type HeroProps = {
   pilula: string
@@ -15,6 +16,7 @@ export default function Hero({ pilula, titulo, texto, metadados, acoes, nivel = 
 
   return (
     <div className="hero__corpo">
+      <Escudo className="hero__escudo" />
       <span className="pilula">{pilula}</span>
       <Titulo className="hero__titulo">{titulo}</Titulo>
       {texto && <p className="hero__texto">{texto}</p>}
