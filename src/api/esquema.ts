@@ -13,7 +13,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Cria a conta e envia o e-mail de confirmação do primeiro acesso. */
+        /** Pré-cadastro com e-mail e senha; envia o e-mail de confirmação do primeiro acesso. */
         post: operations["Cadastrar"];
         delete?: never;
         options?: never;
@@ -115,8 +115,41 @@ export interface paths {
         };
         /** Devolve o perfil de quem está logado. */
         get: operations["ObterPerfil"];
-        /** Atualiza o nome de quem está logado. */
-        put: operations["AtualizarPerfil"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contas/perfil/dados": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Passo 1 do cadastro: nome completo, apelido, nascimento (18+), celular, cidade/UF e pé dominante. */
+        put: operations["SalvarDadosDoPerfil"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contas/perfil/posicoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Passo 2 do cadastro: posição principal (obrigatória) e secundária (opcional). */
+        put: operations["SalvarPosicoesDoPerfil"];
         post?: never;
         delete?: never;
         options?: never;
@@ -128,17 +161,23 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        AtualizarPerfilRequisicao: {
-            nome: string;
-        };
         CadastroRequisicao: {
-            nome: string;
             email: string;
             senha: string;
         };
         ConfirmarEmailRequisicao: {
             email: string;
             token: string;
+        };
+        DadosPessoais: {
+            nome: string;
+            apelido: string;
+            /** Format: date */
+            dataNascimento: null | string;
+            celular: string;
+            cidade: string;
+            uf: string;
+            peDominante: null | components["schemas"]["PeDominante"];
         };
         HttpValidationProblemDetails: {
             type?: null | string;
@@ -160,11 +199,21 @@ export interface components {
             /** Format: date-time */
             expiraEm: string;
         };
+        /** @enum {unknown} */
+        PeDominante: "direito" | "esquerdo" | "ambos" | null;
         PerfilResposta: {
             /** Format: uuid */
             id: string;
-            nome: string;
             email: string;
+            cadastroCompleto: boolean;
+            dados: null | components["schemas"]["DadosPessoais"];
+            posicoes: null | components["schemas"]["Posicoes"];
+        };
+        /** @enum {unknown} */
+        Posicao: "GOL" | "ZAG" | "LAT" | "VOL" | "MEI" | "ATA" | null;
+        Posicoes: {
+            principal: null | components["schemas"]["Posicao"];
+            secundaria: null | components["schemas"]["Posicao"];
         };
         ProblemDetails: {
             type?: null | string;
@@ -234,6 +283,15 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
         };
     };
     ConfirmarEmail: {
@@ -294,6 +352,15 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
@@ -387,6 +454,15 @@ export interface operations {
                     "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
                 };
             };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
         };
     };
     RedefinirSenha: {
@@ -449,7 +525,7 @@ export interface operations {
             };
         };
     };
-    AtualizarPerfil: {
+    SalvarDadosDoPerfil: {
         parameters: {
             query?: never;
             header?: never;
@@ -458,7 +534,49 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AtualizarPerfilRequisicao"];
+                "application/json": components["schemas"]["DadosPessoais"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PerfilResposta"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SalvarPosicoesDoPerfil: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Posicoes"];
             };
         };
         responses: {

@@ -4,6 +4,9 @@ import type { components, paths } from './esquema.ts'
 
 export type Perfil = components['schemas']['PerfilResposta']
 
+/** Nome no topo: o apelido do cadastro, ou o e-mail antes do passo 1. */
+export const nomeDeExibicao = (perfil: Perfil) => perfil.dados?.apelido ?? perfil.email
+
 type Problema = components['schemas']['HttpValidationProblemDetails']
 
 const urlDaApi = import.meta.env.VITE_API_URL ?? 'http://localhost:5000'

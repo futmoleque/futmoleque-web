@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { abrir, clicar, preencher, simularApi } from '../testes/apoio.tsx'
 
 const amanha = new Date(Date.now() + 86_400_000).toISOString()
-const perfil = { id: '00000000-0000-0000-0000-000000000001', nome: 'Ana', email: 'ana@exemplo.com' }
+const dados = { nome: 'Ana Souza', apelido: 'Ana', dataNascimento: '1995-05-20', celular: '11987654321', cidade: 'São Paulo', uf: 'SP', peDominante: 'direito' }
+const perfil = { id: '00000000-0000-0000-0000-000000000001', email: 'ana@exemplo.com', cadastroCompleto: true, dados, posicoes: { principal: 'MEI', secundaria: null } }
 
 function entrarComo(email: string, senha: string) {
   preencher('E-mail', email)
@@ -16,13 +17,12 @@ describe('contas', () => {
     const pedidos = simularApi({ 'POST /contas/cadastro': { status: 201, corpo: perfil } })
     abrir('/cadastro')
 
-    preencher('Nome', 'Ana')
     preencher('E-mail', 'ana@exemplo.com')
     preencher(/^Senha/, 'senha123')
     clicar('Criar conta')
 
     expect(await screen.findByRole('heading', { name: 'Confirme seu e-mail' })).toBeDefined()
-    expect(await pedidos[0].json()).toEqual({ nome: 'Ana', email: 'ana@exemplo.com', senha: 'senha123' })
+    expect(await pedidos[0].json()).toEqual({ email: 'ana@exemplo.com', senha: 'senha123' })
   })
 
   it('confirma o e-mail com os dados do link', async () => {
@@ -88,5 +88,43 @@ describe('contas', () => {
     abrir('/perfil')
 
     expect(await screen.findByRole('heading', { name: 'Entrar' })).toBeDefined()
+  })
+})
+
+describe('cadastro do jogador · passo 1', () => {
+  const semDados = { ...perfil, cadastroCompleto: false, dados: null, posicoes: null }
+
+  it('mostra o erro de cada campo e não avança com campo obrigatório vazio', async () => {
+    localStorage.setItem('futmoleque.sessao', JSON.stringify({ token: 'jwt-de-teste', expiraEm: amanha }))
+    simularApi({ 'GET /contas/perfil': { status: 200, corpo: semDados } })
+    abrir('/cadastro/dados')
+
+    await screen.findByRole('button', { name: 'Avançar' })
+    clicar('Avançar')
+
+    expect(screen.getByLabelText('Nome completo').getAttribute('aria-invalid')).toBe('true')
+    expect(screen.getByText('Informe o apelido.')).toBeDefined()
+    expect(screen.getByText('Escolha o pé dominante.')).toBeDefined()
+    expect(screen.queryByText('Dados conferidos.')).toBeNull()
+  })
+
+  it('aplica as máscaras e confere os dados', async () => {
+    localStorage.setItem('futmoleque.sessao', JSON.stringify({ token: 'jwt-de-teste', expiraEm: amanha }))
+    simularApi({ 'GET /contas/perfil': { status: 200, corpo: semDados } })
+    abrir('/cadastro/dados')
+
+    await screen.findByLabelText('Nome completo')
+    preencher('Nome completo', 'Ana Souza')
+    preencher('Apelido', 'Ana')
+    preencher('Nascimento', '20051995')
+    preencher('Celular', '11987654321')
+    preencher('Cidade', 'São Paulo')
+    fireEvent.change(screen.getByLabelText('UF'), { target: { value: 'SP' } })
+    fireEvent.click(screen.getByLabelText('Direito'))
+    clicar('Avançar')
+
+    expect((screen.getByLabelText('Nascimento') as HTMLInputElement).value).toBe('20/05/1995')
+    expect((screen.getByLabelText('Celular') as HTMLInputElement).value).toBe('(11) 98765-4321')
+    expect(await screen.findByText('Dados conferidos.')).toBeDefined()
   })
 })

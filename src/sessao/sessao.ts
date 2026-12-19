@@ -40,11 +40,3 @@ export function useSair() {
     cliente.setQueryData(chaveDoPerfil, null)
   }
 }
-
-export function useAtualizarPerfil() {
-  const cliente = useQueryClient()
-  return useMutation({
-    mutationFn: (nome: string) => chamar(api.PUT('/contas/perfil', { body: { nome } })),
-    onSuccess: (perfil) => cliente.setQueryData(chaveDoPerfil, perfil),
-  })
-}

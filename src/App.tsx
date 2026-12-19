@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router'
 import Layout from './layout/Layout.tsx'
 import Cadastro from './paginas/Cadastro.tsx'
+import CadastroDados from './paginas/CadastroDados.tsx'
 import ConfirmarEmail from './paginas/ConfirmarEmail.tsx'
 import Entrar from './paginas/Entrar.tsx'
 import Inicio from './paginas/Inicio.tsx'
@@ -22,6 +23,7 @@ export default function App() {
         <Route path="redefinir-senha" element={<RedefinirSenha />} />
         <Route element={<RotaProtegida />}>
           <Route path="perfil" element={<Perfil />} />
+          <Route path="cadastro/dados" element={<CadastroDados />} />
         </Route>
         <Route path="*" element={<NaoEncontrada />} />
       </Route>
