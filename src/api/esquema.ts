@@ -21,6 +21,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/jogadores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Busca por apelido ou nome (3 letras ou mais; menos que isso, lista vazia), até 10, só cadastro completo. */
+        get: operations["BuscarJogadores"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/contas/cadastro": {
         parameters: {
             query?: never;
@@ -287,7 +304,7 @@ export interface paths {
         };
         /** Página do mensal, com o próximo jogo e as 5 últimas partidas (gera os jogos na hora, sem duplicar). */
         get: operations["ObterMensal"];
-        /** Só o organizador. Muda os jogos futuros ainda agendados. */
+        /** Só admin. Muda os jogos futuros ainda agendados. */
         put: operations["EditarMensal"];
         post?: never;
         delete?: never;
@@ -303,10 +320,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Os mensalistas, organizadores primeiro. */
+        /** Os mensalistas: organizador, administradores e depois os outros. */
         get: operations["ListarMensalistas"];
         put?: never;
-        post?: never;
+        /** Só admin. Adiciona como mensalista (entra nos jogos que ainda não começaram). Já membro: nada muda. */
+        post: operations["AdicionarMensalista"];
         delete?: never;
         options?: never;
         head?: never;
@@ -322,7 +340,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Só o organizador. Gera um código novo; o anterior deixa de valer. */
+        /** Só admin. Gera um código novo; o anterior deixa de valer. */
         post: operations["GerarConviteDoMensal"];
         delete?: never;
         options?: never;
@@ -339,7 +357,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Cria um avulso, solto ou de um mensal (só o organizador). 409 se cruzar o horário de um jogo do mensal. */
+        /** Cria um avulso, solto ou de um mensal (só admin do mensal). 409 se cruzar o horário de um jogo do mensal. */
         post: operations["CriarAvulso"];
         delete?: never;
         options?: never;
@@ -354,7 +372,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Próximas peladas de quem está logado (mensais e avulsos agendados ou em andamento), por data. */
+        /** Próximas peladas de quem está logado (agendadas ou em andamento) e as que eu jogei com a avaliação aberta, por início. */
         get: operations["ListarProximosJogos"];
         put?: never;
         post?: never;
@@ -373,7 +391,7 @@ export interface paths {
         };
         /** Página do jogo, com os jogadores convidados e a presença de cada um. */
         get: operations["ObterJogo"];
-        /** Só o organizador e só jogo que ainda não começou. 409 se o avulso cruzar o horário de um jogo do mensal. */
+        /** Só admin e só jogo que ainda não começou. 409 se o avulso cruzar o horário de um jogo do mensal. */
         put: operations["EditarJogo"];
         post?: never;
         delete?: never;
@@ -391,7 +409,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Só o organizador e só antes do início. Cancelado não volta; no mensal, libera o horário para um avulso. */
+        /** Só admin e só antes do início. Cancelado não volta; no mensal, libera o horário para um avulso. */
         post: operations["CancelarJogo"];
         delete?: never;
         options?: never;
@@ -424,7 +442,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Só o organizador: ajusta a presença de um convidado. */
+        /** Só admin, até o fim do jogo: ajusta a presença de um jogador. */
         put: operations["AjustarPresenca"];
         post?: never;
         delete?: never;
@@ -442,7 +460,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Só o organizador de um avulso solto (o do mensal usa o convite do mensal). Gera um código novo. */
+        /** Só admin de um avulso solto (o do mensal usa o convite do mensal). Gera um código novo. */
         post: operations["GerarConviteDoAvulso"];
         delete?: never;
         options?: never;
@@ -484,10 +502,218 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/mensais/{id}/administradores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Só admin. Substitui os administradores (mensalistas); o organizador segue admin. Vale para todos os jogos do mensal. */
+        put: operations["DefinirAdministradoresDoMensal"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mensais/{id}/membros/{usuarioId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Só admin. Tira do mensal e dos jogos que ainda não começaram. 409 para o organizador. */
+        delete: operations["RemoverMensalista"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jogos/{id}/administradores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Só admin de avulso solto. Substitui os administradores (jogadores do avulso). 409 em jogo de mensal (use o do mensal). */
+        put: operations["DefinirAdministradoresDoJogo"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jogos/{id}/jogadores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Só admin. Antes do início entra confirmado (lotado: na espera); durante o jogo entra confirmado sem limite. 409 cancelado ou já terminou. */
+        post: operations["AdicionarJogador"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jogos/{id}/jogadores/{usuarioId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Só admin, até o fim do jogo. 409 para o organizador, jogo cancelado ou que já terminou. */
+        delete: operations["RemoverJogador"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jogos/{id}/estatisticas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A súmula: cada confirmado com gols, assistências, defesas e desarmes (todos do jogo veem). */
+        get: operations["ObterSumula"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jogos/{id}/estatisticas/{usuarioId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Só admin, do início do jogo até a publicação do ranking. Cada estatística de 0 a 30. Devolve a súmula. */
+        put: operations["LancarEstatisticas"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jogos/{id}/encerrar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Só admin, com o jogo em andamento. O fim passa a ser agora e a avaliação abre. 409 se não está em andamento. */
+        post: operations["EncerrarPartida"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jogos/{id}/avaliacao": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Fase, prazo, participantes e quem avaliou. Só as notas que eu dei; nunca as dos outros, nem para admin. */
+        get: operations["ObterAvaliacao"];
+        /** Só participante, com a avaliação aberta: as próprias estatísticas e notas de 1 a 5 estrelas aos outros. Pode reenviar. */
+        put: operations["Avaliar"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jogos/{id}/avaliacao/encerrar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Só admin, com a avaliação aberta. Ninguém mais manda notas; os admins seguem editando as estatísticas. */
+        post: operations["EncerrarAvaliacao"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jogos/{id}/ranking/publicar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Só admin, depois do fim do jogo. Fecha a avaliação e trava notas e estatísticas. 409 antes do fim ou já publicado. */
+        post: operations["PublicarRanking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jogos/{id}/resultado": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Rankings, destaques e números da partida. 409 enquanto o ranking não saiu (sai sozinho 24 h depois do fim). */
+        get: operations["ObterResultado"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AdministradoresRequisicao: {
+            usuarioIds: string[];
+        };
         Atributos: {
             /** Format: int32 */
             velocidade: null | number | string;
@@ -505,6 +731,32 @@ export interface components {
             folego: null | number | string;
             /** Format: int32 */
             soma?: number | string;
+        };
+        AvaliacaoDoJogo: {
+            fase: components["schemas"]["FaseDaAvaliacao"];
+            /** Format: date-time */
+            terminaEm: null | string;
+            /** Format: date-time */
+            publicadaEm: null | string;
+        };
+        AvaliacaoRequisicao: {
+            estatisticas: components["schemas"]["EstatisticasRequisicao"];
+            notas: components["schemas"]["NotaRequisicao"][];
+        };
+        AvaliacaoResposta: {
+            fase: components["schemas"]["FaseDaAvaliacao"];
+            /** Format: date-time */
+            terminaEm: null | string;
+            /** Format: date-time */
+            publicadaEm: null | string;
+            souParticipante: boolean;
+            jaAvaliei: boolean;
+            minhasEstatisticas: null | components["schemas"]["Estatisticas"];
+            minhasNotas: components["schemas"]["MinhaNota"][];
+            participantes: components["schemas"]["ParticipanteDaAvaliacao"][];
+            /** Format: int32 */
+            avaliacoes: number | string;
+            quemNaoAvaliou: string[];
         };
         AvulsoRequisicao: {
             /** Format: uuid */
@@ -598,6 +850,21 @@ export interface components {
             cidadeId: null | number | string;
             nomeNaCarta?: null | components["schemas"]["NomeNaCarta"];
         };
+        Destaque: {
+            /** Format: uuid */
+            usuarioId: string;
+            nome: string;
+            /** Format: double */
+            valor: number | string;
+        };
+        Destaques: {
+            melhorDaPartida: null | components["schemas"]["Destaque"];
+            artilheiro: null | components["schemas"]["Destaque"];
+            garcom: null | components["schemas"]["Destaque"];
+            paredao: null | components["schemas"]["Destaque"];
+            xerife: null | components["schemas"]["Destaque"];
+            bolaBucha: null | components["schemas"]["Destaque"];
+        };
         /** @enum {unknown} */
         DiaDaSemana: "domingo" | "segunda" | "terca" | "quarta" | "quinta" | "sexta" | "sabado";
         DiaDaSemanaResposta: {
@@ -608,6 +875,43 @@ export interface components {
             uf: string;
             nome: string;
         };
+        EstatisticaDoJogador: {
+            /** Format: uuid */
+            usuarioId: string;
+            nome: string;
+            posicao: null | components["schemas"]["Posicao"];
+            /** Format: int32 */
+            gols: number | string;
+            /** Format: int32 */
+            assistencias: number | string;
+            /** Format: int32 */
+            defesas: number | string;
+            /** Format: int32 */
+            desarmes: number | string;
+            avaliou: boolean;
+        };
+        Estatisticas: {
+            /** Format: int32 */
+            gols: number | string;
+            /** Format: int32 */
+            assistencias: number | string;
+            /** Format: int32 */
+            defesas: number | string;
+            /** Format: int32 */
+            desarmes: number | string;
+        };
+        EstatisticasRequisicao: {
+            /** Format: int32 */
+            gols: null | number | string;
+            /** Format: int32 */
+            assistencias: null | number | string;
+            /** Format: int32 */
+            defesas: null | number | string;
+            /** Format: int32 */
+            desarmes: null | number | string;
+        };
+        /** @enum {unknown} */
+        FaseDaAvaliacao: "aguardando" | "aberta" | "encerrada" | "publicada";
         HorarioDoMensal: {
             /** Format: uuid */
             id: string;
@@ -635,6 +939,13 @@ export interface components {
         IFormFile: string;
         /** @enum {unknown} */
         Intensidade: "disputado" | "moderado" | "lazer" | null;
+        JogadorEncontrado: {
+            /** Format: uuid */
+            usuarioId: string;
+            nome: string;
+            nomeCompleto: string;
+            posicao: null | components["schemas"]["Posicao"];
+        };
         JogadorNoJogo: {
             /** Format: uuid */
             id: string;
@@ -644,6 +955,11 @@ export interface components {
             resposta: components["schemas"]["RespostaDePresenca"];
             /** Format: int32 */
             posicaoNaEspera: null | number | string;
+            administrador: boolean;
+        };
+        JogadorRequisicao: {
+            /** Format: uuid */
+            usuarioId: null | string;
         };
         JogoRequisicao: {
             jogo: components["schemas"]["DadosDoJogo"];
@@ -662,6 +978,10 @@ export interface components {
             fim: string;
             situacao: components["schemas"]["SituacaoDoJogo"];
             souOrganizador: boolean;
+            souAdministrador: boolean;
+            /** Format: date-time */
+            encerradoEm: null | string;
+            avaliacao: components["schemas"]["AvaliacaoDoJogo"];
             codigoConvite: null | string;
             minhaPresenca: null | components["schemas"]["MinhaPresenca"];
             jogadores: components["schemas"]["JogadorNoJogo"][];
@@ -685,6 +1005,18 @@ export interface components {
             /** Format: int32 */
             confirmados: number | string;
             minhaPresenca: null | components["schemas"]["MinhaPresenca"];
+            avaliacao: components["schemas"]["AvaliacaoDoJogo"];
+            jaAvaliei: boolean;
+        };
+        LinhaDoRanking: {
+            /** Format: int32 */
+            posicao: number | string;
+            /** Format: uuid */
+            usuarioId: string;
+            nome: string;
+            posicaoEmCampo: null | components["schemas"]["Posicao"];
+            /** Format: double */
+            valor: number | string;
         };
         LoginRequisicao: {
             email: string;
@@ -744,6 +1076,7 @@ export interface components {
             fuso: string;
             organizador: string;
             meuPapel: components["schemas"]["PapelNoMensal"];
+            souAdministrador: boolean;
             /** Format: int32 */
             mensalistas: number | string;
             codigoConvite: null | string;
@@ -765,6 +1098,17 @@ export interface components {
             mensalistas: number | string;
             proximoJogo: null | components["schemas"]["JogoResumo"];
         };
+        MeuResultado: {
+            /** Format: double */
+            nota: null | number | string;
+            estatisticas: components["schemas"]["Estatisticas"];
+        };
+        MinhaNota: {
+            /** Format: uuid */
+            usuarioId: string;
+            /** Format: int32 */
+            estrelas: number | string;
+        };
         MinhaPresenca: {
             resposta: components["schemas"]["RespostaDePresenca"];
             /** Format: int32 */
@@ -772,10 +1116,24 @@ export interface components {
         };
         /** @enum {unknown} */
         NomeNaCarta: "apelido" | "nome";
+        NotaRequisicao: {
+            /** Format: uuid */
+            usuarioId: null | string;
+            /** Format: int32 */
+            estrelas: null | number | string;
+        };
         /** @enum {unknown} */
         OrigemNoJogo: "organizador" | "mensalista" | "convidado";
         /** @enum {unknown} */
-        PapelNoMensal: "organizador" | "mensalista";
+        PapelNoMensal: "organizador" | "mensalista" | "administrador";
+        ParticipanteDaAvaliacao: {
+            /** Format: uuid */
+            usuarioId: string;
+            nome: string;
+            posicao: null | components["schemas"]["Posicao"];
+            avaliou: boolean;
+            souEu: boolean;
+        };
         PeDoJogador: {
             peDominante: null | components["schemas"]["PeDominante"];
         };
@@ -811,6 +1169,13 @@ export interface components {
             detail?: null | string;
             instance?: null | string;
         };
+        Rankings: {
+            nota: components["schemas"]["LinhaDoRanking"][];
+            gols: components["schemas"]["LinhaDoRanking"][];
+            assistencias: components["schemas"]["LinhaDoRanking"][];
+            defesas: components["schemas"]["LinhaDoRanking"][];
+            desarmes: components["schemas"]["LinhaDoRanking"][];
+        };
         RecuperarSenhaRequisicao: {
             email: string;
         };
@@ -824,6 +1189,20 @@ export interface components {
         };
         /** @enum {unknown} */
         RespostaDePresenca: "pendente" | "vou" | "naoVou";
+        ResultadoResposta: {
+            /** Format: date-time */
+            publicadaEm: string;
+            rankings: components["schemas"]["Rankings"];
+            destaques: components["schemas"]["Destaques"];
+            meuResultado: null | components["schemas"]["MeuResultado"];
+            /** Format: int32 */
+            avaliacoes: number | string;
+            /** Format: int32 */
+            participantes: number | string;
+            /** Format: int32 */
+            naoForam: number | string;
+            quemNaoAvaliou: string[];
+        };
         /** @enum {unknown} */
         SituacaoDoJogo: "agendado" | "cancelado" | "emAndamento" | "finalizado";
         /** Format: binary */
@@ -855,6 +1234,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DiaDaSemanaResposta"][];
+                };
+            };
+        };
+    };
+    BuscarJogadores: {
+        parameters: {
+            query?: {
+                busca?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JogadorEncontrado"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
@@ -1657,6 +2067,68 @@ export interface operations {
             };
         };
     };
+    AdicionarMensalista: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JogadorRequisicao"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MembroDoMensal"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     GerarConviteDoMensal: {
         parameters: {
             query?: never;
@@ -2234,6 +2706,770 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    DefinirAdministradoresDoMensal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdministradoresRequisicao"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MembroDoMensal"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    RemoverMensalista: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                usuarioId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    DefinirAdministradoresDoJogo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdministradoresRequisicao"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JogoResposta"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AdicionarJogador: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JogadorRequisicao"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JogoResposta"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    RemoverJogador: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                usuarioId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ObterSumula: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstatisticaDoJogador"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    LancarEstatisticas: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                usuarioId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EstatisticasRequisicao"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstatisticaDoJogador"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    EncerrarPartida: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JogoResposta"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ObterAvaliacao: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvaliacaoResposta"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    Avaliar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AvaliacaoRequisicao"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvaliacaoResposta"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    EncerrarAvaliacao: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvaliacaoResposta"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    PublicarRanking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultadoResposta"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ObterResultado: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultadoResposta"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
