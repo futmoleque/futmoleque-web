@@ -1026,6 +1026,27 @@ code {
   max-width: 46rem;
 }
 
+/* Extralarga (passo 3): o cartão toma quase toda a largura e o hero fica estreito, para as imagens crescerem. */
+.conteudo:has(.tela-conta--extralarga) {
+  max-width: 100rem;
+}
+
+.tela-conta--extralarga {
+  grid-template-columns: minmax(16rem, 1fr) 3fr;
+}
+
+.tela-conta--extralarga .tela-conta__cartao {
+  max-width: none;
+}
+
+.tela-conta--extralarga .tela-conta__hero {
+  padding-inline: 0;
+}
+
+.tela-conta--extralarga .hero__titulo {
+  font-size: clamp(2rem, min(3.2vw, 7vh), 3.25rem);
+}
+
 /* ---------- Telas baixas: some o que é secundário ---------- */
 @media (max-height: 760px) {
   .inicio .hero__escudo {
@@ -1334,7 +1355,7 @@ button.ilustrado:hover {
 .radar {
   flex: none;
   width: auto;
-  height: clamp(7rem, 22vh, 10rem);
+  height: clamp(7rem, 22vh, 11rem);
   background: var(--superficie-escura);
   border-radius: var(--raio);
 }
@@ -1374,7 +1395,9 @@ button.ilustrado:hover {
 
 /* No passo 3 a imagem é mais baixa, para caber o radar e os pontos sem rolar. */
 .ilustrado--atributo .ilustrado__imagem {
-  height: clamp(4rem, 11vh, 8.5rem);
+  height: auto;
+  aspect-ratio: 382 / 228;
+  max-height: max(4rem, calc(100svh - 40rem));
 }
 
 /* 7 atributos: 4 por linha no PC */
@@ -1482,6 +1505,47 @@ button.ilustrado:hover {
     align-self: center;
   }
 
+}
+
+/* ---------- Perfil: dados à esquerda, radar dos atributos à direita ---------- */
+.perfil__cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+}
+
+.perfil__corpo,
+.perfil__dados {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.5rem, 1.8vh, 1rem);
+}
+
+.perfil__corpo--com-radar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--espaco-4);
+}
+
+.perfil__radar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0;
+}
+
+.perfil__radar .radar {
+  height: clamp(9rem, 30vh, 14rem);
+}
+
+@media (max-width: 30rem) {
+  .perfil__corpo--com-radar {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* ---------- Notificações: canto inferior esquerdo ---------- */

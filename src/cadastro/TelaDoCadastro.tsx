@@ -41,7 +41,7 @@ const textos: Record<1 | 2 | 3, Pick<HeroProps, 'texto' | 'metadados'>> = {
   },
 }
 
-/** Telas dos 3 passos do cadastro: mesmo hero ("Monte sua cartinha"), com o texto e os metadados do passo. */
+/** Telas dos 3 passos do cadastro: mesmo hero ("Monte sua cartinha"), com o texto e os metadados do passo. O 3 tem o cartão extralargo. */
 export default function TelaDoCadastro({ passo, children }: { passo: 1 | 2 | 3; children: ReactNode }) {
   const hero: HeroProps = {
     pilula: 'Cadastro do jogador',
@@ -53,7 +53,7 @@ export default function TelaDoCadastro({ passo, children }: { passo: 1 | 2 | 3; 
     ...textos[passo],
   }
   return (
-    <TelaDeConta hero={hero} larga>
+    <TelaDeConta hero={hero} largura={passo === 3 ? 'extralarga' : 'larga'}>
       {children}
     </TelaDeConta>
   )

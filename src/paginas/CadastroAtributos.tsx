@@ -6,6 +6,7 @@ import { ILUSTRACAO_DO_ATRIBUTO } from '../cadastro/ilustracoes.ts'
 import RadarDeAtributos from '../cadastro/RadarDeAtributos.tsx'
 import {
   ATRIBUTOS,
+  CADASTRO_ATUALIZADO,
   CADASTRO_CONCLUIDO,
   erroNoCadastro,
   limitarAtributo,
@@ -28,10 +29,12 @@ const valoresIniciais = (salvos: Atributos | null | undefined) =>
 /**
  * Passo 3 do cadastro (RN04, SCRUM-29): 7 atributos de 0 a 5, com soma de no máximo 15. A tela não deixa passar
  * (a API confere de novo). Concluir salva, avisa em verde e leva ao início; se der erro, fica e avisa em vermelho.
+ * Editando um cadastro já completo ("Editar cadastro" no perfil), Salvar volta ao perfil.
  */
 export default function CadastroAtributos() {
-  const salvos = usePerfil().data!.atributos
-  const [valores, setValores] = useState(() => valoresIniciais(salvos))
+  const perfil = usePerfil().data!
+  const [editando] = useState(perfil.cadastroCompleto)
+  const [valores, setValores] = useState(() => valoresIniciais(perfil.atributos))
   const salvar = useSalvarAtributos()
   const navegar = useNavigate()
   const notificar = useNotificar()
@@ -45,8 +48,8 @@ export default function CadastroAtributos() {
     evento.preventDefault()
     salvar.mutate(valores, {
       onSuccess: () => {
-        notificar(CADASTRO_CONCLUIDO)
-        navegar('/')
+        notificar(editando ? CADASTRO_ATUALIZADO : CADASTRO_CONCLUIDO)
+        navegar(editando ? '/perfil' : '/')
       },
       onError: (falha) => notificar(erroNoCadastro(falha)),
     })
@@ -79,7 +82,7 @@ export default function CadastroAtributos() {
             </div>
           ))}
         </div>
-        <AcoesDoPasso voltar={PASSOS[1]} enviando={salvar.isPending} botao="Concluir cadastro" />
+        <AcoesDoPasso voltar={PASSOS[1]} enviando={salvar.isPending} botao={editando ? 'Salvar' : 'Concluir cadastro'} />
       </form>
     </TelaDoCadastro>
   )

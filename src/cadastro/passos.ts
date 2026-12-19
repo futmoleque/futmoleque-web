@@ -25,6 +25,7 @@ export function podeAbrir(perfil: Perfil, caminho: string) {
 }
 
 export const CADASTRO_CONCLUIDO: Notificacao = { tipo: 'sucesso', titulo: 'Cadastro concluído', mensagem: 'Dados salvos com sucesso.' }
+export const CADASTRO_ATUALIZADO: Notificacao = { tipo: 'sucesso', titulo: 'Cadastro atualizado', mensagem: 'Dados salvos com sucesso.' }
 
 /** Erro ao salvar um passo: a tela fica onde está e a notificação vermelha explica. */
 export function erroNoCadastro(erro: Error): Notificacao {

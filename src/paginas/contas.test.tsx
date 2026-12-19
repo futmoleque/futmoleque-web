@@ -83,6 +83,35 @@ describe('contas', () => {
     expect(localStorage.getItem('futmoleque.sessao')).toBeNull()
   })
 
+  it('mostra o radar dos atributos no perfil e edita o cadastro passando pelos 3 passos', async () => {
+    localStorage.setItem('futmoleque.sessao', JSON.stringify({ token: 'jwt-de-teste', expiraEm: amanha }))
+    const pedidos = simularApi({
+      'GET /contas/perfil': { status: 200, corpo: perfil },
+      'GET /estados': { status: 200, corpo: [{ uf: 'SP', nome: 'São Paulo' }] },
+      'GET /estados/SP/cidades': { status: 200, corpo: [{ id: 3550308, nome: 'São Paulo' }] },
+      'PUT /contas/perfil/dados': { status: 200, corpo: perfil },
+      'PUT /contas/perfil/posicoes': { status: 200, corpo: perfil },
+      'PUT /contas/perfil/atributos': { status: 200, corpo: perfil },
+    })
+    abrir('/perfil')
+
+    expect(await screen.findByRole('img', { name: /Radar dos atributos: Velocidade 2/ })).toBeDefined()
+    expect(screen.getByText('Atributos · 10 de 15 pontos')).toBeDefined()
+    expect(screen.getByText('Meia')).toBeDefined()
+
+    fireEvent.click(screen.getByRole('link', { name: 'Editar cadastro' }))
+    await screen.findByRole('heading', { name: 'Seus dados' })
+    clicar('Avançar')
+    await screen.findByRole('heading', { name: 'Suas posições' })
+    clicar('Avançar')
+    await screen.findByRole('heading', { name: 'Seus atributos' })
+    clicar('Salvar')
+
+    expect((await screen.findByRole('status')).textContent).toContain('Cadastro atualizado')
+    expect(await screen.findByRole('heading', { name: 'Meu perfil' })).toBeDefined()
+    expect(pedidos.filter((pedido) => pedido.method === 'PUT')).toHaveLength(3)
+  })
+
   it('manda para o login quem abre o perfil sem sessão', async () => {
     simularApi({})
     abrir('/perfil')
