@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import CampoDoForm from '../componentes/CampoDoForm.tsx'
 import Combobox, { type Opcao } from '../componentes/Combobox.tsx'
 import EntradaDeData from '../componentes/EntradaDeData.tsx'
@@ -14,12 +15,15 @@ type Props = PropsDosCampos & {
   dicaDoDia?: string
   /** Aviso no próprio campo do dia (ex.: conflito com o horário do mensal). */
   avisoDoDia?: string
+  /** Campo a mais no começo (ex.: "Do mensal" no avulso); a grade passa a 4 colunas para caber sem rolar. */
+  antes?: ReactNode
 }
 
 /** Passo 1 (Informações gerais): nome, local, dia, horário, duração, vagas e o tipo de jogo em 3 colunas. */
-export default function CamposGerais({ campos, erros, mudar, dicaDoDia, avisoDoDia }: Props) {
+export default function CamposGerais({ campos, erros, mudar, dicaDoDia, avisoDoDia, antes }: Props) {
   return (
-    <div className="campos-do-jogo">
+    <div className={antes ? 'campos-do-jogo campos-do-jogo--4' : 'campos-do-jogo'}>
+      {antes}
       <CampoDoForm rotulo="Nome do jogo" nome="nome" erro={erros.nome}>
         {(atributos) => <input {...atributos} value={campos.nome} maxLength={60} placeholder="Ex.: Pelada de Domingo" onChange={(e) => mudar({ nome: e.target.value })} />}
       </CampoDoForm>
