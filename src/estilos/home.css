@@ -432,6 +432,7 @@
 
 /* Próximas peladas: uma linha por jogo. */
 .lista-de-jogos {
+  container-type: inline-size;
   display: grid;
   align-content: start;
   gap: 0.5rem;
@@ -451,6 +452,14 @@
   background: var(--superficie-baixa);
   border: 1px solid var(--borda);
   border-radius: var(--raio);
+}
+
+.linha-do-jogo--cancelado {
+  opacity: 0.6;
+}
+
+.linha-do-jogo--cancelado .linha-do-jogo__quando strong {
+  text-decoration: line-through;
 }
 
 .linha-do-jogo__escudo {
@@ -517,8 +526,8 @@
   flex: 1;
 }
 
-/* PC com pouca largura: a linha do jogo quebra em duas. */
-@media (max-width: 75rem) {
+/* Lista estreita (PC com pouca largura ou coluna da página do mensal): a linha do jogo quebra em duas. */
+@container (max-width: 52rem) {
   .linha-do-jogo {
     grid-template-columns: auto minmax(0, 1fr) auto;
   }

@@ -1,0 +1,451 @@
+/* ---------- Formulário do jogo (mensal e avulso) e página do mensal ---------- */
+
+.botao-texto {
+  padding: 0;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 800;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+/* Campos do passo em 3 colunas no PC; o tipo de jogo e os campos largos ocupam a linha toda. */
+.campos-do-jogo {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.375rem, 1.1vh, 1rem) var(--espaco-3);
+  align-items: start;
+}
+
+.campos-do-jogo .campo {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.campo-tipo,
+.campos-do-jogo__largo {
+  grid-column: 1 / -1;
+}
+
+.campos-do-jogo--detalhes {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.campo-horario__partes {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 0.375rem;
+  font-weight: 800;
+  color: var(--texto-suave);
+}
+
+.campo-horario__partes > span {
+  padding-bottom: 0.65rem;
+}
+
+.campo-tipo__colunas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espaco-3);
+}
+
+.seletor {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.seletor__rotulo {
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+
+.campo-horario .seletor__rotulo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.seletor input,
+.campo .combobox input {
+  width: 100%;
+}
+
+.campo__rotulo b {
+  margin-left: 0.375rem;
+  color: var(--dourado);
+}
+
+/* Faixa de idade: dois pontos no mesmo trilho, com o trecho escolhido em dourado. */
+.faixa-de-idade__trilho {
+  position: relative;
+  height: 2rem;
+  margin-inline: 0.5rem;
+}
+
+.faixa-de-idade__trilho::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 0.375rem;
+  background: linear-gradient(
+    90deg,
+    var(--superficie-baixa) calc(var(--de) * 100%),
+    var(--dourado) calc(var(--de) * 100%) calc(var(--ate) * 100%),
+    var(--superficie-baixa) calc(var(--ate) * 100%)
+  );
+  border-radius: 999px;
+  transform: translateY(-50%);
+}
+
+.faixa-de-idade__trilho input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  margin: 0;
+  appearance: none;
+  pointer-events: none;
+  background: none;
+  border: 0;
+  outline: none;
+}
+
+.faixa-de-idade__trilho input::-webkit-slider-runnable-track {
+  height: 100%;
+  background: none;
+  border: 0;
+}
+
+.faixa-de-idade__trilho input::-moz-range-track {
+  background: none;
+}
+
+.faixa-de-idade__trilho input::-webkit-slider-thumb {
+  margin-top: 0.375rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  appearance: none;
+  pointer-events: auto;
+  cursor: pointer;
+  background: var(--dourado);
+  border: 3px solid var(--fundo-escuro);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--moldura-dourada);
+}
+
+.faixa-de-idade__trilho input::-moz-range-thumb {
+  width: 1rem;
+  height: 1rem;
+  pointer-events: auto;
+  cursor: pointer;
+  background: var(--dourado);
+  border: 3px solid var(--fundo-escuro);
+  border-radius: 50%;
+}
+
+.faixa-de-idade__trilho input:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--azul-claro);
+  outline-offset: 2px;
+}
+
+/* Link de convite */
+.link-de-convite {
+  display: grid;
+  gap: var(--espaco-2);
+}
+
+.link-de-convite__codigo {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-3);
+  padding: 0.625rem 0.875rem;
+  color: var(--dourado);
+  background: rgb(4 10 26 / 0.55);
+  border: 1px dashed var(--moldura-dourada);
+  border-radius: var(--raio);
+}
+
+.link-de-convite__codigo span {
+  display: grid;
+  line-height: 1.15;
+}
+
+.link-de-convite__codigo small {
+  font-size: 0.625rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+
+.link-de-convite__codigo b {
+  font-family: var(--fonte-titulo);
+  font-size: 1.125rem;
+  letter-spacing: 0.06em;
+  color: var(--branco);
+}
+
+.link-de-convite__codigo code {
+  overflow: hidden;
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--texto-suave);
+  background: none;
+}
+
+.link-de-convite__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+/* Mensalistas */
+.lista-de-membros {
+  display: grid;
+  gap: var(--espaco-2);
+  min-height: 0;
+}
+
+.lista-de-membros__titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  font-size: 1rem;
+}
+
+.lista-de-membros__itens {
+  display: grid;
+  gap: 0.375rem;
+  max-height: clamp(6rem, 22vh, 14rem);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.lista-de-membros__itens li {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  padding: 0.375rem 0.625rem;
+  background: var(--superficie-baixa);
+  border-radius: var(--raio-botao);
+}
+
+.lista-de-membros__itens strong {
+  color: var(--branco);
+}
+
+.lista-de-membros__itens small {
+  font-weight: 800;
+  color: var(--dourado);
+}
+
+.lista-de-membros__itens .selo {
+  margin-left: auto;
+}
+
+/* Presença direto no cartão */
+.presenca-rapida {
+  display: flex;
+  gap: 0.375rem;
+}
+
+/* ---------- Página do mensal ---------- */
+.pagina-do-mensal {
+  flex: 1 1 0;
+  min-height: 30rem;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.75rem, 2vh, 1.25rem);
+  max-width: 88rem;
+  padding-block: clamp(0.75rem, 2.5vh, 1.5rem);
+}
+
+.pagina-do-mensal__cabeca {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'escudo titulo editar'
+    'escudo dados dados';
+  align-items: center;
+  gap: 0.375rem var(--espaco-3);
+}
+
+.pagina-do-mensal__escudo {
+  grid-area: escudo;
+  width: auto;
+  height: clamp(3.5rem, 11vh, 5.5rem);
+}
+
+.pagina-do-mensal__titulo {
+  grid-area: titulo;
+  display: grid;
+  gap: 0.125rem;
+}
+
+.pagina-do-mensal__titulo h1 {
+  font-size: clamp(1.25rem, 4vh, 2rem);
+}
+
+.pagina-do-mensal__titulo p {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--texto-suave);
+}
+
+.pagina-do-mensal__titulo b {
+  color: var(--branco);
+}
+
+.pagina-do-mensal__editar {
+  grid-area: editar;
+}
+
+.pagina-do-mensal__dados {
+  grid-area: dados;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pagina-do-mensal__dados li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.625rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--texto);
+  background: var(--superficie-baixa);
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+}
+
+.pagina-do-mensal__grade {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1.8fr) minmax(18rem, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: inherit;
+  min-height: 0;
+}
+
+.pagina-do-mensal__jogos {
+  min-height: 0;
+}
+
+.pagina-do-mensal__subtitulo {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: var(--tracking-rotulo);
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+
+.pagina-do-mensal__lado {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* Próximo jogo: cartão listrado, com data e horário em destaque e a presença. */
+.proximo-jogo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  padding: clamp(0.75rem, 2vh, 1.25rem);
+  background:
+    linear-gradient(to right, rgb(6 14 34 / 0.2), rgb(6 14 34 / 0.85)),
+    repeating-linear-gradient(90deg, var(--azul) 0 2.5rem, var(--azul-escuro) 2.5rem 5rem);
+  border: 1px solid var(--moldura-dourada);
+  border-radius: var(--raio);
+}
+
+.proximo-jogo > div:first-child {
+  display: grid;
+  justify-items: start;
+  gap: 0.25rem;
+}
+
+.proximo-jogo__quando {
+  font-family: var(--fonte-titulo);
+  font-size: clamp(1.125rem, 3.4vh, 1.625rem);
+  font-weight: 900;
+  text-transform: uppercase;
+  color: var(--branco);
+}
+
+.proximo-jogo__acoes {
+  display: grid;
+  justify-items: end;
+  gap: var(--espaco-2);
+}
+
+/* ---------- Celular ---------- */
+@media (max-width: 52rem) {
+  .campos-do-jogo,
+  .campos-do-jogo--detalhes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .campos-do-jogo > :first-child,
+  .campos-do-jogo > :nth-child(2) {
+    grid-column: 1 / -1;
+  }
+
+  .campos-do-jogo--detalhes > :nth-child(2) {
+    grid-column: auto;
+  }
+
+  .campo-tipo__colunas {
+    gap: var(--espaco-2);
+  }
+
+  .pagina-do-mensal__cabeca {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'escudo titulo'
+      'dados dados'
+      'editar editar';
+  }
+
+  .pagina-do-mensal {
+    flex: 1 0 auto;
+    min-height: 0;
+  }
+
+  .pagina-do-mensal__grade {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+
+  .pagina-do-mensal__lado {
+    overflow: visible;
+  }
+
+  .proximo-jogo__acoes {
+    justify-items: start;
+  }
+}

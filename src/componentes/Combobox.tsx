@@ -32,7 +32,7 @@ function mostrarNaLista(lista: HTMLUListElement | null, indice: number) {
 
 /**
  * Select com busca (combobox ARIA, padrão "list autocomplete"): digita para filtrar, setas para andar,
- * Enter para escolher, Esc para fechar. O valor escolhido vai no form por um campo escondido com o name.
+ * Enter para escolher, Esc para fechar. Ao entrar no campo, o texto fica selecionado (digitar troca, não soma). O valor escolhido vai no form por um campo escondido com o name.
  */
 export default function Combobox({ id, name, opcoes, valor, aoEscolher, placeholder, disabled, ...aria }: Props) {
   const idDaLista = `${useId()}-lista`
@@ -94,6 +94,7 @@ export default function Combobox({ id, name, opcoes, valor, aoEscolher, placehol
           setTexto(evento.target.value)
           abrir(0)
         }}
+        onFocus={(evento) => evento.currentTarget.select()}
         onClick={() => (aberta ? setAberta(false) : abrir())}
         onKeyDown={teclar}
         onBlur={() => {

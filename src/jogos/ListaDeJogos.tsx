@@ -12,9 +12,9 @@ export default function ListaDeJogos({ jogos }: { jogos: JogoResumo[] }) {
   return (
     <ul className="lista-de-jogos">
       {jogos.map((jogo) => {
-        const selo = seloDaPresenca(jogo.minhaPresenca, jogo)
+        const selo = jogo.situacao === 'cancelado' ? { texto: 'Cancelado', tom: 'escuro' } : seloDaPresenca(jogo.minhaPresenca, jogo)
         return (
-          <li key={jogo.id} className="linha-do-jogo">
+          <li key={jogo.id} className={jogo.situacao === 'cancelado' ? 'linha-do-jogo linha-do-jogo--cancelado' : 'linha-do-jogo'}>
             <Escudo className="linha-do-jogo__escudo" />
             <div className="linha-do-jogo__nome">
               <strong>{jogo.nome}</strong>
