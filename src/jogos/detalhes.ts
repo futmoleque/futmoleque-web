@@ -2,11 +2,14 @@ import { ErroDaApi } from '../api/cliente.ts'
 import { POSICOES } from '../cadastro/passos.ts'
 import type { Notificacao } from '../componentes/notificacoes.ts'
 import type { DadosDoJogo, JogadorNoJogo, Jogo } from './api.ts'
+import { GENEROS as OPCOES_DE_GENERO, INTENSIDADES as OPCOES_DE_INTENSIDADE, PISOS as OPCOES_DE_PISO } from './campos.ts'
 import { dataEHora, partesDe, rotuloDaDuracao } from './formato.ts'
 
-const PISOS = { society: 'Society', salao: 'Salão', grama: 'Grama', areia: 'Areia', terra: 'Terra' }
-const GENEROS = { masculino: 'Masculino', feminino: 'Feminino', misto: 'Misto' }
-const INTENSIDADES = { disputado: 'Disputado', moderado: 'Moderado', lazer: 'Lazer' }
+/** Rótulos das opções do formulário (campos.ts), por valor. */
+const porValor = (lista: { valor: string; rotulo: string }[]) => Object.fromEntries(lista.map(({ valor, rotulo }) => [valor, rotulo])) as Record<string, string>
+const PISOS = porValor(OPCOES_DE_PISO)
+const GENEROS = porValor(OPCOES_DE_GENERO)
+const INTENSIDADES = porValor(OPCOES_DE_INTENSIDADE)
 
 /** Os inteiros do contrato chegam como número (ou texto, pelo formato do OpenAPI); vazio vira null. */
 const numero = (valor: number | string | null) => (valor === null || valor === '' ? null : Number(valor))

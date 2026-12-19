@@ -3,17 +3,13 @@ import { Link, useParams } from 'react-router'
 import Escudo from '../componentes/Escudo.tsx'
 import Icone from '../componentes/Icone.tsx'
 import { useMembros, useMensal, useNovoCodigoDoMensal, type Mensal } from '../jogos/api.ts'
-import { GENEROS, PISOS } from '../jogos/campos.ts'
+import { emReais, formatoDoJogo } from '../jogos/detalhes.ts'
 import { dataEHora, horario, rotuloDaDuracao, seloDaPresenca, todoDia } from '../jogos/formato.ts'
 import LinkDeConvite from '../jogos/LinkDeConvite.tsx'
 import ListaDeJogos from '../jogos/ListaDeJogos.tsx'
 import ListaDeMembros from '../jogos/ListaDeMembros.tsx'
 import PresencaRapida from '../jogos/PresencaRapida.tsx'
 import { ComMensal } from './PassosDoMensal.tsx'
-
-const rotulo = (lista: { valor: string; rotulo: string }[], valor?: string | null) => lista.find((item) => item.valor === valor)?.rotulo
-
-const reais = (valor: number | string) => Number(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 
 /**
  * Página do mensal: nome, organizador e Editar (só organizador); o próximo jogo em destaque com a presença,
@@ -34,7 +30,6 @@ function ConteudoDoMensal({ mensal }: { mensal: Mensal }) {
   const proximo = mensal.proximosJogos.find((jogo) => jogo.situacao === 'agendado')
   const depois = mensal.proximosJogos.filter((jogo) => jogo !== proximo)
   const { jogo } = mensal
-  const tipo = [`${jogo.jogadoresPorLado}x${jogo.jogadoresPorLado}`, rotulo(PISOS, jogo.piso), rotulo(GENEROS, jogo.genero)].filter(Boolean).join(' · ')
 
   return (
     <div className="conteudo pagina-do-mensal">
@@ -54,10 +49,10 @@ function ConteudoDoMensal({ mensal }: { mensal: Mensal }) {
           <li>
             <Icone nome="local" className="icone icone--mini" /> {jogo.local}
           </li>
-          <li>{tipo}</li>
+          <li>{formatoDoJogo(jogo)}</li>
           <li>{jogo.vagas} vagas</li>
-          {mensal.precoMensal != null && <li>Mensal {reais(mensal.precoMensal)}</li>}
-          {jogo.precoAvulso != null && <li>Avulso {reais(jogo.precoAvulso)}</li>}
+          {mensal.precoMensal != null && <li>Mensal {emReais(Number(mensal.precoMensal))}</li>}
+          {jogo.precoAvulso != null && <li>Avulso {emReais(Number(jogo.precoAvulso))}</li>}
         </ul>
         {organizador && (
           <Link to={`/mensais/${mensal.id}/editar`} className="botao botao--contorno botao--pequeno pagina-do-mensal__editar" state={{ editando: true }}>

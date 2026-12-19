@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Icone from '../componentes/Icone.tsx'
+import { compartilharLink, desistiuDeCompartilhar } from './compartilhar.ts'
 
 type Props = {
   codigo: string
@@ -14,16 +15,11 @@ export default function LinkDeConvite({ codigo, aoGerarNovo, gerando }: Props) {
   const link = `${window.location.origin}/convite/${codigo}`
 
   async function compartilhar() {
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: 'Convite FutMoleque', text: 'Bora pra pelada!', url: link })
-        return
-      } catch {
-        // Cancelado ou sem suporte: copia.
-      }
+    try {
+      if ((await compartilharLink(link, 'Convite FutMoleque')) === 'copiado') setCopiado(true)
+    } catch (erro) {
+      if (!desistiuDeCompartilhar(erro)) window.prompt('Copie o link do convite:', link)
     }
-    await navigator.clipboard?.writeText(link)
-    setCopiado(true)
   }
 
   return (

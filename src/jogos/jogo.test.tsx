@@ -119,9 +119,9 @@ describe('página do jogo', () => {
 
     expect(await screen.findByText('PDA-7K3Q')).toBeDefined()
     expect(screen.getByText(/o link anterior deixa de valer/)).toBeDefined()
-    clicar('Compartilhar')
+    clicar('Compartilhar link de convite')
     await waitFor(() => expect(copiar).toHaveBeenCalledWith(`${window.location.origin}/convite/PDA-7K3Q`))
-    expect(await screen.findByText('Link copiado')).toBeDefined()
+    expect(await screen.findByRole('button', { name: 'Link copiado!' })).toBeDefined()
 
     clicar('Gerar código novo')
     expect(await screen.findByText('Código novo gerado')).toBeDefined()
