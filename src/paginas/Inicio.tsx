@@ -1,6 +1,7 @@
 import { Link, Navigate } from 'react-router'
 import Hero from '../componentes/Hero.tsx'
 import { passoPendente } from '../cadastro/passos.ts'
+import { convitePendente } from '../jogos/convitePendente.ts'
 import { usePerfil } from '../sessao/sessao.ts'
 import InicioDoJogador from './InicioDoJogador.tsx'
 
@@ -19,7 +20,13 @@ export default function Inicio() {
   const perfil = usePerfil()
 
   if (perfil.isPending) return <p className="carregando">Carregando...</p>
-  if (perfil.data) return perfil.data.cadastroCompleto ? <InicioDoJogador perfil={perfil.data} /> : <Navigate to={passoPendente(perfil.data)!} replace />
+  if (perfil.data) {
+    if (!perfil.data.cadastroCompleto) return <Navigate to={passoPendente(perfil.data)!} replace />
+    // Convite aberto antes do login ou do cadastro: leva a ele (a tela do convite apaga o código guardado).
+    const convite = convitePendente()
+    if (convite) return <Navigate to={`/convite/${convite}`} replace />
+    return <InicioDoJogador perfil={perfil.data} />
+  }
 
   return (
     <section className="hero inicio">
