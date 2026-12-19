@@ -143,17 +143,10 @@ code {
   border-radius: var(--raio);
 }
 
-/* Formulário longo (cadastro do jogador): menos respiro para caber na altura da janela */
-.cartao--compacto {
-  gap: clamp(0.5rem, 1.2vh, 0.75rem);
-  padding-block: clamp(1rem, 3vh, 2rem);
-}
-.cartao--compacto .campo input,
-.cartao--compacto .campo select {
-  padding-block: clamp(0.375rem, 1vh, 0.625rem);
-}
-.cartao--compacto .campo {
-  gap: 0.125rem;
+/* Formulário longo (cadastro do jogador): campos em tamanho normal, respiro que acompanha a altura */
+.cartao--largo {
+  gap: clamp(0.5rem, 1.6vh, 1.125rem);
+  padding-block: clamp(1rem, 3vh, 2.5rem);
 }
 .cartao__cabeca {
   display: flex;
@@ -242,8 +235,57 @@ code {
 .campos-lado-a-lado select {
   width: 100%;
 }
-.campos-lado-a-lado--cidade {
-  grid-template-columns: 1fr 5.5rem;
+.campos-lado-a-lado--local {
+  grid-template-columns: 1fr 1.4fr;
+}
+
+/* Select com busca (Combobox): campo de texto com seta e lista que abre embaixo */
+.combobox {
+  position: relative;
+}
+.combobox input {
+  width: 100%;
+  padding-right: 2.25rem;
+  background: var(--fundo) no-repeat right 0.875rem center / 0.75rem
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2364748b' stroke-width='2'/%3E%3C/svg%3E");
+  text-overflow: ellipsis;
+}
+.combobox input:disabled {
+  background-color: var(--cinza-claro);
+  cursor: not-allowed;
+}
+.combobox__lista {
+  position: absolute;
+  z-index: 20;
+  inset-inline: 0;
+  top: calc(100% + 0.25rem);
+  max-height: 15rem;
+  margin: 0;
+  padding: 0.25rem;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--fundo);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-botao);
+  box-shadow: 0 12px 32px rgb(15 23 42 / 0.18);
+}
+.combobox__opcao {
+  padding: 0.5rem 0.75rem;
+  color: var(--texto-forte);
+  border-radius: calc(var(--raio-botao) - 2px);
+  cursor: pointer;
+}
+.combobox__opcao--ativa {
+  background: var(--azul-suave);
+}
+.combobox__opcao[aria-selected='true'] {
+  font-weight: 700;
+  color: var(--azul-escuro);
+}
+.combobox__vazio {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  color: var(--texto-suave);
 }
 .opcoes {
   margin: 0;
@@ -258,6 +300,10 @@ code {
   display: flex;
   flex-wrap: wrap;
   gap: var(--espaco-2);
+}
+/* O rádio fica escondido dentro da pílula; sem o relative ele vazava e esticava a página no celular. */
+.opcao {
+  position: relative;
 }
 .opcao input {
   position: absolute;
@@ -284,7 +330,7 @@ code {
   box-shadow: 0 0 0 3px var(--azul-suave);
 }
 @media (max-width: 30rem) {
-  .campos-lado-a-lado:not(.campos-lado-a-lado--cidade) {
+  .campos-lado-a-lado {
     grid-template-columns: 1fr;
   }
 }
@@ -922,6 +968,14 @@ code {
   justify-self: center;
   width: 100%;
   max-width: 30rem;
+}
+
+.tela-conta--larga {
+  grid-template-columns: 1fr 1.3fr;
+}
+
+.tela-conta--larga .tela-conta__cartao {
+  max-width: 46rem;
 }
 
 /* ---------- Telas baixas: some o que é secundário ---------- */

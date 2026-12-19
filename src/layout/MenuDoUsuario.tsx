@@ -52,7 +52,6 @@ export default function MenuDoUsuario({ perfil }: { perfil: Perfil }) {
         <div id="menu-do-usuario" className="usuario__menu">
           <div className="usuario__cabecalho">
             <strong>{nomeDeExibicao(perfil)}</strong>
-            <span>{perfil.email}</span>
           </div>
           <ul className="usuario__itens">
             <li>

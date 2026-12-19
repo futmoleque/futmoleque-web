@@ -1,8 +1,12 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useState, type FormEvent, type MouseEvent, type ReactNode } from 'react'
+import type { Perfil } from '../api/cliente.ts'
 import { CabecaDoCartao } from '../componentes/Cartao.tsx'
-import { Aviso } from '../componentes/Formulario.tsx'
+import Combobox from '../componentes/Combobox.tsx'
+import { Aviso, Dado } from '../componentes/Formulario.tsx'
 import TelaDeConta from '../componentes/TelaDeConta.tsx'
-import { IDADE_MINIMA, mascararCelular, mascararData, PES, UFS, validarDados, type DadosPessoais, type ErrosDosDados } from '../cadastro/dados.ts'
+import { IDADE_MINIMA, limitesDoNascimento, mascararCelular, PES, validarDados, type ErrosDosDados } from '../cadastro/dados.ts'
+import { useCidades, useEstados } from '../cadastro/localidades.ts'
+import { usePerfil, useSalvarDados } from '../sessao/sessao.ts'
 
 const hero = {
   pilula: 'Cadastro do jogador',
@@ -23,67 +27,127 @@ const hero = {
   ] as [string, string][],
 }
 
-type Props = { aoAvancar?: (dados: DadosPessoais) => void }
+/**
+ * Passo 1 do cadastro completo (SCRUM-30 e SCRUM-110): dados do jogador, salvos com PUT /contas/perfil/dados.
+ * A trava (RotaProtegida) traz para cá quem tem o cadastro incompleto. Depois de salvar, mostra o próximo passo.
+ */
+export default function CadastroDados() {
+  const dados = usePerfil().data!.dados
+  const [editando, setEditando] = useState(dados === null)
 
-/** Passo 1 do cadastro completo (SCRUM-30): dados do jogador, com validação e máscaras. Salvar ao avançar vem no SCRUM-110. */
-export default function CadastroDados({ aoAvancar }: Props) {
+  return (
+    <TelaDeConta hero={hero} larga>
+      {editando || !dados ? <FormularioDosDados salvos={dados} aoSalvar={() => setEditando(false)} /> : <PassoSalvo aoEditar={() => setEditando(true)} />}
+    </TelaDeConta>
+  )
+}
+
+function PassoSalvo({ aoEditar }: { aoEditar: () => void }) {
+  return (
+    <section className="cartao cartao--largo">
+      <CabecaDoCartao eyebrow="Passo 1 de 3" titulo="Dados salvos" />
+      <Aviso tipo="sucesso">Passo 1 salvo. Seus dados já estão no perfil.</Aviso>
+      <Dado rotulo="Próximo passo · 2 de 3">Posições em campo: a principal e, se quiser, a secundária.</Dado>
+      <Aviso tipo="nota">A tela das posições chega na próxima entrega. Até lá, o cadastro fica pendente.</Aviso>
+      <button type="button" className="botao botao--secundario botao--largo" onClick={aoEditar}>
+        Editar meus dados
+      </button>
+    </section>
+  )
+}
+
+type Salvos = Perfil['dados']
+
+function FormularioDosDados({ salvos, aoSalvar }: { salvos: Salvos; aoSalvar: () => void }) {
+  const salvar = useSalvarDados()
   const [erros, setErros] = useState<ErrosDosDados>({})
-  const [conferido, setConferido] = useState(false)
+  const [uf, setUf] = useState(salvos?.uf ?? '')
+  const [cidade, setCidade] = useState(salvos ? String(salvos.cidadeId) : '')
+  const estados = useEstados()
+  const cidades = useCidades(uf)
+  const limites = limitesDoNascimento()
 
   function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
     const resultado = validarDados(Object.fromEntries(new FormData(evento.currentTarget)) as Record<string, string>)
     setErros(resultado.erros)
-    setConferido(resultado.dados !== null)
-    if (resultado.dados) aoAvancar?.(resultado.dados)
+    if (resultado.dados) salvar.mutate(resultado.dados, { onSuccess: aoSalvar })
+  }
+
+  function escolherUf(nova: string) {
+    if (nova !== uf) setCidade('')
+    setUf(nova)
   }
 
   return (
-    <TelaDeConta hero={hero}>
-      <form className="cartao cartao--compacto" onSubmit={enviar} noValidate>
-        <CabecaDoCartao eyebrow="Passo 1 de 3" titulo="Seus dados" />
-        <div className="campos-lado-a-lado">
-          <Campo rotulo="Nome completo" nome="nome" erro={erros.nome} autoComplete="name" dica="Só você vê." />
-          <Campo rotulo="Apelido" nome="apelido" erro={erros.apelido} autoComplete="nickname" maxLength={20} dica="Vai na carta." />
+    <form className="cartao cartao--largo" onSubmit={enviar} noValidate>
+      <CabecaDoCartao eyebrow="Passo 1 de 3" titulo="Seus dados" />
+      <div className="campos-lado-a-lado">
+        <Campo rotulo="Nome completo" nome="nome" erro={erros.nome} autoComplete="name" padrao={salvos?.nome} dica="Só você vê." />
+        <Campo rotulo="Apelido (opcional)" nome="apelido" erro={erros.apelido} autoComplete="nickname" maxLength={20} padrao={salvos?.apelido} dica="Vai na carta e no topo." />
+      </div>
+      <div className="campos-lado-a-lado">
+        <CampoDoForm rotulo="Nascimento" nome="dataNascimento" erro={erros.dataNascimento}>
+          {(atributos) => (
+            <input
+              {...atributos}
+              type="date"
+              min={limites.min}
+              max={limites.max}
+              defaultValue={salvos?.dataNascimento}
+              autoComplete="bday"
+              onClick={abrirCalendario}
+            />
+          )}
+        </CampoDoForm>
+        <CampoDoCelular erro={erros.celular} padrao={salvos?.celular} />
+      </div>
+      <div className="campos-lado-a-lado campos-lado-a-lado--local">
+        <CampoDoForm rotulo="UF" nome="uf" erro={erros.uf ?? (estados.isError ? 'Não deu para carregar os estados.' : undefined)}>
+          {(atributos) => (
+            <Combobox {...atributos} opcoes={estados.data ?? []} valor={uf} aoEscolher={escolherUf} placeholder={estados.isPending ? 'Carregando...' : 'Digite ou escolha'} />
+          )}
+        </CampoDoForm>
+        <CampoDoForm rotulo="Cidade" nome="cidadeId" erro={erros.cidadeId ?? (cidades.isError ? 'Não deu para carregar as cidades.' : undefined)}>
+          {(atributos) => (
+            <Combobox
+              {...atributos}
+              opcoes={cidades.data ?? []}
+              valor={cidade}
+              aoEscolher={setCidade}
+              disabled={!uf}
+              placeholder={!uf ? 'Escolha a UF primeiro' : cidades.isPending ? 'Carregando...' : 'Digite para buscar'}
+            />
+          )}
+        </CampoDoForm>
+      </div>
+      <fieldset className="campo opcoes" aria-describedby={erros.peDominante ? 'peDominante-erro' : undefined}>
+        <legend className="campo__rotulo">Pé dominante</legend>
+        <div className="opcoes__lista">
+          {PES.map((pe) => (
+            <label key={pe.valor} className="opcao">
+              <input type="radio" name="peDominante" value={pe.valor} defaultChecked={salvos?.peDominante === pe.valor} />
+              <span>{pe.rotulo}</span>
+            </label>
+          ))}
         </div>
-        <div className="campos-lado-a-lado">
-          <CampoComMascara rotulo="Nascimento" nome="dataNascimento" erro={erros.dataNascimento} mascarar={mascararData} placeholder="dd/mm/aaaa" autoComplete="bday" />
-          <CampoComMascara rotulo="Celular" nome="celular" erro={erros.celular} mascarar={mascararCelular} placeholder="(11) 98765-4321" autoComplete="tel-national" />
-        </div>
-        <div className="campos-lado-a-lado campos-lado-a-lado--cidade">
-          <Campo rotulo="Cidade" nome="cidade" erro={erros.cidade} autoComplete="address-level2" />
-          <CampoDoForm rotulo="UF" nome="uf" erro={erros.uf}>
-            {(atributos) => (
-              <select {...atributos} autoComplete="address-level1" defaultValue="">
-                <option value="" disabled>
-                  --
-                </option>
-                {UFS.map((uf) => (
-                  <option key={uf}>{uf}</option>
-                ))}
-              </select>
-            )}
-          </CampoDoForm>
-        </div>
-        <fieldset className="campo opcoes" aria-describedby={erros.peDominante ? 'peDominante-erro' : undefined}>
-          <legend className="campo__rotulo">Pé dominante</legend>
-          <div className="opcoes__lista">
-            {PES.map((pe) => (
-              <label key={pe.valor} className="opcao">
-                <input type="radio" name="peDominante" value={pe.valor} />
-                <span>{pe.rotulo}</span>
-              </label>
-            ))}
-          </div>
-          {erros.peDominante && <ErroDoCampo id="peDominante-erro">{erros.peDominante}</ErroDoCampo>}
-        </fieldset>
-        {conferido && <Aviso tipo="sucesso">Dados conferidos.</Aviso>}
-        <button type="submit" className="botao botao--largo">
-          Avançar
-        </button>
-      </form>
-    </TelaDeConta>
+        {erros.peDominante && <ErroDoCampo id="peDominante-erro">{erros.peDominante}</ErroDoCampo>}
+      </fieldset>
+      {salvar.error && <Aviso tipo="erro">{salvar.error.message}</Aviso>}
+      <button type="submit" className="botao botao--largo" disabled={salvar.isPending}>
+        {salvar.isPending ? 'Salvando...' : 'Salvar e avançar'}
+      </button>
+    </form>
   )
+}
+
+/** Clicar em qualquer parte do campo de data abre o calendário do navegador (não só no ícone). */
+function abrirCalendario(evento: MouseEvent<HTMLInputElement>) {
+  try {
+    evento.currentTarget.showPicker()
+  } catch {
+    // Navegador sem showPicker: fica o ícone do próprio campo.
+  }
 }
 
 type AtributosDoCampo = { id: string; name: string; 'aria-invalid': boolean; 'aria-describedby'?: string }
@@ -111,30 +175,29 @@ function CampoDoForm({ rotulo, nome, erro, dica, children }: CampoDoFormProps) {
   )
 }
 
-type CampoProps = { rotulo: string; nome: string; erro?: string; dica?: string; autoComplete?: string; maxLength?: number }
+type CampoProps = { rotulo: string; nome: string; erro?: string; dica?: string; autoComplete?: string; maxLength?: number; padrao?: string | null }
 
-function Campo({ rotulo, nome, erro, dica, autoComplete, maxLength }: CampoProps) {
+function Campo({ rotulo, nome, erro, dica, autoComplete, maxLength, padrao }: CampoProps) {
   return (
     <CampoDoForm rotulo={rotulo} nome={nome} erro={erro} dica={dica}>
-      {(atributos) => <input {...atributos} autoComplete={autoComplete} maxLength={maxLength} />}
+      {(atributos) => <input {...atributos} autoComplete={autoComplete} maxLength={maxLength} defaultValue={padrao ?? undefined} />}
     </CampoDoForm>
   )
 }
 
-type CampoComMascaraProps = CampoProps & { mascarar: (texto: string) => string; placeholder: string }
-
-function CampoComMascara({ mascarar, placeholder, autoComplete, ...props }: CampoComMascaraProps) {
-  const [valor, setValor] = useState('')
+function CampoDoCelular({ erro, padrao }: { erro?: string; padrao?: string }) {
+  const [valor, setValor] = useState(mascararCelular(padrao ?? ''))
   return (
-    <CampoDoForm {...props}>
+    <CampoDoForm rotulo="Celular" nome="celular" erro={erro}>
       {(atributos) => (
         <input
           {...atributos}
+          type="tel"
           value={valor}
-          onChange={(evento) => setValor(mascarar(evento.target.value))}
+          onChange={(evento) => setValor(mascararCelular(evento.target.value))}
           inputMode="numeric"
-          placeholder={placeholder}
-          autoComplete={autoComplete}
+          placeholder="(11) 98765-4321"
+          autoComplete="tel-national"
         />
       )}
     </CampoDoForm>

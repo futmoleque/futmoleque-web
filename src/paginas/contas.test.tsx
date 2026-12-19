@@ -1,9 +1,9 @@
-import { fireEvent, screen } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { abrir, clicar, preencher, simularApi } from '../testes/apoio.tsx'
 
 const amanha = new Date(Date.now() + 86_400_000).toISOString()
-const dados = { nome: 'Ana Souza', apelido: 'Ana', dataNascimento: '1995-05-20', celular: '11987654321', cidade: 'São Paulo', uf: 'SP', peDominante: 'direito' }
+const dados = { nome: 'Ana Souza', apelido: 'Ana', dataNascimento: '1995-05-20', celular: '11987654321', uf: 'SP', cidadeId: 3550308, cidade: 'São Paulo', peDominante: 'direito' }
 const perfil = { id: '00000000-0000-0000-0000-000000000001', email: 'ana@exemplo.com', cadastroCompleto: true, dados, posicoes: { principal: 'MEI', secundaria: null } }
 
 function entrarComo(email: string, senha: string) {
@@ -93,38 +93,64 @@ describe('contas', () => {
 
 describe('cadastro do jogador · passo 1', () => {
   const semDados = { ...perfil, cadastroCompleto: false, dados: null, posicoes: null }
+  const logado = () => localStorage.setItem('futmoleque.sessao', JSON.stringify({ token: 'jwt-de-teste', expiraEm: amanha }))
 
-  it('mostra o erro de cada campo e não avança com campo obrigatório vazio', async () => {
-    localStorage.setItem('futmoleque.sessao', JSON.stringify({ token: 'jwt-de-teste', expiraEm: amanha }))
+  it.each(['/', '/perfil'])('trava: com o cadastro incompleto, %s leva ao passo 1', async (rota) => {
+    logado()
     simularApi({ 'GET /contas/perfil': { status: 200, corpo: semDados } })
-    abrir('/cadastro/dados')
+    abrir(rota)
 
-    await screen.findByRole('button', { name: 'Avançar' })
-    clicar('Avançar')
-
-    expect(screen.getByLabelText('Nome completo').getAttribute('aria-invalid')).toBe('true')
-    expect(screen.getByText('Informe o apelido.')).toBeDefined()
-    expect(screen.getByText('Escolha o pé dominante.')).toBeDefined()
-    expect(screen.queryByText('Dados conferidos.')).toBeNull()
+    expect(await screen.findByRole('heading', { name: 'Seus dados' })).toBeDefined()
+    expect(screen.getByRole('button', { name: 'Jogador' })).toBeDefined()
   })
 
-  it('aplica as máscaras e confere os dados', async () => {
-    localStorage.setItem('futmoleque.sessao', JSON.stringify({ token: 'jwt-de-teste', expiraEm: amanha }))
-    simularApi({ 'GET /contas/perfil': { status: 200, corpo: semDados } })
+  it('mostra o erro de cada campo e não salva com campo obrigatório vazio', async () => {
+    logado()
+    const pedidos = simularApi({ 'GET /contas/perfil': { status: 200, corpo: semDados } })
+    abrir('/cadastro/dados')
+
+    await screen.findByRole('button', { name: 'Salvar e avançar' })
+    clicar('Salvar e avançar')
+
+    expect(screen.getByLabelText('Nome completo').getAttribute('aria-invalid')).toBe('true')
+    expect(screen.getByText('Escolha a UF.')).toBeDefined()
+    expect(screen.getByText('Escolha o pé dominante.')).toBeDefined()
+    expect(screen.getByLabelText('Apelido (opcional)').getAttribute('aria-invalid')).toBe('false')
+    expect(pedidos.some((pedido) => pedido.method === 'PUT')).toBe(false)
+  })
+
+  it('filtra a cidade pela UF, salva o passo 1 e mostra o próximo passo', async () => {
+    logado()
+    const salvo = { ...semDados, dados: { ...dados, apelido: null, uf: 'MG', cidadeId: 3106200, cidade: 'Belo Horizonte' } }
+    const pedidos = simularApi({
+      'GET /contas/perfil': { status: 200, corpo: semDados },
+      'GET /estados': { status: 200, corpo: [{ uf: 'MG', nome: 'Minas Gerais' }, { uf: 'SP', nome: 'São Paulo' }] },
+      'GET /estados/MG/cidades': { status: 200, corpo: [{ id: 3106200, nome: 'Belo Horizonte' }, { id: 3106705, nome: 'Betim' }] },
+      'PUT /contas/perfil/dados': { status: 200, corpo: salvo },
+    })
     abrir('/cadastro/dados')
 
     await screen.findByLabelText('Nome completo')
+    expect((screen.getByLabelText('Cidade') as HTMLInputElement).disabled).toBe(true)
     preencher('Nome completo', 'Ana Souza')
-    preencher('Apelido', 'Ana')
-    preencher('Nascimento', '20051995')
+    preencher('Nascimento', '1995-05-20')
     preencher('Celular', '11987654321')
-    preencher('Cidade', 'São Paulo')
-    fireEvent.change(screen.getByLabelText('UF'), { target: { value: 'SP' } })
-    fireEvent.click(screen.getByLabelText('Direito'))
-    clicar('Avançar')
+    await waitFor(() => expect(screen.getByLabelText('UF').getAttribute('placeholder')).toBe('Digite ou escolha'))
+    preencher('UF', 'minas')
+    fireEvent.keyDown(screen.getByLabelText('UF'), { key: 'Enter' })
+    await waitFor(() => expect(screen.getByLabelText('Cidade').getAttribute('placeholder')).toBe('Digite para buscar'))
+    preencher('Cidade', 'belo')
+    expect(screen.getAllByRole('option').map((opcao) => opcao.textContent)).toEqual(['Belo Horizonte'])
+    fireEvent.click(await screen.findByRole('option', { name: 'Belo Horizonte' }))
+    fireEvent.click(screen.getByLabelText('Ambidestro'))
+    clicar('Salvar e avançar')
 
-    expect((screen.getByLabelText('Nascimento') as HTMLInputElement).value).toBe('20/05/1995')
-    expect((screen.getByLabelText('Celular') as HTMLInputElement).value).toBe('(11) 98765-4321')
-    expect(await screen.findByText('Dados conferidos.')).toBeDefined()
+    expect(await screen.findByRole('heading', { name: 'Dados salvos' })).toBeDefined()
+    expect(screen.getByText(/Posições em campo/)).toBeDefined()
+    expect(screen.getByRole('button', { name: 'Ana' })).toBeDefined()
+    const put = pedidos.find((pedido) => pedido.method === 'PUT')!
+    expect(await put.json()).toEqual({
+      nome: 'Ana Souza', apelido: null, dataNascimento: '1995-05-20', celular: '11987654321', uf: 'MG', cidadeId: 3106200, peDominante: 'ambidestro',
+    })
   })
 })

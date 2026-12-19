@@ -5,25 +5,15 @@ import type { components } from '../api/esquema.ts'
 export type DadosPessoais = components['schemas']['DadosPessoais']
 
 export const IDADE_MINIMA = 18
-
-export const UFS = [
-  'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA',
-  'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO',
-] as const
+const IDADE_MAXIMA = 120
 
 export const PES = [
   { valor: 'direito', rotulo: 'Direito' },
   { valor: 'esquerdo', rotulo: 'Esquerdo' },
-  { valor: 'ambos', rotulo: 'Os dois' },
+  { valor: 'ambidestro', rotulo: 'Ambidestro' },
 ] as const
 
 const soDigitos = (texto: string) => texto.replace(/\D/g, '')
-
-/** "20051995" ou "20/05/1995" vira "20/05/1995" enquanto a pessoa digita. */
-export function mascararData(texto: string) {
-  const d = soDigitos(texto).slice(0, 8)
-  return [d.slice(0, 2), d.slice(2, 4), d.slice(4)].filter(Boolean).join('/')
-}
 
 /** "11987654321" vira "(11) 98765-4321" enquanto a pessoa digita. */
 export function mascararCelular(texto: string) {
@@ -33,53 +23,49 @@ export function mascararCelular(texto: string) {
   return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`
 }
 
-/** "20/05/1995" vira "1995-05-20"; data que não existe vira null. */
-function dataIso(texto: string) {
-  const [dia, mes, ano] = texto.split('/').map(Number)
-  if (!dia || !mes || !ano || ano < 1900) return null
-  const data = new Date(Date.UTC(ano, mes - 1, dia))
-  const existe = data.getUTCFullYear() === ano && data.getUTCMonth() === mes - 1 && data.getUTCDate() === dia
-  return existe ? data.toISOString().slice(0, 10) : null
+/** Data local em "aaaa-mm-dd", o formato do input type="date". */
+function iso(data: Date) {
+  const doisDigitos = (n: number) => String(n).padStart(2, '0')
+  return `${data.getFullYear()}-${doisDigitos(data.getMonth() + 1)}-${doisDigitos(data.getDate())}`
 }
 
-function idade(iso: string, hoje: Date) {
-  const [ano, mes, dia] = iso.split('-').map(Number)
-  const fezAniversario = hoje.getMonth() + 1 > mes || (hoje.getMonth() + 1 === mes && hoje.getDate() >= dia)
-  return hoje.getFullYear() - ano - (fezAniversario ? 0 : 1)
+const anosAtras = (anos: number, hoje: Date) => iso(new Date(hoje.getFullYear() - anos, hoje.getMonth(), hoje.getDate()))
+
+/** Limites do calendário: até 120 anos atrás e, no máximo, quem faz 18 anos hoje. */
+export const limitesDoNascimento = (hoje = new Date()) => ({ min: anosAtras(IDADE_MAXIMA, hoje), max: anosAtras(IDADE_MINIMA, hoje) })
+
+const ehDataQueExiste = (texto: string) => {
+  const [ano, mes, dia] = texto.split('-').map(Number)
+  const data = new Date(Date.UTC(ano, mes - 1, dia))
+  return /^\d{4}-\d{2}-\d{2}$/.test(texto) && data.getUTCFullYear() === ano && data.getUTCMonth() === mes - 1 && data.getUTCDate() === dia
 }
 
 const obrigatorio = (mensagem: string) => z.string({ error: mensagem }).trim().min(1, mensagem)
+const mensagemDoApelido = 'O apelido precisa ter de 2 a 20 caracteres.'
 
-/** Regras do passo 1 (RN02 e RN03), as mesmas que a API confere. Converte data e celular para o formato da API. */
+/** Regras do passo 1 (RN02 e RN03), as mesmas que a API confere. Converte os campos para o formato da API. */
 export function esquemaDosDados(hoje = new Date()) {
+  const limites = limitesDoNascimento(hoje)
   return z.object({
     nome: obrigatorio('Informe o nome completo.')
       .min(3, 'O nome completo precisa ter de 3 a 100 caracteres.')
       .max(100, 'O nome completo precisa ter de 3 a 100 caracteres.'),
-    apelido: obrigatorio('Informe o apelido.')
-      .min(2, 'O apelido precisa ter de 2 a 20 caracteres.')
-      .max(20, 'O apelido precisa ter de 2 a 20 caracteres.'),
+    apelido: z
+      .string()
+      .trim()
+      .optional()
+      .transform((texto) => texto || null)
+      .refine((texto) => texto === null || (texto.length >= 2 && texto.length <= 20), mensagemDoApelido),
     dataNascimento: obrigatorio('Informe a data de nascimento.')
-      .transform((texto, contexto) => {
-        const iso = dataIso(texto)
-        if (!iso || idade(iso, hoje) > 120) {
-          contexto.addIssue({ code: 'custom', message: 'Data inválida: use dia/mês/ano.' })
-          return z.NEVER
-        }
-        if (idade(iso, hoje) < IDADE_MINIMA) {
-          contexto.addIssue({ code: 'custom', message: `É preciso ter ${IDADE_MINIMA} anos ou mais.` })
-          return z.NEVER
-        }
-        return iso
-      }),
+      .refine(ehDataQueExiste, 'Data inválida: escolha no calendário.')
+      .refine((data) => data >= limites.min, 'Data inválida: escolha no calendário.')
+      .refine((data) => data <= limites.max, `É preciso ter ${IDADE_MINIMA} anos ou mais.`),
     celular: obrigatorio('Informe o celular.')
       .transform(soDigitos)
       .refine((d) => /^[1-9]{2}9\d{8}$/.test(d), 'Celular inválido: use o DDD e os 9 dígitos.'),
-    cidade: obrigatorio('Informe a cidade.')
-      .min(2, 'A cidade precisa ter de 2 a 60 caracteres.')
-      .max(60, 'A cidade precisa ter de 2 a 60 caracteres.'),
-    uf: z.enum(UFS, { error: 'Escolha a UF.' }),
-    peDominante: z.enum(['direito', 'esquerdo', 'ambos'], { error: 'Escolha o pé dominante.' }),
+    uf: obrigatorio('Escolha a UF.').length(2, 'Escolha a UF.'),
+    cidadeId: obrigatorio('Escolha a cidade.').regex(/^\d+$/, 'Escolha a cidade.').transform(Number),
+    peDominante: z.enum(['direito', 'esquerdo', 'ambidestro'], { error: 'Escolha o pé dominante.' }),
   }) satisfies z.ZodType<DadosPessoais, unknown>
 }
 

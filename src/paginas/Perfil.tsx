@@ -39,7 +39,7 @@ export default function Perfil() {
         {dados ? (
           <>
             <Dado rotulo="Nome completo">{dados.nome}</Dado>
-            <Dado rotulo="Apelido">{dados.apelido}</Dado>
+            <Dado rotulo="Apelido">{dados.apelido ?? 'sem apelido'}</Dado>
             <Dado rotulo="Cidade">{`${dados.cidade}/${dados.uf}`}</Dado>
             <Dado rotulo="Pé dominante">{PES.find((pe) => pe.valor === dados.peDominante)?.rotulo}</Dado>
           </>

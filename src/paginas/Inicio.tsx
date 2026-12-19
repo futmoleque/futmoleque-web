@@ -1,6 +1,6 @@
-import { Link } from 'react-router'
+import { Link, Navigate } from 'react-router'
 import Hero from '../componentes/Hero.tsx'
-import { usePerfil } from '../sessao/sessao.ts'
+import { ROTA_DO_CADASTRO, usePerfil } from '../sessao/sessao.ts'
 import InicioDoJogador from './InicioDoJogador.tsx'
 
 const passos = [
@@ -11,14 +11,14 @@ const passos = [
 ]
 
 /**
- * Logado: o início do jogador. Sem sessão: a apresentação em uma tela só, com o hero à esquerda
+ * Logado: o início do jogador, ou o cadastro enquanto ele estiver incompleto. Sem sessão: a apresentação em uma tela só, com o hero à esquerda
  * e o painel "Como funciona" à direita (embaixo no celular).
  */
 export default function Inicio() {
   const perfil = usePerfil()
 
   if (perfil.isPending) return <p className="carregando">Carregando...</p>
-  if (perfil.data) return <InicioDoJogador />
+  if (perfil.data) return perfil.data.cadastroCompleto ? <InicioDoJogador /> : <Navigate to={ROTA_DO_CADASTRO} replace />
 
   return (
     <section className="hero inicio">

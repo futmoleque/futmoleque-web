@@ -131,7 +131,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Passo 1 do cadastro: nome completo, apelido, nascimento (18+), celular, cidade/UF e pé dominante. */
+        /** Passo 1 do cadastro: nome completo, apelido, nascimento (18+), celular, UF, cidade (id do IBGE, da UF) e pé dominante; apelido opcional. */
         put: operations["SalvarDadosDoPerfil"];
         post?: never;
         delete?: never;
@@ -157,6 +157,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/estados": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Os 27 estados (UF e nome), em ordem alfabética. */
+        get: operations["ListarEstados"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/estados/{uf}/cidades": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** As cidades da UF (id do IBGE e nome), em ordem alfabética. */
+        get: operations["ListarCidades"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -165,19 +199,41 @@ export interface components {
             email: string;
             senha: string;
         };
+        CidadeResposta: {
+            /** Format: int32 */
+            id: number | string;
+            nome: string;
+        };
         ConfirmarEmailRequisicao: {
             email: string;
             token: string;
         };
+        DadosDoJogador: {
+            nome: string;
+            apelido: null | string;
+            /** Format: date */
+            dataNascimento: string;
+            celular: string;
+            uf: string;
+            /** Format: int32 */
+            cidadeId: number | string;
+            cidade: string;
+            peDominante: components["schemas"]["PeDominante"];
+        };
         DadosPessoais: {
             nome: string;
-            apelido: string;
+            apelido: null | string;
             /** Format: date */
             dataNascimento: null | string;
             celular: string;
-            cidade: string;
             uf: string;
+            /** Format: int32 */
+            cidadeId: null | number | string;
             peDominante: null | components["schemas"]["PeDominante"];
+        };
+        EstadoResposta: {
+            uf: string;
+            nome: string;
         };
         HttpValidationProblemDetails: {
             type?: null | string;
@@ -200,13 +256,13 @@ export interface components {
             expiraEm: string;
         };
         /** @enum {unknown} */
-        PeDominante: "direito" | "esquerdo" | "ambos" | null;
+        PeDominante: "direito" | "esquerdo" | "ambidestro";
         PerfilResposta: {
             /** Format: uuid */
             id: string;
             email: string;
             cadastroCompleto: boolean;
-            dados: null | components["schemas"]["DadosPessoais"];
+            dados: null | components["schemas"]["DadosDoJogador"];
             posicoes: null | components["schemas"]["Posicoes"];
         };
         /** @enum {unknown} */
@@ -600,6 +656,57 @@ export interface operations {
             };
             /** @description Unauthorized */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListarEstados: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstadoResposta"][];
+                };
+            };
+        };
+    };
+    ListarCidades: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                uf: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CidadeResposta"][];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
