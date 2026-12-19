@@ -149,6 +149,21 @@ describe('cadastro do jogador · passo 1', () => {
     expect(screen.getByRole('button', { name: 'Ana' })).toBeDefined()
   })
 
+  it('mostra no campo o apelido que já é de outro jogador', async () => {
+    logado()
+    simularApi({
+      'GET /contas/perfil': { status: 200, corpo: perfil },
+      'PUT /contas/perfil/dados': { status: 400, corpo: { title: 'Erro', errors: { apelido: ['Esse apelido já está em uso.'] } } },
+    })
+    abrir('/cadastro/dados')
+
+    await screen.findByRole('button', { name: 'Avançar' })
+    clicar('Avançar')
+
+    expect(await screen.findByText('Esse apelido já está em uso.')).toBeDefined()
+    expect(screen.getByLabelText('Apelido (opcional)').getAttribute('aria-invalid')).toBe('true')
+  })
+
   it('mostra o erro de cada campo e não salva com campo obrigatório vazio', async () => {
     logado()
     const pedidos = simularApi({ 'GET /contas/perfil': { status: 200, corpo: semDados } })

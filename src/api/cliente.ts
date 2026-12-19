@@ -30,12 +30,15 @@ api.use({
 export class ErroDaApi extends Error {
   readonly status: number
   readonly mensagens: string[]
+  /** Erros por campo do Problem Details (ex.: apelido), para mostrar no próprio campo. */
+  readonly campos: Record<string, string[]>
 
   constructor(status: number, problema: unknown) {
     const mensagens = mensagensDo(problema as Problema | undefined, status)
     super(mensagens.join(' '))
     this.status = status
     this.mensagens = mensagens
+    this.campos = (problema as Problema | undefined)?.errors ?? {}
   }
 }
 

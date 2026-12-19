@@ -1,6 +1,6 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
-import type { Perfil } from '../api/cliente.ts'
+import { ErroDaApi, type Perfil } from '../api/cliente.ts'
 import { isoParaTexto, limitesDoNascimento, mascararCelular, mascararData, textoParaIso, validarDados, type ErrosDosDados } from '../cadastro/dados.ts'
 import { useCidades, useEstados } from '../cadastro/localidades.ts'
 import { erroNoCadastro, PASSOS } from '../cadastro/passos.ts'
@@ -52,7 +52,15 @@ function FormularioDosDados({ perfil }: { perfil: Perfil }) {
     const resultado = validarDados(Object.fromEntries(new FormData(evento.currentTarget)) as Record<string, string>)
     setErros(resultado.erros)
     if (!resultado.dados) return
-    salvar.mutate(resultado.dados, { onSuccess: () => navegar(PASSOS[1]), onError: (erro) => notificar(erroNoCadastro(erro)) })
+    salvar.mutate(resultado.dados, {
+      onSuccess: () => navegar(PASSOS[1]),
+      onError: (erro) => {
+        // Apelido de outro jogador: o erro vai no próprio campo.
+        const apelido = erro instanceof ErroDaApi ? erro.campos.apelido?.[0] : undefined
+        if (apelido) setErros({ apelido })
+        else notificar(erroNoCadastro(erro))
+      },
+    })
   }
 
   function escolherUf(nova: string) {
