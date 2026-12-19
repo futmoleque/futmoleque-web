@@ -1176,12 +1176,114 @@ code {
 }
 
 /* ---------- Passos 2 e 3 do cadastro ---------- */
-.opcao__sigla {
-  margin-left: 0.375rem;
+/* Cartões ilustrados (posições e atributos): painel escuro, borda azul, rótulo "NOME SIGLA" sobre a imagem. */
+.ilustrados {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(0.5rem, 1.4vh, 0.875rem);
+}
+
+.ilustrado {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  font: inherit;
+  color: var(--fundo);
+  background: var(--superficie-escura);
+  border: 2px solid rgb(78 142 246 / 0.35);
+  border-radius: var(--raio);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+button.ilustrado {
+  cursor: pointer;
+}
+
+button.ilustrado:hover {
+  border-color: var(--azul-claro);
+}
+
+.ilustrado:focus-visible {
+  outline: 3px solid var(--azul);
+  outline-offset: 2px;
+}
+
+.ilustrado--principal,
+.ilustrado--secundaria {
+  border-color: var(--azul-claro);
+}
+
+.ilustrado--principal {
+  box-shadow: 0 0 0 3px rgb(78 142 246 / 0.4);
+}
+
+.ilustrado__figura {
+  position: relative;
+  display: block;
+}
+
+.ilustrado__imagem {
+  display: block;
+  width: 100%;
+  height: clamp(4.5rem, 15vh, 9.5rem);
+  object-fit: cover;
+}
+
+.ilustrado__rotulo {
+  position: absolute;
+  bottom: 0.4rem;
+  left: 50%;
+  translate: -50% 0;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  background: rgb(5 8 13 / 0.85);
+  border: 1px solid rgb(78 142 246 / 0.5);
+  border-radius: var(--raio-pequeno);
+}
+
+.ilustrado__sigla {
+  color: var(--amarelo);
+}
+
+.ilustrado__papel {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  padding: 0.2rem 0.5rem;
   font-size: 0.6875rem;
   font-weight: 800;
-  letter-spacing: 0.06em;
-  opacity: 0.6;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fundo-escuro);
+  background: var(--azul-claro);
+  border-radius: var(--raio-pequeno);
+}
+
+.ilustrado--secundaria .ilustrado__papel {
+  color: var(--roxo-texto);
+  background: var(--lilas-suave);
+}
+
+.escolha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+  min-height: 2.25rem;
+}
+
+.escolha__dica {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--texto-suave);
 }
 
 .acoes-do-passo {
@@ -1207,38 +1309,179 @@ code {
   margin-left: auto;
 }
 
-.atributos {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(0.5rem, 1.6vh, 1rem) var(--espaco-4);
+/* Passo 3: título e pontos à esquerda, radar dos atributos à direita */
+.cabeca-com-radar {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-4);
 }
 
-.atributo {
-  display: grid;
-  grid-template-columns: 1fr auto;
+.cabeca-com-radar__texto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+
+.cabeca-com-radar .pontos {
+  flex-wrap: wrap;
+}
+
+.cabeca-com-radar .pontos .selo {
+  margin-left: 0;
+}
+
+.radar {
+  flex: none;
+  width: auto;
+  height: clamp(7rem, 22vh, 10rem);
+  background: var(--superficie-escura);
+  border-radius: var(--raio);
+}
+
+.radar__nivel,
+.radar__borda {
+  fill: none;
+  stroke: rgb(199 210 227 / 0.2);
+}
+
+.radar__borda {
+  fill: var(--fundo-escuro);
+  stroke: rgb(78 142 246 / 0.5);
+}
+
+.radar__eixo {
+  stroke: rgb(199 210 227 / 0.15);
+}
+
+.radar__valores {
+  fill: rgb(78 142 246 / 0.35);
+  stroke: var(--azul-claro);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.radar__rotulo {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  fill: var(--texto-sobre-escuro);
+}
+
+.radar__valor {
+  fill: var(--amarelo);
+}
+
+/* No passo 3 a imagem é mais baixa, para caber o radar e os pontos sem rolar. */
+.ilustrado--atributo .ilustrado__imagem {
+  height: clamp(4rem, 11vh, 8.5rem);
+}
+
+/* 7 atributos: 4 por linha no PC */
+.ilustrados--atributos {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.ilustrados--atributos .ilustrado__rotulo {
+  padding-inline: 0.4rem;
+  font-size: 0.6875rem;
+}
+
+/* Pontos de um atributo, embaixo da imagem: − bolinhas valor + */
+.pontos-do-atributo {
+  display: flex;
   align-items: center;
   gap: 0.25rem;
+  padding: clamp(0.25rem, 0.8vh, 0.5rem) 0.25rem;
+  background: var(--fundo-escuro);
 }
 
-.atributo input {
-  grid-column: 1 / -1;
-  width: 100%;
-  accent-color: var(--azul);
+.pontos-do-atributo__botao {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  padding: 0;
+  font: inherit;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--fundo);
+  background: var(--azul);
+  border: 0;
+  border-radius: 50%;
   cursor: pointer;
 }
 
-.atributo__valor {
-  min-width: 2rem;
-  font-size: 1.125rem;
+.pontos-do-atributo__botao:hover {
+  background: var(--azul-escuro);
+}
+
+.pontos-do-atributo__botao:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.pontos-do-atributo__botao:focus-visible {
+  outline: 2px solid var(--azul-claro);
+  outline-offset: 2px;
+}
+
+/* Régua e valor juntos, no meio entre os botões: o valor fica logo depois da última bolinha. */
+.pontos-do-atributo__regua {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+}
+
+.pontos-do-atributo__bolinhas {
+  display: flex;
+  gap: 0.125rem;
+}
+
+.bolinha {
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 1.5px solid var(--azul-claro);
+  border-radius: 50%;
+}
+
+.bolinha--cheia {
+  background: var(--azul-claro);
+}
+
+.pontos-do-atributo__valor {
+  min-width: 1ch;
   font-weight: 900;
-  text-align: right;
-  color: var(--azul);
+  color: var(--amarelo);
 }
 
 @media (max-width: 30rem) {
-  .atributos {
-    grid-template-columns: 1fr;
+  .ilustrados {
+    grid-template-columns: 1fr 1fr;
   }
+
+  .ilustrado__imagem {
+    height: auto;
+    aspect-ratio: 382 / 228;
+  }
+
+  .ilustrado__rotulo {
+    font-size: 0.6875rem;
+  }
+
+  .cabeca-com-radar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .radar {
+    height: 11rem;
+    align-self: center;
+  }
+
 }
 
 /* ---------- Notificações: canto inferior esquerdo ---------- */

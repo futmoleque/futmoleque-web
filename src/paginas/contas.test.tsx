@@ -4,7 +4,7 @@ import { abrir, clicar, preencher, simularApi } from '../testes/apoio.tsx'
 
 const amanha = new Date(Date.now() + 86_400_000).toISOString()
 const dados = { nome: 'Ana Souza', apelido: 'Ana', dataNascimento: '1995-05-20', celular: '11987654321', uf: 'SP', cidadeId: 3550308, cidade: 'São Paulo', peDominante: 'direito' }
-const perfil = { id: '00000000-0000-0000-0000-000000000001', email: 'ana@exemplo.com', cadastroCompleto: true, dados, posicoes: { principal: 'MEI', secundaria: null }, atributos: { velocidade: 2, chute: 2, passe: 2, drible: 2, defesa: 1, fisico: 1 } }
+const perfil = { id: '00000000-0000-0000-0000-000000000001', email: 'ana@exemplo.com', cadastroCompleto: true, dados, posicoes: { principal: 'MEI', secundaria: null }, atributos: { velocidade: 2, chute: 2, passe: 2, drible: 2, defesa: 1, fisico: 1, folego: 0 } }
 
 function entrarComo(email: string, senha: string) {
   preencher('E-mail', email)
@@ -180,9 +180,37 @@ describe('cadastro do jogador · passos 2 e 3', () => {
     expect(await screen.findByRole('heading', { name: 'Suas posições' })).toBeDefined()
   })
 
-  it('avança das posições aos atributos, não deixa passar de 10 pontos e conclui com a notificação verde', async () => {
+  const cartao = (nome: RegExp) => screen.getByRole('button', { name: nome })
+  const avancar = () => screen.getByRole('button', { name: 'Avançar' }) as HTMLButtonElement
+
+  it('primeiro toque é a principal, o segundo a secundária, e o redefinir desfaz a última escolha', async () => {
     logado()
-    const comPosicoes = { ...comDados, posicoes: { principal: 'MEI', secundaria: null } }
+    simularApi({ 'GET /contas/perfil': { status: 200, corpo: comDados } })
+    abrir('/cadastro/posicoes')
+
+    await screen.findByRole('heading', { name: 'Suas posições' })
+    expect(avancar().disabled).toBe(true)
+    expect(screen.queryByRole('button', { name: /Redefinir/ })).toBeNull()
+
+    fireEvent.click(cartao(/^Meia/))
+    expect(cartao(/^Meia/).getAttribute('aria-pressed')).toBe('true')
+    expect(cartao(/^Meia/).textContent).toContain('Principal')
+    expect(avancar().disabled).toBe(false)
+
+    fireEvent.click(cartao(/^Ala/))
+    expect(cartao(/^Ala/).textContent).toContain('Secundária')
+    clicar('Redefinir posição secundária')
+    expect(cartao(/^Ala/).getAttribute('aria-pressed')).toBe('false')
+    expect(cartao(/^Meia/).getAttribute('aria-pressed')).toBe('true')
+
+    clicar('Redefinir posição principal')
+    expect(cartao(/^Meia/).getAttribute('aria-pressed')).toBe('false')
+    expect(avancar().disabled).toBe(true)
+  })
+
+  it('avança das posições aos atributos, não deixa passar de 5 nem de 15 pontos e conclui com a notificação verde', async () => {
+    logado()
+    const comPosicoes = { ...comDados, posicoes: { principal: 'MEI', secundaria: 'ATA' } }
     const pedidos = simularApi({
       'GET /contas/perfil': { status: 200, corpo: comDados },
       'PUT /contas/perfil/posicoes': { status: 200, corpo: comPosicoes },
@@ -191,21 +219,31 @@ describe('cadastro do jogador · passos 2 e 3', () => {
     abrir('/cadastro/posicoes')
 
     await screen.findByRole('heading', { name: 'Suas posições' })
-    fireEvent.click(screen.getAllByRole('radio', { name: /Meia/ })[0])
+    fireEvent.click(cartao(/^Meia/))
+    fireEvent.click(cartao(/^Atacante/))
     clicar('Avançar')
     expect(await screen.findByRole('heading', { name: 'Seus atributos' })).toBeDefined()
 
-    preencher('Velocidade', '8')
-    preencher('Chute', '5')
-    expect((screen.getByLabelText('Chute') as HTMLInputElement).value).toBe('2')
+    const dar = (rotulo: string, vezes: number) => {
+      for (let i = 0; i < vezes; i++) fireEvent.click(screen.getByRole('button', { name: `Dar ponto a ${rotulo}` }))
+    }
+    dar('Velocidade', 7)
+    dar('Chute', 5)
+    dar('Passe', 4)
+    clicar('Tirar ponto de Passe')
+    dar('Drible', 3)
+    expect(screen.getByLabelText('Velocidade: 5 de 5')).toBeDefined()
+    expect(screen.getByLabelText('Drible: 2 de 5')).toBeDefined()
+    expect((screen.getByRole('button', { name: 'Dar ponto a Fôlego' }) as HTMLButtonElement).disabled).toBe(true)
+    expect(screen.getByRole('img', { name: /Fôlego 0/ })).toBeDefined()
     clicar('Concluir cadastro')
 
     expect((await screen.findByRole('status')).textContent).toContain('Dados salvos com sucesso.')
     expect(await screen.findByRole('heading', { name: 'Olá, craque!' })).toBeDefined()
     const corpos = await Promise.all(pedidos.filter((pedido) => pedido.method === 'PUT').map((pedido) => pedido.json()))
     expect(corpos).toEqual([
-      { principal: 'MEI', secundaria: null },
-      { velocidade: 8, chute: 2, passe: 0, drible: 0, defesa: 0, fisico: 0 },
+      { principal: 'MEI', secundaria: 'ATA' },
+      { velocidade: 5, chute: 5, passe: 3, drible: 2, defesa: 0, fisico: 0, folego: 0 },
     ])
   })
 
@@ -215,7 +253,7 @@ describe('cadastro do jogador · passos 2 e 3', () => {
     abrir('/cadastro/posicoes')
 
     await screen.findByRole('heading', { name: 'Suas posições' })
-    fireEvent.click(screen.getAllByRole('radio', { name: /Goleiro/ })[0])
+    fireEvent.click(cartao(/^Goleiro/))
     clicar('Avançar')
 
     expect((await screen.findByRole('alert')).textContent).toContain('Erro no processo de cadastro')

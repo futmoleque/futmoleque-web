@@ -30,13 +30,13 @@ const textos: Record<1 | 2 | 3, Pick<HeroProps, 'texto' | 'metadados'>> = {
   3: {
     texto: (
       <>
-        Distribua <b>10 pontos</b> entre os 6 <b>atributos</b> da sua carta.
+        Distribua <b>15 pontos</b> entre os 7 <b>atributos</b> da sua carta, até <b>5</b> em cada.
       </>
     ),
     metadados: [
       ['Passo', '3 de 3'],
-      ['Pontos', '10 no total'],
-      ['Editar', 'quando quiser'],
+      ['Pontos', '15 no total'],
+      ['Máximo', '5 por atributo'],
     ],
   },
 }

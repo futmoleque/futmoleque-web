@@ -226,6 +226,8 @@ export interface components {
             /** Format: int32 */
             fisico: null | number | string;
             /** Format: int32 */
+            folego: null | number | string;
+            /** Format: int32 */
             soma?: number | string;
         };
         CadastroRequisicao: {
@@ -300,7 +302,7 @@ export interface components {
             atributos: null | components["schemas"]["Atributos"];
         };
         /** @enum {unknown} */
-        Posicao: "GOL" | "ZAG" | "LAT" | "VOL" | "MEI" | "ATA" | null;
+        Posicao: "GOL" | "ZAG" | "ALA" | "VOL" | "MEI" | "ATA" | null;
         Posicoes: {
             principal: null | components["schemas"]["Posicao"];
             secundaria: null | components["schemas"]["Posicao"];

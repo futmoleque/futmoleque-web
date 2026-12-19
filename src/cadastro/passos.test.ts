@@ -2,15 +2,15 @@ import { describe, expect, it } from 'vitest'
 import { limitarAtributo } from './passos.ts'
 
 describe('atributos', () => {
-  const valores = { velocidade: 4, chute: 3, passe: 0, drible: 0, defesa: 0, fisico: 0 }
+  const valores = { velocidade: 5, chute: 5, passe: 3, drible: 0, defesa: 0, fisico: 0, folego: 0 }
 
-  it('não deixa a soma passar de 10', () => {
-    expect(limitarAtributo(valores, 'passe', 5)).toBe(3)
-    expect(limitarAtributo(valores, 'velocidade', 7)).toBe(7)
+  it('não deixa a soma passar de 15', () => {
+    expect(limitarAtributo(valores, 'drible', 4)).toBe(2)
+    expect(limitarAtributo(valores, 'passe', 4)).toBe(4)
   })
 
-  it('aceita 10 num só atributo e não aceita negativo', () => {
-    expect(limitarAtributo({ ...valores, velocidade: 0, chute: 0 }, 'fisico', 10)).toBe(10)
+  it('não passa de 5 num atributo e não aceita negativo', () => {
+    expect(limitarAtributo({ ...valores, velocidade: 0 }, 'fisico', 7)).toBe(5)
     expect(limitarAtributo(valores, 'passe', -1)).toBe(0)
   })
 })

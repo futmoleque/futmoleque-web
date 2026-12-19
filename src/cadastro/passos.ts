@@ -35,7 +35,7 @@ export function erroNoCadastro(erro: Error): Notificacao {
 export const POSICOES = [
   { valor: 'GOL', rotulo: 'Goleiro' },
   { valor: 'ZAG', rotulo: 'Zagueiro' },
-  { valor: 'LAT', rotulo: 'Lateral' },
+  { valor: 'ALA', rotulo: 'Ala' },
   { valor: 'VOL', rotulo: 'Volante' },
   { valor: 'MEI', rotulo: 'Meia' },
   { valor: 'ATA', rotulo: 'Atacante' },
@@ -44,21 +44,23 @@ export const POSICOES = [
 export type Posicao = (typeof POSICOES)[number]['valor']
 
 export const ATRIBUTOS = [
-  { chave: 'velocidade', rotulo: 'Velocidade' },
-  { chave: 'chute', rotulo: 'Chute' },
-  { chave: 'passe', rotulo: 'Passe' },
-  { chave: 'drible', rotulo: 'Drible' },
-  { chave: 'defesa', rotulo: 'Defesa' },
-  { chave: 'fisico', rotulo: 'Físico' },
+  { chave: 'velocidade', rotulo: 'Velocidade', sigla: 'VEL' },
+  { chave: 'chute', rotulo: 'Chute', sigla: 'CHU' },
+  { chave: 'passe', rotulo: 'Passe', sigla: 'PAS' },
+  { chave: 'drible', rotulo: 'Drible', sigla: 'DRI' },
+  { chave: 'defesa', rotulo: 'Defesa', sigla: 'DEF' },
+  { chave: 'fisico', rotulo: 'Físico', sigla: 'FÍS' },
+  { chave: 'folego', rotulo: 'Fôlego', sigla: 'FOL' },
 ] as const
 
 export type ChaveDoAtributo = (typeof ATRIBUTOS)[number]['chave']
 
-/** RN04: cada atributo de 0 a 10, com soma de no máximo 10. */
-export const SOMA_MAXIMA = 10
+/** RN04: cada atributo de 0 a 5, com soma de no máximo 15. */
+export const VALOR_MAXIMO = 5
+export const SOMA_MAXIMA = 15
 
-/** Novo valor de um atributo, sem deixar a soma passar de 10. */
+/** Novo valor de um atributo, entre 0 e 5 e sem deixar a soma passar de 15. */
 export function limitarAtributo(valores: Record<ChaveDoAtributo, number>, chave: ChaveDoAtributo, desejado: number) {
   const outros = Object.entries(valores).reduce((soma, [nome, valor]) => (nome === chave ? soma : soma + valor), 0)
-  return Math.max(0, Math.min(desejado, SOMA_MAXIMA - outros))
+  return Math.max(0, Math.min(desejado, VALOR_MAXIMO, SOMA_MAXIMA - outros))
 }
