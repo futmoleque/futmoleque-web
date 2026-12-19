@@ -15,6 +15,24 @@ export const PES = [
 
 const soDigitos = (texto: string) => texto.replace(/\D/g, '')
 
+/** "20051995" ou "20/05/1995" vira "20/05/1995" enquanto a pessoa digita. */
+export function mascararData(texto: string) {
+  const d = soDigitos(texto).slice(0, 8)
+  return [d.slice(0, 2), d.slice(2, 4), d.slice(4)].filter(Boolean).join('/')
+}
+
+/** "20/05/1995" vira "1995-05-20"; data incompleta ou que não existe vira null. */
+export function textoParaIso(texto: string) {
+  const [dia, mes, ano] = texto.split('/').map(Number)
+  if (!dia || !mes || !ano || ano < 1000) return null
+  const data = new Date(Date.UTC(ano, mes - 1, dia))
+  const existe = data.getUTCFullYear() === ano && data.getUTCMonth() === mes - 1 && data.getUTCDate() === dia
+  return existe ? data.toISOString().slice(0, 10) : null
+}
+
+/** "1995-05-20" vira "20/05/1995". */
+export const isoParaTexto = (iso: string) => iso.split('-').reverse().join('/')
+
 /** "11987654321" vira "(11) 98765-4321" enquanto a pessoa digita. */
 export function mascararCelular(texto: string) {
   const d = soDigitos(texto).slice(0, 11)
@@ -34,12 +52,6 @@ const anosAtras = (anos: number, hoje: Date) => iso(new Date(hoje.getFullYear() 
 /** Limites do calendário: até 120 anos atrás e, no máximo, quem faz 18 anos hoje. */
 export const limitesDoNascimento = (hoje = new Date()) => ({ min: anosAtras(IDADE_MAXIMA, hoje), max: anosAtras(IDADE_MINIMA, hoje) })
 
-const ehDataQueExiste = (texto: string) => {
-  const [ano, mes, dia] = texto.split('-').map(Number)
-  const data = new Date(Date.UTC(ano, mes - 1, dia))
-  return /^\d{4}-\d{2}-\d{2}$/.test(texto) && data.getUTCFullYear() === ano && data.getUTCMonth() === mes - 1 && data.getUTCDate() === dia
-}
-
 const obrigatorio = (mensagem: string) => z.string({ error: mensagem }).trim().min(1, mensagem)
 const mensagemDoApelido = 'O apelido precisa ter de 2 a 20 caracteres.'
 
@@ -56,10 +68,18 @@ export function esquemaDosDados(hoje = new Date()) {
       .optional()
       .transform((texto) => texto || null)
       .refine((texto) => texto === null || (texto.length >= 2 && texto.length <= 20), mensagemDoApelido),
-    dataNascimento: obrigatorio('Informe a data de nascimento.')
-      .refine(ehDataQueExiste, 'Data inválida: escolha no calendário.')
-      .refine((data) => data >= limites.min, 'Data inválida: escolha no calendário.')
-      .refine((data) => data <= limites.max, `É preciso ter ${IDADE_MINIMA} anos ou mais.`),
+    dataNascimento: obrigatorio('Informe a data de nascimento.').transform((texto, contexto) => {
+      const iso = textoParaIso(texto)
+      if (!iso || iso < limites.min) {
+        contexto.addIssue({ code: 'custom', message: 'Data inválida: use dia/mês/ano.' })
+        return z.NEVER
+      }
+      if (iso > limites.max) {
+        contexto.addIssue({ code: 'custom', message: `É preciso ter ${IDADE_MINIMA} anos ou mais.` })
+        return z.NEVER
+      }
+      return iso
+    }),
     celular: obrigatorio('Informe o celular.')
       .transform(soDigitos)
       .refine((d) => /^[1-9]{2}9\d{8}$/.test(d), 'Celular inválido: use o DDD e os 9 dígitos.'),

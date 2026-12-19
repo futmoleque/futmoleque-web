@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { limitesDoNascimento, mascararCelular, validarDados } from './dados.ts'
+import { isoParaTexto, limitesDoNascimento, mascararCelular, mascararData, textoParaIso, validarDados } from './dados.ts'
 
 const hoje = new Date(2026, 11, 18)
 const validos = {
   nome: ' Ana Souza ',
   apelido: 'Ana',
-  dataNascimento: '1995-05-20',
+  dataNascimento: '20/05/1995',
   celular: '(11) 98765-4321',
   uf: 'SP',
   cidadeId: '3550308',
@@ -15,7 +15,7 @@ const validos = {
 describe('dados do cadastro', () => {
   it('converte para o formato da API', () => {
     expect(validarDados(validos, hoje)).toEqual({
-      dados: { ...validos, nome: 'Ana Souza', celular: '11987654321', cidadeId: 3550308 },
+      dados: { ...validos, nome: 'Ana Souza', dataNascimento: '1995-05-20', celular: '11987654321', cidadeId: 3550308 },
       erros: {},
     })
   })
@@ -37,10 +37,11 @@ describe('dados do cadastro', () => {
   })
 
   it.each([
-    ['18 anos hoje', '2008-12-18', undefined],
-    ['17 anos', '2008-12-19', 'É preciso ter 18 anos ou mais.'],
-    ['data que não existe', '1990-02-31', 'Data inválida: escolha no calendário.'],
-    ['mais de 120 anos', '1900-01-01', 'Data inválida: escolha no calendário.'],
+    ['18 anos hoje', '18/12/2008', undefined],
+    ['17 anos', '19/12/2008', 'É preciso ter 18 anos ou mais.'],
+    ['data que não existe', '31/02/1990', 'Data inválida: use dia/mês/ano.'],
+    ['incompleta', '20/05', 'Data inválida: use dia/mês/ano.'],
+    ['mais de 120 anos', '01/01/1900', 'Data inválida: use dia/mês/ano.'],
   ])('confere a idade mínima: %s', (_, dataNascimento, erro) => {
     expect(validarDados({ ...validos, dataNascimento }, hoje).erros.dataNascimento).toBe(erro)
   })
@@ -50,6 +51,14 @@ describe('dados do cadastro', () => {
 
     expect(erros.apelido).toBe('O apelido precisa ter de 2 a 20 caracteres.')
     expect(erros.celular).toBe('Celular inválido: use o DDD e os 9 dígitos.')
+  })
+
+  it('mascara a data enquanto digita e converte de e para o calendário', () => {
+    expect(mascararData('2005')).toBe('20/05')
+    expect(mascararData('20051995x9')).toBe('20/05/1995')
+    expect(textoParaIso('20/05/1995')).toBe('1995-05-20')
+    expect(textoParaIso('20/05/19')).toBeNull()
+    expect(isoParaTexto('1995-05-20')).toBe('20/05/1995')
   })
 
   it('mascara o celular enquanto digita', () => {

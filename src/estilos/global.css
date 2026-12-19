@@ -235,6 +235,54 @@ code {
 .campos-lado-a-lado select {
   width: 100%;
 }
+/* Nascimento: texto com máscara e botão que abre o calendário do navegador */
+.campo-data {
+  position: relative;
+}
+.campo-data input:not(.campo-data__calendario) {
+  padding-right: 2.75rem;
+}
+.campo-data__botao {
+  position: absolute;
+  top: 50%;
+  right: 0.375rem;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  color: var(--texto-suave);
+  background: none;
+  border: 0;
+  border-radius: var(--raio-botao);
+  cursor: pointer;
+}
+.campo-data__botao:hover,
+.campo-data__botao:focus-visible {
+  color: var(--azul);
+  background: var(--azul-suave);
+  outline: none;
+}
+.campo-data__botao svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+/* Escondido, mas presente: o calendário abre ancorado no canto do campo. */
+.campo-data__calendario {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
 .campos-lado-a-lado--local {
   grid-template-columns: 1fr 1.4fr;
 }

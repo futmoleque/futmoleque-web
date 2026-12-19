@@ -1,10 +1,10 @@
-import { useState, type FormEvent, type MouseEvent, type ReactNode } from 'react'
+import { useRef, useState, type FormEvent, type ReactNode } from 'react'
 import type { Perfil } from '../api/cliente.ts'
 import { CabecaDoCartao } from '../componentes/Cartao.tsx'
 import Combobox from '../componentes/Combobox.tsx'
 import { Aviso, Dado } from '../componentes/Formulario.tsx'
 import TelaDeConta from '../componentes/TelaDeConta.tsx'
-import { IDADE_MINIMA, limitesDoNascimento, mascararCelular, PES, validarDados, type ErrosDosDados } from '../cadastro/dados.ts'
+import { IDADE_MINIMA, isoParaTexto, limitesDoNascimento, mascararCelular, mascararData, PES, textoParaIso, validarDados, type ErrosDosDados } from '../cadastro/dados.ts'
 import { useCidades, useEstados } from '../cadastro/localidades.ts'
 import { usePerfil, useSalvarDados } from '../sessao/sessao.ts'
 
@@ -67,7 +67,6 @@ function FormularioDosDados({ salvos, aoSalvar }: { salvos: Salvos; aoSalvar: ()
   const [cidade, setCidade] = useState(salvos?.cidadeId != null ? String(salvos.cidadeId) : '')
   const estados = useEstados()
   const cidades = useCidades(uf)
-  const limites = limitesDoNascimento()
 
   function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
@@ -89,19 +88,7 @@ function FormularioDosDados({ salvos, aoSalvar }: { salvos: Salvos; aoSalvar: ()
         <Campo rotulo="Apelido (opcional)" nome="apelido" erro={erros.apelido} autoComplete="nickname" maxLength={20} padrao={salvos?.apelido} dica="Vai na carta e no topo." />
       </div>
       <div className="campos-lado-a-lado">
-        <CampoDoForm rotulo="Nascimento" nome="dataNascimento" erro={erros.dataNascimento}>
-          {(atributos) => (
-            <input
-              {...atributos}
-              type="date"
-              min={limites.min}
-              max={limites.max}
-              defaultValue={salvos?.dataNascimento ?? undefined}
-              autoComplete="bday"
-              onClick={abrirCalendario}
-            />
-          )}
-        </CampoDoForm>
+        <CampoDeData erro={erros.dataNascimento} padrao={salvos?.dataNascimento ?? undefined} />
         <CampoDoCelular erro={erros.celular} padrao={salvos?.celular ?? undefined} />
       </div>
       <div className="campos-lado-a-lado campos-lado-a-lado--local">
@@ -143,13 +130,56 @@ function FormularioDosDados({ salvos, aoSalvar }: { salvos: Salvos; aoSalvar: ()
   )
 }
 
-/** Clicar em qualquer parte do campo de data abre o calendário do navegador (não só no ícone). */
-function abrirCalendario(evento: MouseEvent<HTMLInputElement>) {
-  try {
-    evento.currentTarget.showPicker()
-  } catch {
-    // Navegador sem showPicker: fica o ícone do próprio campo.
+/**
+ * Nascimento: dá para digitar (máscara dd/mm/aaaa) ou escolher no calendário do navegador pelo botão.
+ * O calendário é um input date escondido, sem name, que fica em sincronia com o texto e respeita os limites de idade.
+ */
+function CampoDeData({ erro, padrao }: { erro?: string; padrao?: string }) {
+  const [texto, setTexto] = useState(padrao ? isoParaTexto(padrao) : '')
+  const calendario = useRef<HTMLInputElement>(null)
+  const limites = limitesDoNascimento()
+
+  function abrirCalendario() {
+    try {
+      calendario.current?.showPicker()
+    } catch {
+      calendario.current?.focus()
+    }
   }
+
+  return (
+    <CampoDoForm rotulo="Nascimento" nome="dataNascimento" erro={erro}>
+      {(atributos) => (
+        <div className="campo-data">
+          <input
+            {...atributos}
+            value={texto}
+            onChange={(evento) => setTexto(mascararData(evento.target.value))}
+            inputMode="numeric"
+            placeholder="dd/mm/aaaa"
+            autoComplete="bday"
+          />
+          <button type="button" className="campo-data__botao" aria-label="Abrir o calendário" onClick={abrirCalendario}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="16" rx="2" />
+              <path d="M3 10h18M8 3v4M16 3v4" />
+            </svg>
+          </button>
+          <input
+            ref={calendario}
+            type="date"
+            className="campo-data__calendario"
+            tabIndex={-1}
+            aria-hidden="true"
+            min={limites.min}
+            max={limites.max}
+            value={textoParaIso(texto) ?? ''}
+            onChange={(evento) => evento.target.value && setTexto(isoParaTexto(evento.target.value))}
+          />
+        </div>
+      )}
+    </CampoDoForm>
+  )
 }
 
 type AtributosDoCampo = { id: string; name: string; 'aria-invalid': boolean; 'aria-describedby'?: string }
