@@ -252,6 +252,11 @@
     min-width: 0;
   }
 
+  /* Em 2 x 2: em quatro colunas "Assistências" não cabia e o último total passava da borda. */
+  .totais-do-jogo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .totais-do-jogo dd {
     font-size: 1.375rem;
   }
