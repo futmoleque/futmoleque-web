@@ -21,6 +21,8 @@ describe('home do jogador', () => {
     expect(screen.getByText(/Nenhuma pelada marcada/)).toBeDefined()
     expect(screen.getByRole('link', { name: '+ Novo mensal' }).getAttribute('href')).toBe('/mensais/novo')
     expect(screen.getByRole('link', { name: '+ Novo avulso' }).getAttribute('href')).toBe('/avulsos/novo')
+    expect(screen.getByRole('link', { name: 'Novo mensal' }).getAttribute('href')).toBe('/mensais/novo')
+    expect(screen.getByRole('link', { name: 'Novo avulso' }).getAttribute('href')).toBe('/avulsos/novo')
     expect(screen.getByRole('link', { name: 'Ver perfil completo' }).getAttribute('href')).toBe('/perfil')
     expect(screen.getByRole('img', { name: /Nota geral \d+/ })).toBeDefined()
   })

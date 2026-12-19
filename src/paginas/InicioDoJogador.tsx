@@ -50,6 +50,7 @@ function SecaoDosMensais({ consulta }: { consulta: ReturnType<typeof useMensais>
         marca="bola"
         ajuda="A pelada fixa da semana: o FutMoleque marca os jogos e convida os mensalistas."
         selo="Nenhuma pelada mensal ativa"
+        acao={{ para: '/mensais/novo', rotulo: 'Novo mensal' }}
       >
         <ul className="itens-da-secao">
           {consulta.data?.map((mensal) => <ItemDoMensal key={mensal.id} mensal={mensal} />)}
@@ -75,6 +76,7 @@ function SecaoDosAvulsos({ consulta }: { consulta: ReturnType<typeof useProximos
         marca="campo"
         ajuda="Um jogo numa data só: marque e chame quem quiser pelo link de convite."
         selo="Nenhum avulso marcado"
+        acao={{ para: '/avulsos/novo', rotulo: 'Novo avulso' }}
       >
         <ul className="itens-da-secao">
           {avulsos.map((jogo) => <ItemDoAvulso key={jogo.id} jogo={jogo} />)}

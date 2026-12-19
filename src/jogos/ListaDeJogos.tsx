@@ -31,6 +31,7 @@ function LinhaDoJogo({ jogo }: { jogo: JogoResumo }) {
   const selo = relogio.fase === 'cancelado' ? { texto: 'Cancelado', tom: 'escuro' } : seloDaPresenca(jogo.minhaPresenca, jogo)
   return (
     <li className={classeDaLinha(relogio.fase)}>
+      <Icone nome="campo" className="linha-do-jogo__marca" />
       <Escudo className="linha-do-jogo__escudo" />
       <div className="linha-do-jogo__nome">
         <strong>{jogo.nome}</strong>

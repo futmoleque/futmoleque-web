@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Link } from 'react-router'
 import Icone, { type NomeDoIcone } from '../componentes/Icone.tsx'
 
 type Consulta = { isPending: boolean; isError: boolean; refetch: () => unknown }
@@ -12,11 +13,13 @@ type Props = {
   selo?: string
   /** Vazio numa linha só: ícone e texto alinhados no meio, sem a caixa grande. */
   compacta?: boolean
+  /** Botão redondo "+" à direita do vazio (ex.: criar o primeiro mensal). */
+  acao?: { para: string; rotulo: string }
   children: ReactNode
 }
 
 /** Carregando, erro amigável (com Tentar de novo), vazio ou a lista. */
-export default function EstadoDaLista({ consulta, vazia, marca, ajuda, selo, compacta = false, children }: Props) {
+export default function EstadoDaLista({ consulta, vazia, marca, ajuda, selo, compacta = false, acao, children }: Props) {
   if (consulta.isPending) return <p className="estado-da-lista">Carregando...</p>
   if (consulta.isError)
     return (
@@ -33,6 +36,11 @@ export default function EstadoDaLista({ consulta, vazia, marca, ajuda, selo, com
         <Icone nome={marca} className="estado-da-lista__marca" />
         <p>{ajuda}</p>
         {selo && <span className="selo selo--escuro">{selo}</span>}
+        {acao && (
+          <Link to={acao.para} className="botao-redondo" aria-label={acao.rotulo} title={acao.rotulo}>
+            +
+          </Link>
+        )}
       </div>
     )
   return <>{children}</>
