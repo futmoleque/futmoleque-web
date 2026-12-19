@@ -1,7 +1,7 @@
 import { cronometro } from './relogio.ts'
 import { useCronometroDaPartida } from './useCronometroDaPartida.ts'
 
-/** Placar do cronômetro da partida (mm:ss grande e dourado), com Iniciar, Pausar e Zerar; só neste aparelho. */
+/** Placar do cronômetro da partida (mm:ss grande e dourado), com Iniciar (Continuar depois de pausar), Pausar e Zerar; só neste aparelho. */
 export default function CronometroDaPartida({ jogoId }: { jogoId: string }) {
   const tempo = useCronometroDaPartida(jogoId)
 
@@ -18,7 +18,7 @@ export default function CronometroDaPartida({ jogoId }: { jogoId: string }) {
           </button>
         ) : (
           <button type="button" className="botao botao--dourado botao--pequeno" onClick={tempo.iniciar}>
-            Iniciar
+            {tempo.zerado ? 'Iniciar' : 'Continuar'}
           </button>
         )}
         <button type="button" className="botao botao--secundario botao--pequeno" disabled={tempo.zerado} onClick={tempo.zerar}>

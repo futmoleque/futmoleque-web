@@ -220,6 +220,7 @@ describe('cronômetro da partida', () => {
 
     vi.setSystemTime(AS_10H + 600_000)
     expect(tempo()).toBe('01:30')
+    expect(screen.getByRole('button', { name: 'Continuar' })).toBeDefined()
     clicar('Zerar')
     expect(tempo()).toBe('00:00')
     expect(localStorage.getItem(chaveDoCronometro)).toBeNull()
