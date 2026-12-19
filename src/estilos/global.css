@@ -29,6 +29,7 @@ h1,
 h2,
 h3 {
   margin: 0;
+  font-family: var(--fonte-titulo);
   font-weight: 900;
   line-height: 1.1;
   letter-spacing: var(--tracking-titulo);
@@ -36,11 +37,13 @@ h3 {
 }
 
 h1 {
-  font-size: clamp(1.75rem, min(4vw, 5vh), 2.75rem);
+  font-size: clamp(1.5rem, min(3.4vw, 4.4vh), 2.375rem);
+  text-transform: uppercase;
 }
 
 h2 {
-  font-size: clamp(1.25rem, min(3vw, 3.5vh), 2rem);
+  font-size: clamp(1.125rem, min(2.6vw, 3.2vh), 1.75rem);
+  text-transform: uppercase;
 }
 
 h3 {
@@ -83,7 +86,7 @@ code {
 }
 
 .eyebrow--claro {
-  color: var(--azul-claro);
+  color: var(--dourado);
 }
 
 .pilula {
@@ -94,7 +97,7 @@ code {
   letter-spacing: var(--tracking-rotulo);
   text-transform: uppercase;
   color: var(--fundo-escuro);
-  background: var(--azul-claro);
+  background: var(--dourado);
   border-radius: 999px;
 }
 
@@ -614,6 +617,7 @@ code {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
+  font-family: var(--fonte-titulo);
   font-size: 1.25rem;
   font-weight: 900;
   letter-spacing: var(--tracking-titulo);
@@ -710,7 +714,7 @@ code {
   background: var(--fundo);
   border: 1px solid var(--borda);
   border-radius: var(--raio);
-  box-shadow: 0 1rem 2.5rem rgb(5 8 13 / 0.35);
+  box-shadow: 0 1rem 2.5rem rgb(6 14 34 / 0.35);
 }
 
 .usuario__cabecalho {
@@ -816,7 +820,7 @@ code {
 
 /* ---------- Hero: listras verticais azuis que somem no preto ---------- */
 .hero {
-  --veu: linear-gradient(to bottom, rgb(5 8 13 / 0.2), rgb(5 8 13 / 0.85) 55%, var(--fundo-escuro) 85%);
+  --veu: linear-gradient(to bottom, rgb(6 14 34 / 0.2), rgb(6 14 34 / 0.85) 55%, var(--fundo-escuro) 85%);
   color: var(--texto-sobre-escuro);
   background:
     var(--veu),
@@ -844,16 +848,18 @@ code {
 }
 
 .hero__titulo {
-  font-size: clamp(2rem, min(6vw, 8.5vh), 4.75rem);
+  font-family: var(--fonte-titulo);
+  font-size: clamp(1.375rem, min(5vw, 7.5vh), 4rem);
   font-weight: 900;
-  line-height: 1;
-  letter-spacing: -0.04em;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
   color: var(--fundo);
 }
 
 .hero__titulo em {
   font-style: normal;
-  color: var(--azul-claro);
+  color: var(--dourado);
 }
 
 .hero__texto {
@@ -927,7 +933,7 @@ code {
   flex-direction: column;
   gap: clamp(0.5rem, 1.5vh, 0.875rem);
   padding: clamp(1rem, 3vh, 1.75rem);
-  background: rgb(10 18 32 / 0.85);
+  background: rgb(13 29 66 / 0.85);
   border: 1px solid rgb(199 210 227 / 0.12);
   border-radius: var(--raio-grande);
 }
@@ -987,7 +993,7 @@ code {
 
 /* Nas telas de conta o fundo listrado cobre a página toda; o hero fica sem caixa própria. */
 .principal:has(.tela-conta) {
-  --veu: linear-gradient(to bottom, rgb(5 8 13 / 0.2), rgb(5 8 13 / 0.85) 55%, var(--fundo-escuro) 85%);
+  --veu: linear-gradient(to bottom, rgb(6 14 34 / 0.2), rgb(6 14 34 / 0.85) 55%, var(--fundo-escuro) 85%);
   background:
     var(--veu),
     repeating-linear-gradient(90deg, var(--azul) 0 3.5rem, var(--azul-escuro) 3.5rem 7rem);
@@ -1132,7 +1138,7 @@ code {
   }
 
   .tela-conta__hero {
-    --veu: linear-gradient(to bottom, rgb(5 8 13 / 0.1), rgb(5 8 13 / 0.9));
+    --veu: linear-gradient(to bottom, rgb(6 14 34 / 0.1), rgb(6 14 34 / 0.9));
     margin-inline: calc(-1 * var(--espaco-3));
     padding: clamp(0.875rem, 2.5vh, 1.5rem) var(--espaco-3);
     border-radius: 0;
@@ -1214,7 +1220,7 @@ code {
   font: inherit;
   color: var(--fundo);
   background: var(--superficie-escura);
-  border: 2px solid rgb(78 142 246 / 0.35);
+  border: 2px solid rgb(216 178 92 / 0.3);
   border-radius: var(--raio);
   transition: border-color 0.15s, box-shadow 0.15s;
 }
@@ -1224,7 +1230,7 @@ button.ilustrado {
 }
 
 button.ilustrado:hover {
-  border-color: var(--azul-claro);
+  border-color: var(--moldura-dourada);
 }
 
 .ilustrado:focus-visible {
@@ -1234,11 +1240,11 @@ button.ilustrado:hover {
 
 .ilustrado--principal,
 .ilustrado--secundaria {
-  border-color: var(--azul-claro);
+  border-color: var(--dourado);
 }
 
 .ilustrado--principal {
-  box-shadow: 0 0 0 3px rgb(78 142 246 / 0.4);
+  box-shadow: 0 0 0 3px rgb(216 178 92 / 0.4);
 }
 
 .ilustrado__figura {
@@ -1264,13 +1270,13 @@ button.ilustrado:hover {
   letter-spacing: 0.04em;
   text-transform: uppercase;
   white-space: nowrap;
-  background: rgb(5 8 13 / 0.85);
-  border: 1px solid rgb(78 142 246 / 0.5);
+  background: rgb(6 14 34 / 0.85);
+  border: 1px solid var(--moldura-dourada);
   border-radius: var(--raio-pequeno);
 }
 
 .ilustrado__sigla {
-  color: var(--amarelo);
+  color: var(--dourado);
 }
 
 .ilustrado__papel {
@@ -1283,7 +1289,7 @@ button.ilustrado:hover {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--fundo-escuro);
-  background: var(--azul-claro);
+  background: var(--dourado);
   border-radius: var(--raio-pequeno);
 }
 
@@ -1368,7 +1374,7 @@ button.ilustrado:hover {
 
 .radar__borda {
   fill: var(--fundo-escuro);
-  stroke: rgb(78 142 246 / 0.5);
+  stroke: var(--moldura-dourada);
 }
 
 .radar__eixo {
@@ -1390,7 +1396,7 @@ button.ilustrado:hover {
 }
 
 .radar__valor {
-  fill: var(--amarelo);
+  fill: var(--dourado);
 }
 
 /* Pé dominante (passo 2): 3 cartões grandes; a imagem, mais alta, mostra a perna do chute e cresce com a janela. */
@@ -1499,7 +1505,7 @@ button.ilustrado:hover {
 .pontos-do-atributo__valor {
   min-width: 1ch;
   font-weight: 900;
-  color: var(--amarelo);
+  color: var(--dourado);
 }
 
 @media (max-width: 30rem) {
@@ -1580,10 +1586,10 @@ button.ilustrado:hover {
   padding: clamp(0.875rem, 2.4vh, 1.25rem) var(--espaco-3);
   color: var(--texto-sobre-escuro);
   background:
-    linear-gradient(to bottom, rgb(10 18 32 / 0.35), var(--superficie-escura) 45%),
+    linear-gradient(to bottom, rgb(13 29 66 / 0.35), var(--superficie-escura) 45%),
     repeating-linear-gradient(90deg, var(--azul) 0 1.75rem, var(--azul-escuro) 1.75rem 3.5rem);
   background-color: var(--superficie-escura);
-  border: 1px solid rgb(78 142 246 / 0.45);
+  border: 1px solid var(--moldura-dourada);
   border-radius: var(--raio);
 }
 
@@ -1596,9 +1602,11 @@ button.ilustrado:hover {
 }
 
 .cartinha__nome {
-  font-size: clamp(1.375rem, 3.4vh, 1.75rem);
+  font-family: var(--fonte-titulo);
+  font-size: clamp(1.25rem, 3.2vh, 1.625rem);
   font-weight: 900;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
   line-height: 1.1;
   color: var(--fundo);
   overflow-wrap: anywhere;
@@ -1626,7 +1634,7 @@ button.ilustrado:hover {
 
 .selo--pe {
   color: var(--fundo-escuro);
-  background: var(--amarelo);
+  background: var(--dourado);
 }
 
 .cartinha .radar {
