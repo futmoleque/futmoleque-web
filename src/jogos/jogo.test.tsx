@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { abrir, clicar, simularApi } from '../testes/apoio.tsx'
-import { dadosDoJogo, jogoDoMensal, logar, perfilCompleto } from '../testes/jogos.ts'
+import { congelarRelogio, dadosDoJogo, jogoDoMensal, logar, perfilCompleto } from '../testes/jogos.ts'
 import { fichaDoJogo, formatoDoJogo } from './detalhes.ts'
 
 const perfil = { 'GET /contas/perfil': { status: 200, corpo: perfilCompleto } }
@@ -41,6 +41,9 @@ const abrirJogo = (corpo: object, extras = {}) => {
 const lista = (nome: string) => screen.getByRole('region', { name: nome })
 
 describe('página do jogo', () => {
+  // Véspera do jogo de exemplo (20/12 às 09:00): presença aberta.
+  beforeEach(() => congelarRelogio())
+
   it('mostra os dados do jogo e as listas de jogadores', async () => {
     abrirJogo(jogo)
 
@@ -101,6 +104,37 @@ describe('página do jogo', () => {
     clicar('Sim, cancelar')
 
     expect((await screen.findByRole('alert')).textContent).toContain('O jogo já foi cancelado.')
+  })
+
+  it('no dia do jogo mostra "Começa em" e ainda deixa responder', async () => {
+    congelarRelogio('2026-12-20T06:50:00-03:00')
+    abrirJogo(jogo)
+
+    expect(await screen.findByText('Começa em 2 h 10 min')).toBeDefined()
+    expect(screen.getByRole('button', { name: 'Vou' })).toBeDefined()
+  })
+
+  it('com o jogo em andamento mostra AO VIVO, o cronômetro e a barra, sem os botões de presença', async () => {
+    congelarRelogio('2026-12-20T10:35:30-03:00')
+    abrirJogo({ ...avulsoSolto, souOrganizador: true })
+
+    const relogio = await screen.findByRole('timer', { name: 'Tempo de jogo' })
+    expect(relogio.textContent).toContain('AO VIVO')
+    expect(relogio.textContent).toContain('95:30')
+    expect(relogio.textContent).toContain('faltam 25 min · fim às 11:00')
+    expect(screen.getByRole('progressbar', { name: 'Andamento do jogo' })).toBeDefined()
+    expect(screen.queryByRole('button', { name: 'Vou' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Cancelar jogo' })).toBeNull()
+    expect(screen.queryByText('PDA-7K3Q')).toBeNull()
+  })
+
+  it('depois do fim mostra Encerrado', async () => {
+    congelarRelogio('2026-12-20T11:00:00-03:00')
+    abrirJogo(jogo)
+
+    expect(await screen.findByText('Encerrado')).toBeDefined()
+    expect(screen.getByText('Terminou às 11:00')).toBeDefined()
+    expect(screen.queryByRole('button', { name: 'Vou' })).toBeNull()
   })
 
   it('jogo cancelado mostra o aviso e nenhum botão', async () => {

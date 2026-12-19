@@ -10,6 +10,7 @@ afterEach(() => {
   cleanup()
   localStorage.clear()
   vi.unstubAllGlobals()
+  vi.useRealTimers()
 })
 
 /** Abre o app na rota, com um QueryClient novo e sem novas tentativas. */

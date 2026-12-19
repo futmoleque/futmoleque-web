@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useCallback } from 'react'
 import { api, chamar, ErroDaApi } from '../api/cliente.ts'
 import type { components } from '../api/esquema.ts'
 
@@ -57,6 +58,12 @@ export const useJogo = (id: string) =>
 
 export const usePreviaDoConvite = (codigo: string) =>
   useQuery({ queryKey: chaves.convite(codigo), queryFn: () => chamar(api.GET('/convites/{codigo}', { params: { path: { codigo } } })) })
+
+/** Busca de novo tudo de jogos (ex.: um jogo acabou e sai das próximas peladas). */
+export function useAtualizarJogos() {
+  const cliente = useQueryClient()
+  return useCallback(() => cliente.invalidateQueries({ queryKey: chaves.tudo }), [cliente])
+}
 
 /** Mutação que, ao dar certo, invalida tudo de jogos (a home e as páginas buscam de novo). */
 function useMudancaNosJogos<E, S>(mudar: (entrada: E) => Promise<S>) {

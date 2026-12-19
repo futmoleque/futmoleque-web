@@ -13,6 +13,7 @@ import './estilos/perfil.css'
 import './estilos/home.css'
 import './estilos/jogos.css'
 import './estilos/jogo.css'
+import './estilos/relogio.css'
 
 const consultas = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } } })
 

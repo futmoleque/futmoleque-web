@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { abrir, clicar, preencher, simularApi } from '../testes/apoio.tsx'
-import { dadosDoJogo, jogoDoMensal, logar, perfilCompleto } from '../testes/jogos.ts'
+import { congelarRelogio, dadosDoJogo, jogoDoMensal, logar, perfilCompleto } from '../testes/jogos.ts'
 import { camposDe, camposVazios, hoje, mascaraDeReais, proximaData, validarJogo, vagasSugeridas } from './campos.ts'
 
 const perfil = { 'GET /contas/perfil': { status: 200, corpo: perfilCompleto } }
@@ -177,6 +177,8 @@ describe('criar mensal', () => {
 })
 
 describe('página do mensal', () => {
+  beforeEach(() => congelarRelogio())
+
   it('mostra o mensal, o próximo jogo e marca presença', async () => {
     logar()
     const pedidos = simularApi({

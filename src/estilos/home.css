@@ -486,8 +486,8 @@
   font-weight: 800;
 }
 
-.linha-do-jogo__nome span,
-.linha-do-jogo__quando span {
+.linha-do-jogo__nome > span,
+.linha-do-jogo__quando > span {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
