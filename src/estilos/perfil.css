@@ -234,3 +234,9 @@
 .guia__cartinhas .cartinha {
   --largura-da-cartinha: 13rem;
 }
+
+.perfil__barras em {
+  margin-left: 0.2em;
+  font-style: normal;
+  color: var(--dourado-claro);
+}

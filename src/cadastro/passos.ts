@@ -75,3 +75,31 @@ export function limitarAtributo(valores: Record<ChaveDoAtributo, number>, chave:
   const outros = Object.entries(valores).reduce((soma, [nome, valor]) => (nome === chave ? soma : soma + valor), 0)
   return Math.max(0, Math.min(desejado, VALOR_MAXIMO, SOMA_MAXIMA - outros))
 }
+
+/**
+ * Pontos fixos da posição principal, a mais dos 15 do jogador: ele não tira nem mexe (decisão de 19/12/2026).
+ * Só a posição principal conta; a secundária não dá bônus.
+ */
+export const BONUS_DA_POSICAO: Record<Posicao, Partial<Record<ChaveDoAtributo, number>>> = {
+  GOL: { folego: 3, chute: 1, defesa: 1 },
+  ZAG: { defesa: 2, folego: 1, fisico: 1 },
+  ALA: { velocidade: 2, folego: 2 },
+  VOL: { passe: 1, folego: 1, fisico: 1, defesa: 1 },
+  MEI: { passe: 2, folego: 1, drible: 1 },
+  ATA: { chute: 2, folego: 1, fisico: 1 },
+}
+
+/** Total de um atributo com o bônus: até 5 do jogador mais até 3 da posição (o fôlego do goleiro). */
+export const TOTAL_MAXIMO = VALOR_MAXIMO + 3
+
+export const bonusDaPosicao = (chave: ChaveDoAtributo, posicao?: string | null) => BONUS_DA_POSICAO[posicao as Posicao]?.[chave] ?? 0
+
+/** Os 7 atributos já com o bônus da posição. */
+export const comBonus = (valores: Record<ChaveDoAtributo, number>, posicao?: string | null) =>
+  Object.fromEntries(ATRIBUTOS.map(({ chave }) => [chave, valores[chave] + bonusDaPosicao(chave, posicao)])) as Record<ChaveDoAtributo, number>
+
+/** "+2 VEL, +2 FOL": o bônus da posição em texto. */
+export const textoDoBonus = (posicao?: string | null) =>
+  ATRIBUTOS.filter(({ chave }) => bonusDaPosicao(chave, posicao) > 0)
+    .map(({ chave, sigla }) => `+${bonusDaPosicao(chave, posicao)} ${sigla}`)
+    .join(', ')

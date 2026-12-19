@@ -44,7 +44,7 @@ const textos: Record<Passo, Pick<HeroProps, 'texto' | 'metadados'>> = {
   4: {
     texto: (
       <>
-        Distribua <b>15 pontos</b> entre os 7 <b>atributos</b> da sua carta, até <b>5</b> em cada.
+        Distribua <b>15 pontos</b> entre os 7 <b>atributos</b>, até <b>5</b> em cada. A <b>posição</b> dá pontos a mais.
       </>
     ),
     metadados: [

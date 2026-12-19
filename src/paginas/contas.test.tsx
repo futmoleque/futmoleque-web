@@ -97,7 +97,7 @@ describe('contas', () => {
     abrir('/perfil')
 
     expect(await screen.findByRole('img', { name: /Radar dos atributos: Velocidade 2/ })).toBeDefined()
-    expect(screen.getByText('10 de 15 pontos distribuídos')).toBeDefined()
+    expect(screen.getByText(/10 de 15 pontos distribuídos/)).toBeDefined()
     expect(screen.getByText('Meia (MEI)')).toBeDefined()
 
     fireEvent.click(screen.getByRole('link', { name: 'Editar cadastro' }))
@@ -315,7 +315,8 @@ describe('cadastro do jogador · passos 3 e 4', () => {
     expect(screen.getByLabelText('Velocidade: 5 de 5')).toBeDefined()
     expect(screen.getByLabelText('Drible: 2 de 5')).toBeDefined()
     expect((screen.getByRole('button', { name: 'Dar ponto a Fôlego' }) as HTMLButtonElement).disabled).toBe(true)
-    expect(screen.getByRole('img', { name: /Fôlego 0/ })).toBeDefined()
+    expect(screen.getByRole('img', { name: /Fôlego 1/ })).toBeDefined()
+    expect(screen.getByText('+2 PAS, +1 DRI, +1 FOL')).toBeDefined()
     clicar('Concluir cadastro')
 
     expect((await screen.findByRole('status')).textContent).toContain('Dados salvos com sucesso.')
