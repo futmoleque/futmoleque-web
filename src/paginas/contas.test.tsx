@@ -71,7 +71,7 @@ describe('contas', () => {
 
     entrarComo('ana@exemplo.com', 'senha123')
 
-    expect(await screen.findByRole('heading', { name: 'Olá, craque!' })).toBeDefined()
+    expect(await screen.findByRole('heading', { name: 'Meus jogos', level: 1 })).toBeDefined()
     expect(pedidos[1].headers.get('Authorization')).toBe('Bearer jwt-de-teste')
   })
 
@@ -375,7 +375,7 @@ describe('cadastro do jogador · passos 3 e 4', () => {
     clicar('Concluir cadastro')
 
     expect((await screen.findByRole('status')).textContent).toContain('Dados salvos com sucesso.')
-    expect(await screen.findByRole('heading', { name: 'Olá, craque!' })).toBeDefined()
+    expect(await screen.findByRole('heading', { name: 'Meus jogos', level: 1 })).toBeDefined()
     const corpos = await Promise.all(pedidos.filter((pedido) => pedido.method === 'PUT').map((pedido) => pedido.json()))
     expect(corpos).toEqual([
       { principal: 'MEI', secundaria: 'ATA' },
@@ -409,7 +409,7 @@ describe('sessão de 1 hora renovada a cada uso', () => {
     })
     abrir('/')
 
-    await screen.findByRole('heading', { name: 'Olá, craque!' })
+    await screen.findByRole('heading', { name: 'Meus jogos', level: 1 })
     expect(sessaoSalva()).toEqual({ token: 'jwt-renovado', expiraEm: daquiAUmaHora })
   })
 
