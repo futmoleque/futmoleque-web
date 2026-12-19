@@ -143,6 +143,11 @@ code {
   border-radius: var(--raio);
 }
 
+/* Formulário longo (cadastro do jogador): campos em tamanho normal, respiro que acompanha a altura */
+.cartao--largo {
+  gap: clamp(0.5rem, 1.6vh, 1.125rem);
+  padding-block: clamp(1rem, 3vh, 2.5rem);
+}
 .cartao__cabeca {
   display: flex;
   flex-direction: column;
@@ -185,7 +190,8 @@ code {
   color: var(--texto-suave);
 }
 
-.campo input {
+.campo input,
+.campo select {
   padding: clamp(0.5rem, 1.4vh, 0.75rem) 0.875rem;
   font: inherit;
   color: var(--texto-forte);
@@ -195,14 +201,186 @@ code {
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-.campo input:hover {
+.campo input:hover,
+.campo select:hover {
   border-color: var(--texto-suave);
 }
 
-.campo input:focus {
+.campo input:focus,
+.campo select:focus {
   outline: none;
   border-color: var(--azul);
   box-shadow: 0 0 0 3px var(--azul-suave);
+}
+
+/* Erro por campo, opções em pílula e campos lado a lado (cadastro do jogador) */
+.campo--erro input,
+.campo--erro select {
+  border-color: var(--ambar-texto);
+}
+.campo__erro {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ambar-texto);
+}
+.campos-lado-a-lado {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espaco-3);
+}
+.campos-lado-a-lado > * {
+  min-width: 0;
+}
+.campos-lado-a-lado input,
+.campos-lado-a-lado select {
+  width: 100%;
+}
+/* Nascimento: texto com máscara e botão que abre o calendário do navegador */
+.campo-data {
+  position: relative;
+}
+.campo-data input:not(.campo-data__calendario) {
+  padding-right: 2.75rem;
+}
+.campo-data__botao {
+  position: absolute;
+  top: 50%;
+  right: 0.375rem;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  color: var(--texto-suave);
+  background: none;
+  border: 0;
+  border-radius: var(--raio-botao);
+  cursor: pointer;
+}
+.campo-data__botao:hover,
+.campo-data__botao:focus-visible {
+  color: var(--azul);
+  background: var(--azul-suave);
+  outline: none;
+}
+.campo-data__botao svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+/* Escondido, mas presente: o calendário abre ancorado no canto do campo. */
+.campo-data__calendario {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.campos-lado-a-lado--local {
+  grid-template-columns: 1fr 1.4fr;
+}
+
+/* Select com busca (Combobox): campo de texto com seta e lista que abre embaixo */
+.combobox {
+  position: relative;
+}
+.combobox input {
+  width: 100%;
+  padding-right: 2.25rem;
+  background: var(--fundo) no-repeat right 0.875rem center / 0.75rem
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2364748b' stroke-width='2'/%3E%3C/svg%3E");
+  text-overflow: ellipsis;
+}
+.combobox input:disabled {
+  background-color: var(--cinza-claro);
+  cursor: not-allowed;
+}
+.combobox__lista {
+  position: absolute;
+  z-index: 20;
+  inset-inline: 0;
+  top: calc(100% + 0.25rem);
+  max-height: 15rem;
+  margin: 0;
+  padding: 0.25rem;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--fundo);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-botao);
+  box-shadow: 0 12px 32px rgb(15 23 42 / 0.18);
+}
+.combobox__opcao {
+  padding: 0.5rem 0.75rem;
+  color: var(--texto-forte);
+  border-radius: calc(var(--raio-botao) - 2px);
+  cursor: pointer;
+}
+.combobox__opcao--ativa {
+  background: var(--azul-suave);
+}
+.combobox__opcao[aria-selected='true'] {
+  font-weight: 700;
+  color: var(--azul-escuro);
+}
+.combobox__vazio {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  color: var(--texto-suave);
+}
+.opcoes {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.opcoes legend {
+  padding: 0;
+  margin-bottom: 0.25rem;
+}
+.opcoes__lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+/* O rádio fica escondido dentro da pílula; sem o relative ele vazava e esticava a página no celular. */
+.opcao {
+  position: relative;
+}
+.opcao input {
+  position: absolute;
+  opacity: 0;
+}
+.opcao span {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--texto);
+  background: var(--cinza-claro);
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.opcao input:checked + span {
+  color: var(--fundo);
+  background: var(--azul);
+  border-color: var(--azul);
+}
+.opcao input:focus-visible + span {
+  box-shadow: 0 0 0 3px var(--azul-suave);
+}
+@media (max-width: 30rem) {
+  .campos-lado-a-lado {
+    grid-template-columns: 1fr;
+  }
 }
 
 .botao {
@@ -838,6 +1016,14 @@ code {
   justify-self: center;
   width: 100%;
   max-width: 30rem;
+}
+
+.tela-conta--larga {
+  grid-template-columns: 1fr 1.3fr;
+}
+
+.tela-conta--larga .tela-conta__cartao {
+  max-width: 46rem;
 }
 
 /* ---------- Telas baixas: some o que é secundário ---------- */

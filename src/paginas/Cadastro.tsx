@@ -6,7 +6,7 @@ import Formulario, { Aviso, Campo } from '../componentes/Formulario.tsx'
 import ReenviarConfirmacao from '../componentes/ReenviarConfirmacao.tsx'
 import TelaDeConta from '../componentes/TelaDeConta.tsx'
 
-type Dados = { nome: string; email: string; senha: string }
+type Dados = { email: string; senha: string }
 
 export default function Cadastro() {
   const cadastrar = useMutation({ mutationFn: (dados: Dados) => chamar(api.POST('/contas/cadastro', { body: dados })) })
@@ -37,7 +37,6 @@ export default function Cadastro() {
           </>
         }
       >
-        <Campo rotulo="Nome" name="nome" autoComplete="name" />
         <Campo rotulo="E-mail" name="email" type="email" autoComplete="email" />
         <Campo rotulo="Senha" name="senha" type="password" autoComplete="new-password" dica="8 ou mais caracteres, com letra minúscula e número." />
       </Formulario>

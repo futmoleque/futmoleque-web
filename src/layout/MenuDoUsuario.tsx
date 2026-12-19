@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import type { Perfil } from '../api/cliente.ts'
+import { nomeDeExibicao, type Perfil } from '../api/cliente.ts'
 import { useSair } from '../sessao/sessao.ts'
 
 /** Nome no canto do topo; ao clicar abre Meu perfil e Sair. Fecha com Esc, clique fora ou ao escolher. */
@@ -37,22 +37,21 @@ export default function MenuDoUsuario({ perfil }: { perfil: Perfil }) {
       <button
         type="button"
         className="usuario__botao"
-        aria-label={perfil.nome}
+        aria-label={nomeDeExibicao(perfil)}
         aria-expanded={aberto}
         aria-controls="menu-do-usuario"
         onClick={() => setAberto(!aberto)}
       >
         <span className="avatar" aria-hidden="true">
-          {perfil.nome.charAt(0).toUpperCase()}
+          {nomeDeExibicao(perfil).charAt(0).toUpperCase()}
         </span>
-        <span className="usuario__nome">{perfil.nome}</span>
+        <span className="usuario__nome">{nomeDeExibicao(perfil)}</span>
         <span className="usuario__seta" aria-hidden="true" />
       </button>
       {aberto && (
         <div id="menu-do-usuario" className="usuario__menu">
           <div className="usuario__cabecalho">
-            <strong>{perfil.nome}</strong>
-            <span>{perfil.email}</span>
+            <strong>{nomeDeExibicao(perfil)}</strong>
           </div>
           <ul className="usuario__itens">
             <li>

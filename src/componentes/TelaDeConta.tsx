@@ -20,11 +20,16 @@ const heroDaConta: HeroProps = {
   ],
 }
 
-/** Telas de conta: hero à esquerda e cartão à direita no PC; no celular o hero vira faixa no topo. */
-export default function TelaDeConta({ hero = heroDaConta, children }: { hero?: HeroProps; children: ReactNode }) {
+type Props = { hero?: HeroProps; larga?: boolean; children: ReactNode }
+
+/**
+ * Telas de conta: hero à esquerda e cartão à direita no PC; no celular o hero vira faixa no topo.
+ * Larga: cartão maior, para formulários longos (cadastro do jogador).
+ */
+export default function TelaDeConta({ hero = heroDaConta, larga = false, children }: Props) {
   return (
     <div className="conteudo pagina">
-      <div className="tela-conta">
+      <div className={larga ? 'tela-conta tela-conta--larga' : 'tela-conta'}>
         <aside className="hero tela-conta__hero">
           <Hero {...hero} />
         </aside>
