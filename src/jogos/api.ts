@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useCallback } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { api, chamar, ErroDaApi } from '../api/cliente.ts'
 import type { components } from '../api/esquema.ts'
 
@@ -150,3 +150,69 @@ export const useRemoverDoMensal = (id: string) =>
 /** Admins escolhidos do mensal: valem para o mensal e todos os jogos dele. */
 export const useAdminsDoMensal = (id: string) =>
   useMudancaNosJogos((usuarioIds: string[]) => chamar(api.PUT('/mensais/{id}/administradores', { params: { path: { id } }, body: { usuarioIds } })))
+
+type ValoresDaSumula = Record<'gols' | 'assistencias' | 'defesas' | 'desarmes', number>
+
+/**
+ * Lançar a súmula (só admin): cada toque aparece na hora (otimista, em `pendentes`) e vai para a API numa fila por
+ * jogador: no máximo um PUT por jogador em voo; toques rápidos enquanto ele voa ficam só com o último valor, que
+ * sai quando o anterior volta. Assim nenhum toque se perde e respostas fora de ordem não sobrescrevem um valor
+ * mais novo. A resposta (a súmula inteira) vai para o cache; em erro, o número do jogador volta ao da API.
+ */
+export function useLancarEstatisticas(id: string) {
+  const cliente = useQueryClient()
+  const [pendentes, setPendentes] = useState<Record<string, ValoresDaSumula>>({})
+  const [erro, setErro] = useState<Error | null>(null)
+  const fila = useRef(new Map<string, ValoresDaSumula>())
+  const emVoo = useRef(new Set<string>())
+
+  /** Manda o último valor da fila do jogador até ela esvaziar; no fim, a tela volta a mostrar o que está no cache. */
+  const enviar = useCallback(
+    async (usuarioId: string) => {
+      emVoo.current.add(usuarioId)
+      for (let valores = fila.current.get(usuarioId); valores; valores = fila.current.get(usuarioId)) {
+        fila.current.delete(usuarioId)
+        try {
+          const sumula = await chamar(api.PUT('/jogos/{id}/estatisticas/{usuarioId}', { params: { path: { id, usuarioId } }, body: valores }))
+          cliente.setQueryData(chaves.estatisticas(id), sumula)
+        } catch (falha) {
+          fila.current.delete(usuarioId)
+          setErro(falha as Error)
+        }
+      }
+      emVoo.current.delete(usuarioId)
+      setPendentes((atuais) => {
+        const outros = { ...atuais }
+        delete outros[usuarioId]
+        return outros
+      })
+    },
+    [cliente, id],
+  )
+
+  const lancar = useCallback(
+    (usuarioId: string, valores: ValoresDaSumula) => {
+      setErro(null)
+      setPendentes((atuais) => ({ ...atuais, [usuarioId]: valores }))
+      fila.current.set(usuarioId, valores)
+      if (!emVoo.current.has(usuarioId)) void enviar(usuarioId)
+    },
+    [enviar],
+  )
+
+  return { pendentes, lancar, erro }
+}
+
+/** Encerrar partida (só admin, em andamento): o jogo volta finalizado; troca no cache e busca de novo as listas. */
+export function useEncerrarPartida(id: string) {
+  const cliente = useQueryClient()
+  return useMutation({
+    mutationFn: () => chamar(api.POST('/jogos/{id}/encerrar', { params: { path: { id } } })),
+    onSuccess: (jogo) => {
+      cliente.setQueryData(chaves.jogo(id), jogo)
+      void cliente.invalidateQueries({ queryKey: chaves.proximos })
+      void cliente.invalidateQueries({ queryKey: chaves.mensais })
+      void cliente.invalidateQueries({ queryKey: ['jogos', 'mensal'] })
+    },
+  })
+}

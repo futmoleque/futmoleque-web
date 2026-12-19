@@ -55,7 +55,8 @@ export default function JogadoresDoJogo({ jogo, podeGerir, aberto }: Props) {
   )
 }
 
-function ConvidarNoJogo({ jogo, comLink, aoFechar }: { jogo: Jogo; comLink: boolean; aoFechar: () => void }) {
+/** Convidar no jogo: a busca por apelido e, no avulso solto antes do início, o link. Também na súmula, durante o jogo. */
+export function ConvidarNoJogo({ jogo, comLink, aoFechar }: { jogo: Jogo; comLink: boolean; aoFechar: () => void }) {
   const adicionar = useAdicionarAoJogo(jogo.id)
   const novoCodigo = useNovoCodigoDoJogo(jogo.id)
   const notificar = useNotificar()
