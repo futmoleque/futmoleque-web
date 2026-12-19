@@ -1,42 +1,61 @@
 import { useNotificar } from '../componentes/notificacoes.ts'
-import { useResponderPresenca, type Jogo } from './api.ts'
+import { useResponderPresenca, type Jogo, type MinhaPresenca } from './api.ts'
 import { avisoDeErro } from './detalhes.ts'
-import { seloDaPresenca } from './formato.ts'
 
 type Props = { jogo: Jogo; confirmados: number }
 
-/** Selo da minha presença e os botões Vou / Não vou (o da resposta atual em dourado). */
+type Resposta = 'vou' | 'naoVou'
+
+type Estado = { texto: string; tom: 'verde' | 'ambar' | 'escuro' | 'azul'; acoes: { resposta: Resposta; rotulo: string }[] }
+
+/**
+ * Minha presença pelo estado atual, com uma ação só: dentro ou na espera, "Não vou mais"; fora, "Vou".
+ * Quem ainda não respondeu escolhe entre Vou e Não vou. Nunca aparece o botão do estado em que já estou.
+ */
+function estadoDaPresenca(presenca: MinhaPresenca | null): Estado {
+  if (presenca?.posicaoNaEspera) return { texto: `Você está na espera (${presenca.posicaoNaEspera}º)`, tom: 'ambar', acoes: [{ resposta: 'naoVou', rotulo: 'Não vou mais' }] }
+  if (presenca?.resposta === 'vou') return { texto: 'Você está dentro', tom: 'verde', acoes: [{ resposta: 'naoVou', rotulo: 'Não vou mais' }] }
+  if (presenca?.resposta === 'naoVou') return { texto: 'Você não vai', tom: 'escuro', acoes: [{ resposta: 'vou', rotulo: 'Vou' }] }
+  return {
+    texto: 'Você ainda não respondeu',
+    tom: 'azul',
+    acoes: [
+      { resposta: 'vou', rotulo: 'Vou' },
+      { resposta: 'naoVou', rotulo: 'Não vou' },
+    ],
+  }
+}
+
+/** Selo com o meu estado, a lotação e a ação que muda o estado. */
 export default function PresencaNoJogo({ jogo, confirmados }: Props) {
   const responder = useResponderPresenca(jogo.id)
   const notificar = useNotificar()
-  const resposta = jogo.minhaPresenca?.resposta
-  const selo = seloDaPresenca(jogo.minhaPresenca, { confirmados, vagas: Number(jogo.dados.vagas) })
+  const estado = estadoDaPresenca(jogo.minhaPresenca)
 
-  const responderCom = (nova: 'vou' | 'naoVou') =>
-    responder.mutate(nova, { onError: (erro) => notificar(avisoDeErro('Não deu para responder', erro)) })
+  const responderCom = (nova: Resposta) => responder.mutate(nova, { onError: (erro) => notificar(avisoDeErro('Não deu para responder', erro)) })
 
   return (
     <div className="presenca-no-jogo">
       <span className="eyebrow">Sua presença</span>
-      <span className={`selo selo--${selo.tom}`}>{selo.texto}</span>
+      <strong className={`presenca-no-jogo__estado presenca-no-jogo__estado--${estado.tom}`}>
+        {estado.texto}
+      </strong>
+      <small className="presenca-no-jogo__lotacao">
+        {confirmados} de {jogo.dados.vagas} vagas preenchidas
+      </small>
       <div className="presenca-no-jogo__botoes">
-        <BotaoDeResposta ativo={resposta === 'vou'} ocupado={responder.isPending} aoClicar={() => responderCom('vou')}>
-          Vou
-        </BotaoDeResposta>
-        <BotaoDeResposta ativo={resposta === 'naoVou'} ocupado={responder.isPending} aoClicar={() => responderCom('naoVou')}>
-          Não vou
-        </BotaoDeResposta>
+        {estado.acoes.map((acao, indice) => (
+          <button
+            key={acao.resposta}
+            type="button"
+            className={indice === 0 && acao.resposta === 'vou' ? 'botao botao--dourado' : 'botao botao--contorno'}
+            disabled={responder.isPending}
+            onClick={() => responderCom(acao.resposta)}
+          >
+            {acao.rotulo}
+          </button>
+        ))}
       </div>
     </div>
-  )
-}
-
-type PropsDoBotao = { ativo: boolean; ocupado: boolean; aoClicar: () => void; children: string }
-
-function BotaoDeResposta({ ativo, ocupado, aoClicar, children }: PropsDoBotao) {
-  return (
-    <button type="button" className={`botao ${ativo ? 'botao--dourado' : 'botao--contorno'}`} aria-pressed={ativo} disabled={ocupado} onClick={aoClicar}>
-      {children}
-    </button>
   )
 }
