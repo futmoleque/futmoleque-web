@@ -293,6 +293,11 @@
   overflow-y: auto;
 }
 
+/* Cada cartão da coluna fica com a altura do conteúdo (com Convidar e o link, não encolhe por cima do vizinho): a coluna é que rola. */
+.pagina-do-mensal__lado > * {
+  flex: none;
+}
+
 /* Próximo jogo: cartão listrado, com data e horário em destaque e a presença. */
 .proximo-jogo {
   display: flex;
