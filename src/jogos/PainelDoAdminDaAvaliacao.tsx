@@ -19,33 +19,35 @@ export default function PainelDoAdminDaAvaliacao({ jogoId, avaliacao }: Props) {
 
   return (
     <section className="cartao painel-da-avaliacao" aria-labelledby="titulo-painel-da-avaliacao">
-      <span className="eyebrow">Admin</span>
-      <h2 id="titulo-painel-da-avaliacao">Andamento</h2>
-      <p className="painel-da-avaliacao__contagem">
-        <strong>
-          {feitas} de {total}
-        </strong>{' '}
-        participantes avaliaram
-      </p>
-      <span className="progresso-da-avaliacao__barra" aria-hidden="true">
-        <span style={{ width: `${total ? (feitas / total) * 100 : 0}%` }} />
-      </span>
-      <div className="painel-da-avaliacao__faltam">
-        <h3>Quem não avaliou</h3>
-        {avaliacao.quemNaoAvaliou.length ? (
-          <ul aria-label="Quem não avaliou">
-            {avaliacao.quemNaoAvaliou.map((nome) => (
-              <li key={nome}>{nome}</li>
-            ))}
-          </ul>
-        ) : (
-          <p>Todos avaliaram.</p>
-        )}
+      <div className="painel-da-avaliacao__andamento">
+        <span className="eyebrow">Admin</span>
+        <h2 id="titulo-painel-da-avaliacao">Andamento</h2>
+        <p className="painel-da-avaliacao__contagem">
+          <strong>
+            {feitas} de {total}
+          </strong>{' '}
+          participantes avaliaram
+        </p>
+        <span className="progresso-da-avaliacao__barra" aria-hidden="true">
+          <span style={{ width: `${total ? (feitas / total) * 100 : 0}%` }} />
+        </span>
+        <div className="painel-da-avaliacao__faltam">
+          <h3>Quem não avaliou</h3>
+          {avaliacao.quemNaoAvaliou.length ? (
+            <ul aria-label="Quem não avaliou">
+              {avaliacao.quemNaoAvaliou.map((nome) => (
+                <li key={nome}>{nome}</li>
+              ))}
+            </ul>
+          ) : (
+            <p>Todos avaliaram.</p>
+          )}
+        </div>
+        <p className="painel-da-avaliacao__ajuda">
+          Até publicar, você corrige as estatísticas na aba Estatísticas.
+          {sozinho && ` Sem aprovação, o ranking sai sozinho às ${sozinho}, 24 h depois do fim.`}
+        </p>
       </div>
-      <p className="painel-da-avaliacao__ajuda">
-        Até publicar, você corrige as estatísticas na aba Estatísticas.
-        {sozinho && ` Sem aprovação, o ranking sai sozinho às ${sozinho}, 24 h depois do fim.`}
-      </p>
       <div className="painel-da-avaliacao__acoes">
         {avaliacao.fase === 'aberta' && (
           <AcaoComConfirmacao
