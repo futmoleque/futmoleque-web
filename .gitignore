@@ -11,6 +11,8 @@ npm-debug.log*
 .env
 .env.*
 !.env.example
+# Sem segredo: só a URL pública da API de produção.
+!.env.production
 *.pem
 *.key
 

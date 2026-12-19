@@ -10,7 +10,7 @@ export const nomeDeExibicao = (perfil: Perfil) =>
 
 type Problema = components['schemas']['HttpValidationProblemDetails']
 
-const urlDaApi = import.meta.env.VITE_API_URL ?? 'http://localhost:5000'
+export const urlDaApi = import.meta.env.VITE_API_URL ?? 'http://localhost:5000'
 
 /** Cliente tipado da API, gerado do contrato (npm run gerar:api). Manda o JWT quando há sessão. */
 export const api = createClient<paths>({

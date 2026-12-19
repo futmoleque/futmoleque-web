@@ -5,6 +5,7 @@ import { BrowserRouter } from 'react-router'
 import '@fontsource-variable/inter'
 import '@fontsource-variable/montserrat'
 import App from './App.tsx'
+import AcordandoServidor from './componentes/AcordandoServidor.tsx'
 import './estilos/variaveis.css'
 import './estilos/global.css'
 import './estilos/cartinha.css'
@@ -17,6 +18,7 @@ createRoot(document.getElementById('root')!).render(
     <QueryClientProvider client={consultas}>
       <BrowserRouter>
         <App />
+        <AcordandoServidor />
       </BrowserRouter>
     </QueryClientProvider>
   </StrictMode>,
