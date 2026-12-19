@@ -23,7 +23,7 @@ export default function Cartinha({ categoria, apelido, nome, posicao, atributos,
       <div className="cartinha__moldura">
         <div className="cartinha__miolo">
           <div className="cartinha__topo">
-            <strong className="cartinha__geral">{notaGeral(atributos)}</strong>
+            <strong className="cartinha__geral">{notaGeral(atributos, posicao)}</strong>
             {posicao && <span className="cartinha__posicao">{posicao}</span>}
             <Escudo className="cartinha__escudo" />
           </div>
@@ -36,7 +36,7 @@ export default function Cartinha({ categoria, apelido, nome, posicao, atributos,
             {pontosDos(atributos).map(({ chave, sigla, pontos }) => (
               <div key={chave}>
                 <dt>{sigla}</dt>
-                <dd>{notaDoAtributo(pontos)}</dd>
+                <dd>{notaDoAtributo(pontos, chave, posicao)}</dd>
               </div>
             ))}
           </dl>
