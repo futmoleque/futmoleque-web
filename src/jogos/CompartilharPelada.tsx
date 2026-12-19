@@ -13,6 +13,8 @@ type Props = {
 }
 
 const ERRO: Notificacao = { tipo: 'erro', titulo: 'Não deu para compartilhar', mensagem: 'Tente de novo em instantes.' }
+const LISTA_COPIADA: Notificacao = { tipo: 'sucesso', titulo: 'Lista copiada', mensagem: 'Cole no grupo da pelada.' }
+const LISTA_NAO_COPIADA: Notificacao = { tipo: 'erro', titulo: 'Não deu para copiar a lista', mensagem: 'Tente de novo em instantes.' }
 
 /** Aviso quando não deu para abrir o menu do aparelho (no celular o próprio menu já é a resposta). */
 function avisoDaImagem(como: Exclude<ComoCompartilhouImagem, 'compartilhado'>, link: string): Notificacao {
@@ -43,7 +45,9 @@ export default function CompartilharPelada({ divulgacao, link, lista }: Props) {
 
   async function compartilharLista(texto: string) {
     try {
-      if ((await compartilharTexto(divulgacao.nome, texto)) === 'copiado') notificar({ tipo: 'sucesso', titulo: 'Lista copiada', mensagem: 'Cole no grupo da pelada.' })
+      const como = await compartilharTexto(divulgacao.nome, texto)
+      if (como === 'copiado') notificar(LISTA_COPIADA)
+      if (como === 'naoCopiado') notificar(LISTA_NAO_COPIADA)
     } catch (erro) {
       if (!desistiuDeCompartilhar(erro)) notificar(ERRO)
     }

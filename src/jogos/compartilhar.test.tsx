@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { abrir, simularApi } from '../testes/apoio.tsx'
 import { congelarRelogio, dadosDoJogo, jogoDoMensal, logar, perfilCompleto } from '../testes/jogos.ts'
-import { compartilharImagem, compartilharTexto } from './compartilhar.ts'
+import { compartilharImagem, compartilharTexto, copiar } from './compartilhar.ts'
 
 // Sem canvas no jsdom: o PNG é falso; o desenho é conferido no /guia-de-estilo.
 vi.mock('./desenhoDaDivulgacao.ts', async (original) => ({
@@ -12,10 +12,22 @@ vi.mock('./desenhoDaDivulgacao.ts', async (original) => ({
 
 const erro = (name: string) => Object.assign(new Error(name), { name })
 
-/** Troca o navigator: com `share` e `canShare` só quando passados; a área de transferência sempre. */
-function simularNavegador({ share, canShare, writeText = vi.fn(async () => {}) }: { share?: ReturnType<typeof vi.fn>; canShare?: ReturnType<typeof vi.fn>; writeText?: ReturnType<typeof vi.fn> } = {}) {
-  vi.stubGlobal('navigator', { ...navigator, share, canShare, clipboard: { writeText } })
-  return { share, canShare, writeText }
+type Simulacao = {
+  share?: ReturnType<typeof vi.fn>
+  canShare?: ReturnType<typeof vi.fn>
+  /** null: navegador sem a Clipboard API. */
+  writeText?: ReturnType<typeof vi.fn> | null
+  /** Plano B da cópia (textarea + execCommand); o jsdom não tem execCommand. */
+  execCommand?: ReturnType<typeof vi.fn>
+}
+
+const recusa = (name: string) => vi.fn(async () => Promise.reject(erro(name)))
+
+/** Troca o navigator: com `share` e `canShare` só quando passados; a área de transferência sempre, menos com writeText null. */
+function simularNavegador({ share, canShare, writeText = vi.fn(async () => {}), execCommand = vi.fn(() => false) }: Simulacao = {}) {
+  vi.stubGlobal('navigator', { ...navigator, share, canShare, clipboard: writeText ? { writeText } : undefined })
+  document.execCommand = execCommand as unknown as Document['execCommand']
+  return { share, canShare, writeText: writeText!, execCommand }
 }
 
 /** Download falso: guarda o nome do arquivo baixado. */
@@ -30,6 +42,7 @@ function simularDownload() {
 }
 
 afterEach(() => {
+  Reflect.deleteProperty(document, 'execCommand')
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
@@ -58,9 +71,18 @@ describe('compartilhar a imagem', () => {
     expect(writeText).toHaveBeenCalledWith('texto com link')
   })
 
-  it('navegador recusou o menu (NotAllowedError): baixa; sem permissão de copiar, avisa que o texto não foi', async () => {
+  it('o menu falhou (qualquer erro menos AbortError): baixa e copia o texto pelo plano B', async () => {
     const baixados = simularDownload()
-    simularNavegador({ share: vi.fn(async () => Promise.reject(erro('NotAllowedError'))), canShare: vi.fn(() => true), writeText: vi.fn(async () => Promise.reject(erro('NotAllowedError'))) })
+    const { execCommand } = simularNavegador({ share: recusa('NotSupportedError'), canShare: vi.fn(() => true), writeText: recusa('NotAllowedError'), execCommand: vi.fn(() => true) })
+
+    expect(await compartilharImagem(png, 'pelada.png', 'Pelada', 'texto')).toBe('baixado')
+    expect(baixados).toEqual(['pelada.png'])
+    expect(execCommand).toHaveBeenCalledWith('copy')
+  })
+
+  it('menu recusado e nenhuma cópia deu: baixa e avisa que o texto não foi', async () => {
+    const baixados = simularDownload()
+    simularNavegador({ share: recusa('NotAllowedError'), canShare: vi.fn(() => true), writeText: recusa('NotAllowedError') })
 
     expect(await compartilharImagem(png, 'pelada.png', 'Pelada', 'texto')).toBe('baixadoSemTexto')
     expect(baixados).toEqual(['pelada.png'])
@@ -75,15 +97,69 @@ describe('compartilhar a imagem', () => {
   })
 })
 
+describe('copiar', () => {
+  it('pela área de transferência', async () => {
+    const { writeText, execCommand } = simularNavegador()
+    expect(await copiar('lista')).toBe(true)
+    expect(writeText).toHaveBeenCalledWith('lista')
+    expect(execCommand).not.toHaveBeenCalled()
+  })
+
+  it('Clipboard recusada: copia pelo campo escondido e o tira da página', async () => {
+    let copiado = ''
+    const execCommand = vi.fn(() => {
+      copiado = document.querySelector('textarea')?.value ?? ''
+      return true
+    })
+    simularNavegador({ writeText: recusa('NotAllowedError'), execCommand })
+
+    expect(await copiar('lista')).toBe(true)
+    expect(execCommand).toHaveBeenCalledWith('copy')
+    expect(copiado).toBe('lista')
+    expect(document.querySelector('textarea')).toBeNull()
+  })
+
+  it('sem a Clipboard API, vai direto ao campo escondido', async () => {
+    const { execCommand } = simularNavegador({ writeText: null, execCommand: vi.fn(() => true) })
+    expect(await copiar('lista')).toBe(true)
+    expect(execCommand).toHaveBeenCalledWith('copy')
+  })
+
+  it('as duas falham: false', async () => {
+    simularNavegador({ writeText: recusa('NotAllowedError'), execCommand: vi.fn(() => false) })
+    expect(await copiar('lista')).toBe(false)
+  })
+})
+
 describe('compartilhar texto', () => {
-  it('pelo menu do aparelho ou copiado', async () => {
-    const { share } = simularNavegador({ share: vi.fn(async () => {}) })
+  it('pelo menu do aparelho', async () => {
+    const { share, writeText } = simularNavegador({ share: vi.fn(async () => {}) })
     expect(await compartilharTexto('Pelada', 'lista')).toBe('compartilhado')
     expect(share).toHaveBeenCalledWith({ title: 'Pelada', text: 'lista' })
+    expect(writeText).not.toHaveBeenCalled()
+  })
 
+  it('sem o menu do aparelho, copia', async () => {
     const { writeText } = simularNavegador()
     expect(await compartilharTexto('Pelada', 'lista')).toBe('copiado')
     expect(writeText).toHaveBeenCalledWith('lista')
+  })
+
+  it('o menu falhou: copia', async () => {
+    const { writeText } = simularNavegador({ share: recusa('NotAllowedError') })
+    expect(await compartilharTexto('Pelada', 'lista')).toBe('copiado')
+    expect(writeText).toHaveBeenCalledWith('lista')
+  })
+
+  it('fechar o menu (AbortError) sobe sem copiar', async () => {
+    const { writeText } = simularNavegador({ share: recusa('AbortError') })
+    await expect(compartilharTexto('Pelada', 'lista')).rejects.toMatchObject({ name: 'AbortError' })
+    expect(writeText).not.toHaveBeenCalled()
+  })
+
+  it('nem o menu nem a cópia: naoCopiado', async () => {
+    simularNavegador({ share: recusa('TypeError'), writeText: recusa('NotAllowedError') })
+    expect(await compartilharTexto('Pelada', 'lista')).toBe('naoCopiado')
   })
 })
 
@@ -163,6 +239,49 @@ describe('botões de compartilhar', () => {
     const texto = writeText.mock.calls[0][0] as string
     expect(texto).toContain('Confirmados (1/14)\n1. Ana')
     expect(texto).toContain('Na espera (1)\n1. Bruno')
+  })
+
+  it('lista: o menu do aparelho falhou, copia e avisa "Lista copiada"', async () => {
+    const { writeText } = simularNavegador({ share: recusa('NotSupportedError') })
+    await abrirJogo()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Compartilhar lista de jogadores' }))
+
+    expect(await screen.findByText('Lista copiada')).toBeDefined()
+    expect(writeText).toHaveBeenCalled()
+    expect(screen.queryByText('Não deu para compartilhar')).toBeNull()
+  })
+
+  it('lista: Clipboard recusada, copia pelo plano B e avisa "Lista copiada"', async () => {
+    simularNavegador({ writeText: recusa('NotAllowedError'), execCommand: vi.fn(() => true) })
+    await abrirJogo()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Compartilhar lista de jogadores' }))
+
+    expect(await screen.findByText('Lista copiada')).toBeDefined()
+  })
+
+  it('lista: fechar o menu não avisa nada', async () => {
+    const { share, writeText } = simularNavegador({ share: recusa('AbortError') })
+    await abrirJogo()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Compartilhar lista de jogadores' }))
+
+    await waitFor(() => expect(share).toHaveBeenCalled())
+    await new Promise((pronto) => setTimeout(pronto, 0))
+    expect(writeText).not.toHaveBeenCalled()
+    expect(screen.queryByText('Lista copiada')).toBeNull()
+    expect(screen.queryByText(/Não deu para/)).toBeNull()
+  })
+
+  it('lista: só avisa erro quando a cópia também falha', async () => {
+    simularNavegador({ share: recusa('NotSupportedError'), writeText: recusa('NotAllowedError') })
+    await abrirJogo()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Compartilhar lista de jogadores' }))
+
+    expect(await screen.findByText('Não deu para copiar a lista')).toBeDefined()
+    expect(screen.queryByText('Lista copiada')).toBeNull()
   })
 
   it('o próximo jogo da página do mensal também compartilha', async () => {
