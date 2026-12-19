@@ -3,8 +3,7 @@ import { Link } from 'react-router'
 import { nomeDeExibicao, type Perfil as PerfilDaApi } from '../api/cliente.ts'
 import { PES, POSICOES, SOMA_MAXIMA, VALOR_MAXIMO, type ChaveDoAtributo } from '../cadastro/passos.ts'
 import RadarDeAtributos from '../cadastro/RadarDeAtributos.tsx'
-import Cartinha from '../cartinha/Cartinha.tsx'
-import { cartinhaDoPerfil, useFotoDoPerfil } from '../cartinha/foto.ts'
+import CartinhaDoJogador from '../cartinha/CartinhaDoJogador.tsx'
 import { pontosDos } from '../cartinha/notas.ts'
 import { usePerfil } from '../sessao/sessao.ts'
 
@@ -14,20 +13,15 @@ import { usePerfil } from '../sessao/sessao.ts'
  */
 export default function Perfil() {
   const perfil = usePerfil().data!
-  const foto = useFotoDoPerfil(perfil.cartinha.fotoAtualizadaEm).data
 
   return (
     <div className="conteudo perfil">
       <aside className="perfil__lado">
-        <Cartinha {...cartinhaDoPerfil(perfil, foto)} />
+        <CartinhaDoJogador perfil={perfil} />
         <div className="perfil__ola">
           <h1>Fala, {nomeDeExibicao(perfil)}!</h1>
           <p>Seu perfil de jogador, conquistas e evolução em campo.</p>
         </div>
-        <ul className="perfil__selos">
-          <li className="selo selo--verde">Conta confirmada ✓</li>
-          <li className="selo selo--verde">{perfil.cadastroCompleto ? 'Cadastro completo ✓' : 'Cadastro pendente'}</li>
-        </ul>
       </aside>
       <DadosDaConta perfil={perfil} />
       <PainelDeAtributos perfil={perfil} />
