@@ -268,7 +268,7 @@ describe('encerrar partida', () => {
     expect(pedidos.some((pedido) => pedido.method === 'POST')).toBe(false)
     clicar('Sim, encerrar')
 
-    expect(await screen.findByText('Avalie até 10:00')).toBeDefined()
+    expect(await screen.findByText('Avalie até 10:00 · 21/12')).toBeDefined()
     expect(screen.getByText('Avaliação aberta')).toBeDefined()
     expect(screen.getByText('Terminou às 10:00')).toBeDefined()
     expect(new URL(pedidos.find((pedido) => pedido.method === 'POST')!.url).pathname).toBe(`${rotaDoJogo}/encerrar`)

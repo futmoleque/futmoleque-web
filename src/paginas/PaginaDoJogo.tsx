@@ -147,6 +147,12 @@ function InfoDoJogo({ jogo, relogio, aberto, verJogadores }: PropsDaInfo) {
   )
 }
 
+/** "11:00 · 21/12": o prazo é 24 h depois do fim, então a hora sozinha parecia ser a de hoje. */
+function prazoDaAvaliacao(terminaEm: string) {
+  const { hora, dia } = partesDe(terminaEm)
+  return `${hora} · ${dia}`
+}
+
 /** Depois do fim, com a avaliação aberta: só o aviso com o prazo (a tela de avaliar vem depois). */
 function AvisoDaAvaliacao({ avaliacao }: { avaliacao: Jogo['avaliacao'] }) {
   // Back antigo (sem a avaliação no jogo): sem aviso.
@@ -154,7 +160,7 @@ function AvisoDaAvaliacao({ avaliacao }: { avaliacao: Jogo['avaliacao'] }) {
   return (
     <p className="aviso aviso--sucesso aviso-da-avaliacao" role="status">
       <strong>Avaliação aberta</strong>
-      <span>Avalie até {partesDe(avaliacao.terminaEm).hora}</span>
+      <span>Avalie até {prazoDaAvaliacao(avaliacao.terminaEm)}</span>
     </p>
   )
 }
