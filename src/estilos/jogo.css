@@ -355,9 +355,26 @@
   grid-template-columns: minmax(0, 1fr) 21rem;
 }
 
+/* Com o painel aberto, 4 colunas ficariam estreitas e o 2 x 2 em altura fixa deixava cada lista com 2 linhas
+   rolando por dentro. Então as listas ficam em 2 colunas largas, cada uma do tamanho dos seus jogadores, e só
+   o bloco das listas rola (uma rolagem só, ao lado do painel, que fica parado). */
 .pagina-do-jogo__corpo--com-painel .listas-do-jogo {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
+  grid-template-rows: none;
+  grid-auto-rows: auto;
+  align-content: start;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+.pagina-do-jogo__corpo--com-painel .lista-do-jogo,
+.pagina-do-jogo__corpo--com-painel .lista-do-jogo__itens {
+  overflow: visible;
+}
+
+.pagina-do-jogo__corpo--com-painel .lista-do-jogo {
+  min-height: clamp(6.5rem, 20vh, 9rem);
+  box-shadow: none;
 }
 
 .listas-do-jogo {
@@ -1011,6 +1028,7 @@
 
   .lista-do-jogo,
   .lista-do-jogo__itens,
+  .pagina-do-jogo__corpo--com-painel .listas-do-jogo,
   .estatisticas-do-jogo__rolagem {
     overflow: visible;
   }
