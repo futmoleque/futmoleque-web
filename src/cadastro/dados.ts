@@ -8,10 +8,12 @@ export const IDADE_MINIMA = 18
 const IDADE_MAXIMA = 120
 
 export const PES = [
-  { valor: 'direito', rotulo: 'Direito' },
-  { valor: 'esquerdo', rotulo: 'Esquerdo' },
-  { valor: 'ambidestro', rotulo: 'Ambidestro' },
+  { valor: 'direito', rotulo: 'Destro', detalhe: 'perna direita' },
+  { valor: 'esquerdo', rotulo: 'Canhoto', detalhe: 'perna esquerda' },
+  { valor: 'ambidestro', rotulo: 'Ambidestro', detalhe: 'duas pernas' },
 ] as const
+
+export type PeDominante = (typeof PES)[number]['valor']
 
 const soDigitos = (texto: string) => texto.replace(/\D/g, '')
 

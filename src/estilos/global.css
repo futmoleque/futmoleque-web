@@ -1393,6 +1393,45 @@ button.ilustrado:hover {
   fill: var(--amarelo);
 }
 
+/* Pé dominante (passo 1): cartões com rádio escondido; a imagem mostra a perna do chute. */
+.ilustrados--pes {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.ilustrado--pe {
+  cursor: pointer;
+}
+
+.ilustrado--pe input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ilustrado--pe:hover {
+  border-color: var(--azul-claro);
+}
+
+.ilustrado--pe:has(input:checked) {
+  border-color: var(--azul-claro);
+  box-shadow: 0 0 0 3px rgb(78 142 246 / 0.4);
+}
+
+.ilustrado--pe:has(input:focus-visible) {
+  outline: 3px solid var(--azul);
+  outline-offset: 2px;
+}
+
+.ilustrado--pe .ilustrado__imagem {
+  height: clamp(3.5rem, 11vh, 7.5rem);
+  object-position: center 70%;
+}
+
+.ilustrado--pe .ilustrado__sigla {
+  text-transform: none;
+  font-weight: 700;
+}
+
 /* No passo 3 a imagem é mais baixa, para caber o radar e os pontos sem rolar. */
 .ilustrado--atributo .ilustrado__imagem {
   height: auto;

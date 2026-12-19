@@ -2,6 +2,8 @@ import { useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import type { Perfil } from '../api/cliente.ts'
 import { isoParaTexto, limitesDoNascimento, mascararCelular, mascararData, PES, textoParaIso, validarDados, type ErrosDosDados } from '../cadastro/dados.ts'
+import Ilustrado from '../cadastro/Ilustrado.tsx'
+import { ILUSTRACAO_DO_PE } from '../cadastro/ilustracoes.ts'
 import { useCidades, useEstados } from '../cadastro/localidades.ts'
 import { erroNoCadastro, PASSOS } from '../cadastro/passos.ts'
 import TelaDoCadastro from '../cadastro/TelaDoCadastro.tsx'
@@ -81,11 +83,11 @@ function FormularioDosDados({ salvos }: { salvos: Salvos }) {
       </div>
       <fieldset className="campo opcoes" aria-describedby={erros.peDominante ? 'peDominante-erro' : undefined}>
         <legend className="campo__rotulo">Pé dominante</legend>
-        <div className="opcoes__lista">
+        <div className="ilustrados ilustrados--pes">
           {PES.map((pe) => (
-            <label key={pe.valor} className="opcao">
-              <input type="radio" name="peDominante" value={pe.valor} defaultChecked={salvos?.peDominante === pe.valor} />
-              <span>{pe.rotulo}</span>
+            <label key={pe.valor} className="ilustrado ilustrado--pe">
+              <input type="radio" name="peDominante" value={pe.valor} defaultChecked={salvos?.peDominante === pe.valor} aria-label={pe.rotulo} />
+              <Ilustrado imagem={ILUSTRACAO_DO_PE[pe.valor]} rotulo={pe.rotulo} sigla={pe.detalhe} />
             </label>
           ))}
         </div>
