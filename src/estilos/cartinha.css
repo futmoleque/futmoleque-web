@@ -220,32 +220,29 @@
   fill: rgb(255 255 255 / 0.2);
 }
 
+/* Só o nome escolhido (apelido ou nome), centrado na mesma faixa de antes: os atributos não sobem. */
 .cartinha__nomes {
   position: relative;
   z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
+  min-height: 16.5cqw;
   margin-top: 84cqw;
   text-align: center;
   line-height: 1.05;
 }
 
-.cartinha__apelido {
+.cartinha__nome-na-carta {
   max-width: 88%;
   overflow: hidden;
   font-family: var(--fonte-titulo);
-  font-size: 10cqw;
+  font-size: 7.4cqw;
   font-weight: 800;
   text-overflow: ellipsis;
   text-transform: uppercase;
   white-space: nowrap;
-}
-
-.cartinha__nome {
-  margin-top: 0.8cqw;
-  font-size: 5.4cqw;
-  font-weight: 700;
 }
 
 .cartinha__atributos {

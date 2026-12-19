@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { abrir, clicar, preencher, simularApi } from '../testes/apoio.tsx'
 
 const amanha = new Date(Date.now() + 86_400_000).toISOString()
-const dados = { nome: 'Ana Souza', apelido: 'Ana', dataNascimento: '1995-05-20', celular: '11987654321', uf: 'SP', cidadeId: 3550308, cidade: 'São Paulo' }
+const dados = { nome: 'Ana Souza', apelido: 'Ana', dataNascimento: '1995-05-20', celular: '11987654321', uf: 'SP', cidadeId: 3550308, cidade: 'São Paulo', nomeNaCarta: 'apelido' }
 const perfil = { id: '00000000-0000-0000-0000-000000000001', email: 'ana@exemplo.com', cadastroCompleto: true, dados, peDominante: 'direito', posicoes: { principal: 'MEI', secundaria: null }, atributos: { velocidade: 2, chute: 2, passe: 2, drible: 2, defesa: 1, fisico: 1, folego: 0 }, cartinha: { categoria: 'bronze', partidas: 0, fotoAtualizadaEm: null } }
 
 function entrarComo(email: string, senha: string) {
@@ -180,13 +180,46 @@ describe('cadastro do jogador · passo 1', () => {
 
   it('pré-preenche o que já está salvo (conta antiga só com o nome)', async () => {
     logado()
-    const soNome = { nome: 'Ana Souza', apelido: null, dataNascimento: null, celular: null, uf: null, cidadeId: null, cidade: null }
+    const soNome = { nome: 'Ana Souza', apelido: null, dataNascimento: null, celular: null, uf: null, cidadeId: null, cidade: null, nomeNaCarta: 'apelido' }
     simularApi({ 'GET /contas/perfil': { status: 200, corpo: { ...semDados, dados: soNome } } })
     abrir('/')
 
     expect(await screen.findByRole('heading', { name: 'Seus dados e foto' })).toBeDefined()
     expect((screen.getByLabelText('Nome completo') as HTMLInputElement).value).toBe('Ana Souza')
     expect(screen.getByRole('button', { name: 'Ana' })).toBeDefined()
+  })
+
+  it('escolhe o nome na carta: a carta mostra só o escolhido e o PUT leva a escolha', async () => {
+    logado()
+    const pedidos = simularApi({
+      'GET /contas/perfil': { status: 200, corpo: perfil },
+      'PUT /contas/perfil/dados': { status: 200, corpo: perfil },
+    })
+    abrir('/cadastro/dados')
+
+    await screen.findByRole('button', { name: 'Avançar' })
+    expect((screen.getByRole('radio', { name: 'Apelido' }) as HTMLInputElement).checked).toBe(true)
+    expect(document.querySelector('.cartinha__nome-na-carta')!.textContent).toBe('Ana')
+    fireEvent.click(screen.getByRole('radio', { name: 'Nome' }))
+    expect(document.querySelector('.cartinha__nome-na-carta')!.textContent).toBe('Ana Souza')
+    clicar('Avançar')
+
+    await waitFor(() => expect(pedidos.some((pedido) => pedido.method === 'PUT')).toBe(true))
+    const put = pedidos.find((pedido) => pedido.method === 'PUT')!
+    expect((await put.json()).nomeNaCarta).toBe('nome')
+  })
+
+  it('sem apelido, a opção Apelido fica desabilitada e vale o nome', async () => {
+    logado()
+    simularApi({ 'GET /contas/perfil': { status: 200, corpo: perfil } })
+    abrir('/cadastro/dados')
+
+    await screen.findByRole('button', { name: 'Avançar' })
+    preencher('Apelido (opcional)', '')
+
+    expect((screen.getByRole('radio', { name: 'Apelido' }) as HTMLInputElement).disabled).toBe(true)
+    expect((screen.getByRole('radio', { name: 'Nome' }) as HTMLInputElement).checked).toBe(true)
+    expect(document.querySelector('.cartinha__nome-na-carta')!.textContent).toBe('Ana Souza')
   })
 
   it('mostra no campo o apelido que já é de outro jogador', async () => {
@@ -250,7 +283,7 @@ describe('cadastro do jogador · passo 1', () => {
     expect(screen.getByRole('button', { name: 'Ana' })).toBeDefined()
     const put = pedidos.find((pedido) => pedido.method === 'PUT')!
     expect(await put.json()).toEqual({
-      nome: 'Ana Souza', apelido: null, dataNascimento: '1995-05-20', celular: '11987654321', uf: 'MG', cidadeId: 3106200,
+      nome: 'Ana Souza', apelido: null, dataNascimento: '1995-05-20', celular: '11987654321', uf: 'MG', cidadeId: 3106200, nomeNaCarta: 'nome',
     })
   })
 })

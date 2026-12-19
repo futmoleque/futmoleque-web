@@ -1,12 +1,12 @@
 import { useId } from 'react'
 import type { Atributos } from '../cadastro/passos.ts'
 import Escudo from '../componentes/Escudo.tsx'
-import { nomeCurto, notaDoAtributo, notaGeral, pontosDos, ROTULOS_DA_CATEGORIA, type Categoria } from './notas.ts'
+import { notaDoAtributo, notaGeral, pontosDos, ROTULOS_DA_CATEGORIA, type Categoria } from './notas.ts'
 
 export type CartinhaProps = {
   categoria: Categoria
-  apelido: string
-  nome: string
+  /** O apelido ou o nome, como o jogador escolheu (textoDaCarta). */
+  nomeNaCarta: string
   posicao?: string | null
   atributos?: Atributos | null
   foto?: string | null
@@ -27,13 +27,13 @@ const CONTORNO =
  * Cartinha do jogador. O metal vem da categoria: bronze, prata ou ouro (pelas partidas) e a azul do melhor
  * da partida, com raios girando atrás. O tamanho vem da largura (--largura-da-cartinha).
  */
-export default function Cartinha({ categoria, apelido, nome, posicao, atributos, foto, rodape }: CartinhaProps) {
+export default function Cartinha({ categoria, nomeNaCarta, posicao, atributos, foto, rodape }: CartinhaProps) {
   const recorte = `contorno-${useId().replaceAll(':', '')}`
   return (
     <figure
       className={`cartinha cartinha--${categoria}`}
       style={{ ['--recorte' as string]: `url(#${recorte})` }}
-      aria-label={`Cartinha ${ROTULOS_DA_CATEGORIA[categoria]} de ${apelido}`}
+      aria-label={`Cartinha ${ROTULOS_DA_CATEGORIA[categoria]} de ${nomeNaCarta}`}
     >
       <svg className="cartinha__contorno" aria-hidden="true">
         <clipPath id={recorte} clipPathUnits="objectBoundingBox">
@@ -50,8 +50,7 @@ export default function Cartinha({ categoria, apelido, nome, posicao, atributos,
           </div>
           <div className="cartinha__foto">{foto ? <img src={foto} alt="" /> : <Silhueta />}</div>
           <figcaption className="cartinha__nomes">
-            <span className="cartinha__apelido">{apelido}</span>
-            {nome && <span className="cartinha__nome">{nomeCurto(nome)}</span>}
+            <span className="cartinha__nome-na-carta">{nomeNaCarta}</span>
           </figcaption>
           <dl className="cartinha__atributos">
             {pontosDos(atributos).map(({ chave, sigla, pontos }) => (

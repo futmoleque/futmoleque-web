@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
-import { api, nomeDeExibicao, type Perfil } from '../api/cliente.ts'
+import { api, type Perfil } from '../api/cliente.ts'
 import type { CartinhaProps } from './Cartinha.tsx'
-import { ROTULOS_DA_CATEGORIA } from './notas.ts'
+import { ROTULOS_DA_CATEGORIA, textoDaCarta } from './notas.ts'
 import { recortarPessoa } from './recorte.ts'
 
 /** Lado maior da foto enviada: a cartinha nunca passa disso e o arquivo fica pequeno (bem abaixo de 1 MB). */
@@ -51,15 +51,18 @@ function paraBlob(tela: HTMLCanvasElement) {
   )
 }
 
+/** O que está sendo digitado no passo 1, para a prévia da cartinha. */
+export type PreviaDaCarta = { nome: string; apelido: string; nomeNaCarta: NomeNaCarta }
+export type NomeNaCarta = 'apelido' | 'nome'
+
 /** Cartinha de quem está logado, com a categoria das partidas. Os campos do passo 1 podem vir da prévia do formulário. */
-export function cartinhaDoPerfil(perfil: Perfil, foto: string | null | undefined, previa?: { nome: string; apelido: string }): CartinhaProps {
+export function cartinhaDoPerfil(perfil: Perfil, foto: string | null | undefined, previa?: PreviaDaCarta): CartinhaProps {
   const { categoria, partidas } = perfil.cartinha
   const nome = previa?.nome.trim() ?? perfil.dados?.nome ?? ''
-  const apelido = previa ? previa.apelido.trim() || nome.split(' ').find(Boolean) || 'Jogador' : nomeDeExibicao(perfil)
+  const apelido = previa ? previa.apelido.trim() : perfil.dados?.apelido
   return {
     categoria,
-    apelido,
-    nome,
+    nomeNaCarta: textoDaCarta(nome, apelido, previa?.nomeNaCarta ?? perfil.dados?.nomeNaCarta),
     posicao: perfil.posicoes?.principal,
     atributos: perfil.atributos,
     foto,

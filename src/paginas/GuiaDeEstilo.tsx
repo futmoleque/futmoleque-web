@@ -13,8 +13,7 @@ const CORES = [
 ] as const
 
 const EXEMPLO = {
-  apelido: 'Craque',
-  nome: 'Jogador Exemplo',
+  nomeNaCarta: 'Craque',
   posicao: 'MEI',
   atributos: { velocidade: 3, chute: 2, passe: 3, drible: 2, defesa: 2, fisico: 1, folego: 2 },
 }
