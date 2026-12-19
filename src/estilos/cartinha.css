@@ -131,7 +131,7 @@
 
 .cartinha__topo {
   position: absolute;
-  z-index: 1;
+  z-index: 2;
   text-shadow: 0 0 6px color-mix(in srgb, var(--metal-claro) 70%, transparent);
   top: 9cqw;
   left: 9cqw;
@@ -166,6 +166,7 @@
 
 .cartinha__foto {
   position: absolute;
+  z-index: 1;
   top: 7cqw;
   right: 3cqw;
   width: 66cqw;
@@ -179,8 +180,9 @@
 .cartinha__foto img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: 50% 20%;
+  object-fit: contain;
+  object-position: 50% 100%;
+  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.35));
 }
 
 .cartinha__silhueta {

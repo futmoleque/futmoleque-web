@@ -57,7 +57,7 @@ export const useEnviarFoto = () =>
         body: { foto: foto as unknown as string },
         bodySerializer: (corpo) => {
           const formulario = new FormData()
-          formulario.append('foto', corpo.foto as unknown as Blob, 'foto.jpg')
+          formulario.append('foto', corpo.foto as unknown as Blob, 'foto')
           return formulario
         },
       }),

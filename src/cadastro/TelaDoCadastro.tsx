@@ -67,7 +67,7 @@ export default function TelaDoCadastro({ passo, children }: { passo: Passo; chil
     ...textos[passo],
   }
   return (
-    <TelaDeConta hero={hero} largura={passo === 1 || passo === 4 ? 'extralarga' : 'larga'}>
+    <TelaDeConta hero={hero} largura={passo === 3 ? 'larga' : 'extralarga'}>
       {children}
     </TelaDeConta>
   )

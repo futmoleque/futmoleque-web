@@ -7,7 +7,7 @@ import { erroNoCadastro, PASSOS } from '../cadastro/passos.ts'
 import AcoesDoPasso from '../cadastro/AcoesDoPasso.tsx'
 import TelaDoCadastro from '../cadastro/TelaDoCadastro.tsx'
 import Cartinha from '../cartinha/Cartinha.tsx'
-import { cartinhaDoPerfil, lerComoDataUrl, reduzirFoto, useFotoDoPerfil } from '../cartinha/foto.ts'
+import { cartinhaDoPerfil, lerComoDataUrl, prepararFoto, useFotoDoPerfil } from '../cartinha/foto.ts'
 import CampoDoForm from '../componentes/CampoDoForm.tsx'
 import { CabecaDoCartao } from '../componentes/Cartao.tsx'
 import Combobox from '../componentes/Combobox.tsx'
@@ -194,26 +194,30 @@ function FotoDaCartinha({ perfil, previa }: { perfil: Perfil; previa: { nome: st
   const enviar = useEnviarFoto()
   const notificar = useNotificar()
   const [escolhida, setEscolhida] = useState<{ nome: string; url: string } | null>(null)
+  const [recortando, setRecortando] = useState(false)
 
   async function escolher(evento: ChangeEvent<HTMLInputElement>) {
     const arquivo = evento.target.files?.[0]
     evento.target.value = ''
     if (!arquivo) return
+    setRecortando(true)
     try {
-      const reduzida = await reduzirFoto(arquivo)
-      setEscolhida({ nome: arquivo.name, url: await lerComoDataUrl(reduzida) })
-      enviar.mutate(reduzida, { onError: (erro) => notificar(erroNoCadastro(erro)) })
+      const preparada = await prepararFoto(arquivo)
+      setEscolhida({ nome: arquivo.name, url: await lerComoDataUrl(preparada) })
+      enviar.mutate(preparada, { onError: (erro) => notificar(erroNoCadastro(erro)) })
     } catch {
       notificar({ tipo: 'erro', titulo: 'Foto não enviada', mensagem: 'Escolha uma imagem JPG, PNG ou WebP.' })
+    } finally {
+      setRecortando(false)
     }
   }
 
-  const situacao = enviar.isPending ? 'Enviando...' : enviar.isError ? 'Não foi enviada' : escolhida ? `✓ ${escolhida.nome} (enviada)` : salva ? '✓ Foto salva' : 'JPG, PNG ou WebP'
+  const situacao = recortando ? 'Recortando o jogador...' : enviar.isPending ? 'Enviando...' : enviar.isError ? 'Não foi enviada' : escolhida ? `✓ ${escolhida.nome} (enviada)` : salva ? '✓ Foto salva' : 'JPG, PNG ou WebP'
 
   return (
     <div className="passo-dados__foto">
       <label className="envio-de-foto">
-        <input type="file" accept="image/jpeg,image/png,image/webp" onChange={escolher} disabled={enviar.isPending} />
+        <input type="file" accept="image/jpeg,image/png,image/webp" onChange={escolher} disabled={recortando || enviar.isPending} />
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
           <circle cx="12" cy="13" r="3.5" />

@@ -1404,8 +1404,8 @@ button.ilustrado:hover {
 
 /* Pé dominante (passo 2): 3 cartões grandes; a imagem, mais alta, mostra a perna do chute e cresce com a janela. */
 .ilustrado--pe .ilustrado__imagem {
-  height: clamp(9rem, calc(100svh - 24rem), 22rem);
-  object-position: center 55%;
+  height: auto;
+  aspect-ratio: 386 / 430;
 }
 
 /* Nome em cima e a perna embaixo, para caber em cartões estreitos. */
@@ -1531,8 +1531,7 @@ button.ilustrado:hover {
   }
 
   .ilustrado--pe .ilustrado__imagem {
-    height: clamp(9rem, calc(100svh - 30rem), 14rem);
-    aspect-ratio: auto;
+    aspect-ratio: 386 / 430;
   }
 
   .ilustrado--pe .ilustrado__rotulo {
@@ -1746,4 +1745,10 @@ button.ilustrado:hover {
   .passo-dados__corpo {
     grid-template-columns: 1fr;
   }
+}
+
+/* Passo do pé: jogador inteiro. O cartão cresce até as 3 imagens ocuparem a altura livre da janela. */
+.tela-conta__cartao:has(.ilustrados--pes) .cartao {
+  width: min(100%, calc((100svh - 20.5rem) * 2.7 + 6rem));
+  margin-inline: auto;
 }

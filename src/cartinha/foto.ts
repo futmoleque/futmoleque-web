@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { api, nomeDeExibicao, type Perfil } from '../api/cliente.ts'
 import type { CartinhaProps } from './Cartinha.tsx'
 import { ROTULOS_DA_CATEGORIA } from './notas.ts'
+import { recortarPessoa } from './recorte.ts'
 
 /** Lado maior da foto enviada: a cartinha nunca passa disso e o arquivo fica pequeno (bem abaixo de 1 MB). */
 const LADO_MAXIMO = 720
@@ -28,17 +29,25 @@ export function lerComoDataUrl(arquivo: Blob) {
   })
 }
 
-/** Reduz a foto escolhida para no máximo 720 px no lado maior e devolve um JPEG. */
-export async function reduzirFoto(arquivo: File): Promise<Blob> {
+/**
+ * Prepara a foto escolhida: reduz para no máximo 720 px no lado maior e tira o fundo, deixando só a pessoa
+ * (recorte.ts). Sai em WebP com transparência (PNG nos navegadores sem WebP). Sem pessoa achada, vai a foto inteira.
+ */
+export async function prepararFoto(arquivo: File): Promise<Blob> {
   const imagem = await createImageBitmap(arquivo)
   const escala = Math.min(1, LADO_MAXIMO / Math.max(imagem.width, imagem.height))
   const tela = document.createElement('canvas')
   tela.width = Math.round(imagem.width * escala)
   tela.height = Math.round(imagem.height * escala)
-  tela.getContext('2d')!.drawImage(imagem, 0, 0, tela.width, tela.height)
+  tela.getContext('2d', { willReadFrequently: true })!.drawImage(imagem, 0, 0, tela.width, tela.height)
   imagem.close()
-  return new Promise((resolver, falhar) =>
-    tela.toBlob((blob) => (blob ? resolver(blob) : falhar(new Error('Não deu para ler a imagem.'))), 'image/jpeg', 0.85),
+  const recortada = await recortarPessoa(tela).catch(() => null)
+  return paraBlob(recortada ?? tela)
+}
+
+function paraBlob(tela: HTMLCanvasElement) {
+  return new Promise<Blob>((resolver, falhar) =>
+    tela.toBlob((blob) => (blob ? resolver(blob) : falhar(new Error('Não deu para ler a imagem.'))), 'image/webp', 0.9),
   )
 }
 
