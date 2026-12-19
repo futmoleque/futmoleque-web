@@ -90,9 +90,22 @@ describe('contas', () => {
     abrir('/redefinir-senha?email=ana%40exemplo.com&token=abc')
 
     preencher(/^Senha nova/, 'semnumero')
+    preencher('Confirmar senha', 'semnumero')
     clicar('Salvar senha')
 
     expect((await screen.findByRole('alert')).textContent).toBe('A senha precisa ter um número.')
+  })
+
+  it('não salva a senha nova com a confirmação diferente', async () => {
+    const pedidos = simularApi({ 'POST /contas/redefinir-senha': { status: 204 } })
+    abrir('/redefinir-senha?email=ana%40exemplo.com&token=abc')
+
+    preencher(/^Senha nova/, 'senha123')
+    preencher('Confirmar senha', 'senha321')
+    clicar('Salvar senha')
+
+    expect(await screen.findByText('As senhas não são iguais.')).toBeDefined()
+    expect(pedidos).toHaveLength(0)
   })
 
   it('abre o menu do usuário no topo, vai ao perfil e sai da conta', async () => {
