@@ -1550,7 +1550,11 @@ button.ilustrado:hover {
 
 }
 
-/* ---------- Perfil: dados à esquerda, radar dos atributos à direita ---------- */
+/* ---------- Perfil: cartinha à esquerda, dados da conta em grade à direita ---------- */
+.perfil {
+  gap: clamp(0.625rem, 2vh, 1.25rem);
+}
+
 .perfil__cabeca {
   display: flex;
   flex-wrap: wrap;
@@ -1559,34 +1563,128 @@ button.ilustrado:hover {
   gap: var(--espaco-3);
 }
 
-.perfil__corpo,
-.perfil__dados {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(0.5rem, 1.8vh, 1rem);
-}
-
-.perfil__corpo--com-radar {
+.perfil__corpo {
   display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
+  grid-template-columns: minmax(14rem, 1fr) 1.1fr;
+  align-items: stretch;
   gap: var(--espaco-4);
 }
 
-.perfil__radar {
+/* Cartinha: painel escuro com as listras do hero no alto, como a carta do jogador. */
+.cartinha {
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: clamp(0.5rem, 1.6vh, 0.875rem);
+  margin: 0;
+  padding: clamp(0.875rem, 2.4vh, 1.25rem) var(--espaco-3);
+  color: var(--texto-sobre-escuro);
+  background:
+    linear-gradient(to bottom, rgb(10 18 32 / 0.35), var(--superficie-escura) 45%),
+    repeating-linear-gradient(90deg, var(--azul) 0 1.75rem, var(--azul-escuro) 1.75rem 3.5rem);
+  background-color: var(--superficie-escura);
+  border: 1px solid rgb(78 142 246 / 0.45);
+  border-radius: var(--raio);
+}
+
+.cartinha__cabeca {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.125rem;
+  text-align: center;
+}
+
+.cartinha__nome {
+  font-size: clamp(1.375rem, 3.4vh, 1.75rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--fundo);
+  overflow-wrap: anywhere;
+}
+
+.cartinha__cidade {
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.cartinha__selos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.selo--principal {
+  color: var(--fundo-escuro);
+  background: var(--azul-claro);
+}
+
+.selo--pe {
+  color: var(--fundo-escuro);
+  background: var(--amarelo);
+}
+
+.cartinha .radar {
+  width: 100%;
+  height: clamp(8rem, 26vh, 13rem);
+  background: none;
+}
+
+.cartinha__pontos {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Dados: rótulo e valor em duas colunas alinhadas, linhas separadas por traço claro. */
+.perfil__dados {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  align-content: center;
   margin: 0;
 }
 
-.perfil__radar .radar {
-  height: clamp(9rem, 30vh, 14rem);
+.perfil__linha {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  column-gap: var(--espaco-3);
+  padding-block: clamp(0.4rem, 1.4vh, 0.7rem);
+  border-bottom: 1px dashed var(--borda);
 }
 
-@media (max-width: 30rem) {
-  .perfil__corpo--com-radar {
+.perfil__linha:last-child {
+  border-bottom: 0;
+}
+
+.perfil__linha dt {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+
+.perfil__linha dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0;
+  font-weight: 700;
+  color: var(--texto-forte);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 40rem) {
+  .perfil__corpo {
     grid-template-columns: 1fr;
   }
 }
