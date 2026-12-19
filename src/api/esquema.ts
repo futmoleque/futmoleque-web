@@ -191,6 +191,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/contas/perfil/foto": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Bytes da foto da cartinha, com o tipo salvo (image/jpeg, image/png ou image/webp). */
+        get: operations["ObterFotoDoPerfil"];
+        /** Foto da cartinha: multipart com o arquivo no campo foto, JPG, PNG ou WebP de até 1 MB. */
+        put: operations["SalvarFotoDoPerfil"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/estados": {
         parameters: {
             query?: never;
@@ -251,6 +269,15 @@ export interface components {
             email: string;
             senha: string;
         };
+        Cartinha: {
+            categoria: components["schemas"]["CategoriaDaCartinha"];
+            /** Format: int32 */
+            partidas: number | string;
+            /** Format: date-time */
+            fotoAtualizadaEm: null | string;
+        };
+        /** @enum {unknown} */
+        CategoriaDaCartinha: "bronze" | "prata" | "ouro";
         CidadeResposta: {
             /** Format: int32 */
             id: number | string;
@@ -296,6 +323,8 @@ export interface components {
                 [key: string]: string[];
             };
         };
+        /** Format: binary */
+        IFormFile: string;
         LoginRequisicao: {
             email: string;
             senha: string;
@@ -319,6 +348,7 @@ export interface components {
             peDominante: null | components["schemas"]["PeDominante"];
             posicoes: null | components["schemas"]["Posicoes"];
             atributos: null | components["schemas"]["Atributos"];
+            cartinha: components["schemas"]["Cartinha"];
         };
         /** @enum {unknown} */
         Posicao: "GOL" | "ZAG" | "ALA" | "VOL" | "MEI" | "ATA" | null;
@@ -345,6 +375,8 @@ export interface components {
         ReenviarConfirmacaoRequisicao: {
             email: string;
         };
+        /** Format: binary */
+        Stream: string;
     };
     responses: never;
     parameters: never;
@@ -772,6 +804,90 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["Atributos"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PerfilResposta"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ObterFotoDoPerfil: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": components["schemas"]["Stream"];
+                    "image/png": components["schemas"]["Stream"];
+                    "image/webp": components["schemas"]["Stream"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SalvarFotoDoPerfil: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    foto?: components["schemas"]["IFormFile"];
+                };
             };
         };
         responses: {

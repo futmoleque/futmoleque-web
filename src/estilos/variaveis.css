@@ -1,5 +1,5 @@
-/* Paleta, tipografia e medidas do FutMoleque (docs/identidade-visual.md).
-   Use sempre as variáveis, nunca a cor direto. */
+/* Paleta, tipografia e medidas do FutMoleque (guia de estilo em docs/identidade-visual.md).
+   Tema escuro em todo o front: nada de cartão branco. Use sempre as variáveis, nunca a cor direto. */
 :root {
   /* Escuros em azul-marinho, como a referência do pé (docs/referencia-pe.webp). */
   --fundo-escuro: #060e22;
@@ -7,32 +7,53 @@
   --azul: #1c64e7;
   --azul-escuro: #1d4ed8;
   --azul-claro: #4e8ef6;
-  --azul-suave: #e3ecff;
-  --fundo: #ffffff;
-  --fundo-suave: #f7fafb;
-  --cinza-claro: #f1f5f9;
-  --borda: #e2e7f0;
-  --texto-forte: #0f172a;
-  --texto: #334155;
-  --texto-suave: #64748b;
-  --texto-sobre-escuro: #c7d2e3;
+  --azul-suave: rgb(78 142 246 / 0.16);
+  --lilas-suave: rgb(196 160 255 / 0.16);
   --amarelo: #fddf46;
-  --lilas-suave: #f2e7ff;
 
-  /* Dourado: só sobre os escuros (títulos-chave, molduras finas, selos). Sobre o branco não tem contraste para texto. */
+  /* Texto: só branco, preto e dourado. Branco nos títulos e valores, branco suave no corpo,
+     preto só sobre dourado, bronze, prata e amarelo, dourado para destacar. */
+  --branco: #ffffff;
+  --preto: #05080d;
+  --texto-forte: var(--branco);
+  --texto: #dbe3f0;
+  --texto-suave: #9fb0cc;
+  --texto-sobre-escuro: #c7d2e3;
+
+  /* Superfícies */
+  --pagina: var(--fundo-escuro);
+  --cartao: rgb(13 29 66 / 0.88);
+  --cartao-solido: #0f2050;
+  --superficie-baixa: rgb(255 255 255 / 0.05);
+  --campo: rgb(4 10 26 / 0.65);
+  --borda: rgb(148 170 210 / 0.22);
+  --sombra: 0 24px 60px rgb(0 0 0 / 0.45);
+
+  /* Dourado: palavra-chave, eyebrows, molduras finas, selos e valores. */
   --dourado: #d8b25c;
   --dourado-claro: #f0d58e;
   --moldura-dourada: rgb(216 178 92 / 0.55);
 
-  /* Apoio das caixas de aviso e dos selos */
-  --verde-fundo: #ecfdf3;
-  --verde-borda: #86efac;
-  --verde-texto: #166534;
+  /* Metais das cartinhas: bronze (até 19 partidas), prata (20 a 69) e ouro (70 ou mais). */
+  --bronze-claro: #f3cba3;
+  --bronze: #c98a5a;
+  --bronze-escuro: #6e3f22;
+  --prata-claro: #f4f6fa;
+  --prata: #b4bdcb;
+  --prata-escuro: #5d6777;
+  --ouro-claro: #fbe7a1;
+  --ouro: #d8b25c;
+  --ouro-escuro: #7f5a18;
+
+  /* Apoio das caixas de aviso e dos selos, para fundo escuro. */
+  --verde-fundo: rgb(34 197 94 / 0.14);
+  --verde-borda: rgb(134 239 172 / 0.45);
+  --verde-texto: #86efac;
   --verde-claro: #86efac;
-  --ambar-fundo: #fff8e6;
-  --ambar-borda: #fcd34d;
-  --ambar-texto: #78350f;
-  --roxo-texto: #6b21a8;
+  --ambar-fundo: rgb(251 191 36 / 0.12);
+  --ambar-borda: rgb(252 211 77 / 0.45);
+  --ambar-texto: #fcd34d;
+  --roxo-texto: #d8b4fe;
 
   --fonte: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   /* Títulos: sans geométrica pesada, em maiúsculas. */

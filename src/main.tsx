@@ -7,6 +7,8 @@ import '@fontsource-variable/montserrat'
 import App from './App.tsx'
 import './estilos/variaveis.css'
 import './estilos/global.css'
+import './estilos/cartinha.css'
+import './estilos/perfil.css'
 
 const consultas = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } } })
 

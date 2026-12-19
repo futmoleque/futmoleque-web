@@ -4,7 +4,7 @@ import { abrir, clicar, preencher, simularApi } from '../testes/apoio.tsx'
 
 const amanha = new Date(Date.now() + 86_400_000).toISOString()
 const dados = { nome: 'Ana Souza', apelido: 'Ana', dataNascimento: '1995-05-20', celular: '11987654321', uf: 'SP', cidadeId: 3550308, cidade: 'São Paulo' }
-const perfil = { id: '00000000-0000-0000-0000-000000000001', email: 'ana@exemplo.com', cadastroCompleto: true, dados, peDominante: 'direito', posicoes: { principal: 'MEI', secundaria: null }, atributos: { velocidade: 2, chute: 2, passe: 2, drible: 2, defesa: 1, fisico: 1, folego: 0 } }
+const perfil = { id: '00000000-0000-0000-0000-000000000001', email: 'ana@exemplo.com', cadastroCompleto: true, dados, peDominante: 'direito', posicoes: { principal: 'MEI', secundaria: null }, atributos: { velocidade: 2, chute: 2, passe: 2, drible: 2, defesa: 1, fisico: 1, folego: 0 }, cartinha: { categoria: 'bronze', partidas: 0, fotoAtualizadaEm: null } }
 
 function entrarComo(email: string, senha: string) {
   preencher('E-mail', email)
@@ -97,11 +97,12 @@ describe('contas', () => {
     abrir('/perfil')
 
     expect(await screen.findByRole('img', { name: /Radar dos atributos: Velocidade 2/ })).toBeDefined()
-    expect(screen.getByText('Atributos · 10 de 15 pontos')).toBeDefined()
-    expect(screen.getByText('Meia')).toBeDefined()
+    expect(screen.getByText(/10 de 15 pontos distribuídos/)).toBeDefined()
+    expect(screen.getByText('Meia (MEI)')).toBeDefined()
 
     fireEvent.click(screen.getByRole('link', { name: 'Editar cadastro' }))
-    await screen.findByRole('heading', { name: 'Seus dados' })
+    await screen.findByRole('heading', { name: 'Seus dados e foto' })
+    expect(screen.getByRole('link', { name: 'Voltar ao perfil' })).toBeDefined()
     clicar('Avançar')
     await screen.findByRole('heading', { name: 'Seu pé dominante' })
     clicar('Avançar')
@@ -132,8 +133,9 @@ describe('cadastro do jogador · passo 1', () => {
     simularApi({ 'GET /contas/perfil': { status: 200, corpo: semDados } })
     abrir(rota)
 
-    expect(await screen.findByRole('heading', { name: 'Seus dados' })).toBeDefined()
+    expect(await screen.findByRole('heading', { name: 'Seus dados e foto' })).toBeDefined()
     expect(screen.getByRole('button', { name: 'Jogador' })).toBeDefined()
+    expect(screen.queryByRole('link', { name: 'Voltar ao perfil' })).toBeNull()
   })
 
   it('pré-preenche o que já está salvo (conta antiga só com o nome)', async () => {
@@ -142,9 +144,24 @@ describe('cadastro do jogador · passo 1', () => {
     simularApi({ 'GET /contas/perfil': { status: 200, corpo: { ...semDados, dados: soNome } } })
     abrir('/')
 
-    expect(await screen.findByRole('heading', { name: 'Seus dados' })).toBeDefined()
+    expect(await screen.findByRole('heading', { name: 'Seus dados e foto' })).toBeDefined()
     expect((screen.getByLabelText('Nome completo') as HTMLInputElement).value).toBe('Ana Souza')
     expect(screen.getByRole('button', { name: 'Ana' })).toBeDefined()
+  })
+
+  it('mostra no campo o apelido que já é de outro jogador', async () => {
+    logado()
+    simularApi({
+      'GET /contas/perfil': { status: 200, corpo: perfil },
+      'PUT /contas/perfil/dados': { status: 400, corpo: { title: 'Erro', errors: { apelido: ['Esse apelido já está em uso.'] } } },
+    })
+    abrir('/cadastro/dados')
+
+    await screen.findByRole('button', { name: 'Avançar' })
+    clicar('Avançar')
+
+    expect(await screen.findByText('Esse apelido já está em uso.')).toBeDefined()
+    expect(screen.getByLabelText('Apelido (opcional)').getAttribute('aria-invalid')).toBe('true')
   })
 
   it('mostra o erro de cada campo e não salva com campo obrigatório vazio', async () => {
@@ -242,7 +259,7 @@ describe('cadastro do jogador · passo 2 (pé dominante)', () => {
     expect(screen.getByRole('button', { name: /^Ambidestro/ }).getAttribute('aria-pressed')).toBe('true')
     expect(avancar().disabled).toBe(false)
     fireEvent.click(screen.getByRole('link', { name: 'Voltar' }))
-    expect(await screen.findByRole('heading', { name: 'Seus dados' })).toBeDefined()
+    expect(await screen.findByRole('heading', { name: 'Seus dados e foto' })).toBeDefined()
   })
 })
 
@@ -313,7 +330,8 @@ describe('cadastro do jogador · passos 3 e 4', () => {
     expect(screen.getByLabelText('Velocidade: 5 de 5')).toBeDefined()
     expect(screen.getByLabelText('Drible: 2 de 5')).toBeDefined()
     expect((screen.getByRole('button', { name: 'Dar ponto a Fôlego' }) as HTMLButtonElement).disabled).toBe(true)
-    expect(screen.getByRole('img', { name: /Fôlego 0/ })).toBeDefined()
+    expect(screen.getByRole('img', { name: /Fôlego 1/ })).toBeDefined()
+    expect(screen.getByText('+2 PAS, +1 DRI, +1 FOL')).toBeDefined()
     clicar('Concluir cadastro')
 
     expect((await screen.findByRole('status')).textContent).toContain('Dados salvos com sucesso.')

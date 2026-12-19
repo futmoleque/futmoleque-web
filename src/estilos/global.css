@@ -21,7 +21,7 @@ body {
   font-size: 1rem;
   line-height: 1.5;
   color: var(--texto);
-  background: var(--fundo-suave);
+  background: var(--pagina);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -58,12 +58,12 @@ p {
 
 a {
   font-weight: 700;
-  color: var(--azul);
+  color: var(--azul-claro);
   text-decoration: none;
 }
 
 a:hover {
-  color: var(--azul-escuro);
+  color: var(--dourado-claro);
   text-decoration: underline;
 }
 
@@ -82,7 +82,7 @@ code {
   font-weight: 800;
   letter-spacing: var(--tracking-rotulo);
   text-transform: uppercase;
-  color: var(--azul);
+  color: var(--dourado);
 }
 
 .eyebrow--claro {
@@ -109,14 +109,14 @@ code {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   white-space: nowrap;
-  color: var(--azul);
+  color: var(--azul-claro);
   background: var(--azul-suave);
   border-radius: var(--raio-pequeno);
 }
 
 .selo--escuro {
   color: var(--verde-claro);
-  background: var(--texto-forte);
+  background: var(--preto);
 }
 
 .selo--lilas {
@@ -131,7 +131,7 @@ code {
 
 .destaque {
   padding: 0 0.2em;
-  color: var(--texto-forte);
+  color: var(--preto);
   background: var(--amarelo);
   border-radius: 0.2em;
 }
@@ -141,9 +141,11 @@ code {
   flex-direction: column;
   gap: clamp(0.625rem, 1.8vh, 1rem);
   padding: clamp(1.25rem, 4vh, 2.5rem) clamp(1.25rem, 3vw, 2.5rem);
-  background: var(--fundo);
+  background: var(--cartao);
   border: 1px solid var(--borda);
   border-radius: var(--raio);
+  box-shadow: var(--sombra);
+  backdrop-filter: blur(6px);
 }
 
 /* Formulário longo (cadastro do jogador): campos em tamanho normal, respiro que acompanha a altura */
@@ -171,7 +173,7 @@ code {
   width: 2.25rem;
   height: 2.25rem;
   font-weight: 900;
-  color: var(--fundo);
+  color: var(--branco);
   background: var(--azul);
   border-radius: 50%;
 }
@@ -198,7 +200,7 @@ code {
   padding: clamp(0.5rem, 1.4vh, 0.75rem) 0.875rem;
   font: inherit;
   color: var(--texto-forte);
-  background: var(--fundo);
+  background: var(--campo);
   border: 1px solid var(--borda);
   border-radius: var(--raio-botao);
   transition: border-color 0.15s, box-shadow 0.15s;
@@ -297,12 +299,12 @@ code {
 .combobox input {
   width: 100%;
   padding-right: 2.25rem;
-  background: var(--fundo) no-repeat right 0.875rem center / 0.75rem
+  background: var(--campo) no-repeat right 0.875rem center / 0.75rem
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2364748b' stroke-width='2'/%3E%3C/svg%3E");
   text-overflow: ellipsis;
 }
 .combobox input:disabled {
-  background-color: var(--cinza-claro);
+  background-color: var(--superficie-baixa);
   cursor: not-allowed;
 }
 .combobox__lista {
@@ -315,7 +317,7 @@ code {
   padding: 0.25rem;
   overflow-y: auto;
   list-style: none;
-  background: var(--fundo);
+  background: var(--cartao-solido);
   border: 1px solid var(--borda);
   border-radius: var(--raio-botao);
   box-shadow: 0 12px 32px rgb(15 23 42 / 0.18);
@@ -331,7 +333,7 @@ code {
 }
 .combobox__opcao[aria-selected='true'] {
   font-weight: 700;
-  color: var(--azul-escuro);
+  color: var(--dourado-claro);
 }
 .combobox__vazio {
   padding: 0.5rem 0.75rem;
@@ -366,14 +368,14 @@ code {
   font-size: 0.875rem;
   font-weight: 700;
   color: var(--texto);
-  background: var(--cinza-claro);
+  background: var(--superficie-baixa);
   border: 1px solid var(--borda);
   border-radius: 999px;
   cursor: pointer;
   transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
 .opcao input:checked + span {
-  color: var(--fundo);
+  color: var(--branco);
   background: var(--azul);
   border-color: var(--azul);
 }
@@ -395,7 +397,7 @@ code {
   font: inherit;
   font-weight: 800;
   text-align: center;
-  color: var(--fundo);
+  color: var(--branco);
   background: var(--azul);
   border: 0;
   border-radius: var(--raio-botao);
@@ -404,7 +406,7 @@ code {
 }
 
 .botao:hover {
-  color: var(--fundo);
+  color: var(--branco);
   text-decoration: none;
   background: var(--azul-escuro);
 }
@@ -416,17 +418,18 @@ code {
 
 .botao--secundario,
 .botao--secundario:hover {
-  color: var(--azul-escuro);
-  background: var(--azul-suave);
+  color: var(--branco);
+  background: var(--superficie-baixa);
+  box-shadow: inset 0 0 0 1px var(--borda);
 }
 
 .botao--secundario:hover {
-  background: var(--borda);
+  background: rgb(255 255 255 / 0.12);
 }
 
 .botao--contorno,
 .botao--contorno:hover {
-  color: var(--fundo);
+  color: var(--branco);
   background: transparent;
   box-shadow: inset 0 0 0 1px rgb(199 210 227 / 0.4);
 }
@@ -482,7 +485,7 @@ code {
 
 .aviso--nota {
   color: var(--texto);
-  background: var(--fundo-suave);
+  background: var(--pagina);
   border-color: var(--borda);
 }
 
@@ -604,7 +607,7 @@ code {
 
 .lateral__link:hover,
 .lateral__link.active {
-  color: var(--fundo);
+  color: var(--branco);
   text-decoration: none;
   background: var(--superficie-escura);
 }
@@ -621,11 +624,11 @@ code {
   font-size: 1.25rem;
   font-weight: 900;
   letter-spacing: var(--tracking-titulo);
-  color: var(--fundo);
+  color: var(--branco);
 }
 
 .marca:hover {
-  color: var(--fundo);
+  color: var(--branco);
   text-decoration: none;
 }
 
@@ -649,7 +652,7 @@ code {
 
 .menu__link:hover,
 .menu__link.active {
-  color: var(--fundo);
+  color: var(--branco);
   text-decoration: none;
 }
 
@@ -676,7 +679,7 @@ code {
 
 .usuario__botao:hover,
 .usuario__botao[aria-expanded='true'] {
-  color: var(--fundo);
+  color: var(--branco);
   background: var(--superficie-escura);
   border-color: rgb(199 210 227 / 0.15);
 }
@@ -711,7 +714,7 @@ code {
   min-width: 15rem;
   max-width: calc(100vw - 2 * var(--espaco-3));
   overflow: hidden;
-  background: var(--fundo);
+  background: var(--cartao-solido);
   border: 1px solid var(--borda);
   border-radius: var(--raio);
   box-shadow: 0 1rem 2.5rem rgb(6 14 34 / 0.35);
@@ -721,7 +724,7 @@ code {
   display: grid;
   gap: 0.125rem;
   padding: var(--espaco-2) var(--espaco-3);
-  background: var(--fundo-suave);
+  background: var(--pagina);
   border-bottom: 1px dashed var(--borda);
 }
 
@@ -783,7 +786,7 @@ code {
   flex: none;
   font-size: 0.8125rem;
   color: var(--texto-suave);
-  background: var(--fundo-suave);
+  background: var(--pagina);
 }
 
 .rodape__barra {
@@ -854,7 +857,7 @@ code {
   line-height: 1.02;
   letter-spacing: -0.02em;
   text-transform: uppercase;
-  color: var(--fundo);
+  color: var(--branco);
 }
 
 .hero__titulo em {
@@ -868,7 +871,7 @@ code {
 }
 
 .hero__texto b {
-  color: var(--fundo);
+  color: var(--branco);
 }
 
 .hero__acoes {
@@ -897,7 +900,7 @@ code {
 .metadados dd {
   margin: 0;
   font-weight: 800;
-  color: var(--fundo);
+  color: var(--branco);
 }
 
 /* ---------- Início do jogador (logado): só a saudação, no hero ---------- */
@@ -907,11 +910,20 @@ code {
 
 .ola__corpo {
   display: flex;
+  flex-direction: column;
   align-items: center;
+  justify-content: center;
+  gap: clamp(1rem, 3vh, 2rem);
+  padding-block: clamp(1rem, 3vh, 2rem);
 }
 
 .ola__titulo {
-  font-size: clamp(2.5rem, min(9vw, 12vh), 6.5rem);
+  font-size: clamp(2rem, min(7vw, 8vh), 4.5rem);
+  text-align: center;
+}
+
+.ola .cartinha {
+  --largura-da-cartinha: clamp(11rem, min(42vh, 80vw), 20rem);
 }
 
 /* ---------- Início: hero e painel "Como funciona" lado a lado ---------- */
@@ -940,7 +952,7 @@ code {
 
 .painel__titulo {
   font-size: clamp(1.25rem, 3vh, 1.625rem);
-  color: var(--fundo);
+  color: var(--branco);
 }
 
 .passos {
@@ -965,7 +977,7 @@ code {
 }
 
 .passos h3 {
-  color: var(--fundo);
+  color: var(--branco);
 }
 
 .passos p {
@@ -1010,7 +1022,7 @@ code {
 }
 
 .layout:has(.tela-conta) .rodape strong {
-  color: var(--fundo);
+  color: var(--branco);
 }
 
 .tela-conta .tela-conta__hero {
@@ -1218,7 +1230,7 @@ code {
   padding: 0;
   overflow: hidden;
   font: inherit;
-  color: var(--fundo);
+  color: var(--branco);
   background: var(--superficie-escura);
   border: 2px solid rgb(216 178 92 / 0.3);
   border-radius: var(--raio);
@@ -1401,8 +1413,8 @@ button.ilustrado:hover {
 
 /* Pé dominante (passo 2): 3 cartões grandes; a imagem, mais alta, mostra a perna do chute e cresce com a janela. */
 .ilustrado--pe .ilustrado__imagem {
-  height: clamp(9rem, calc(100svh - 24rem), 22rem);
-  object-position: center 55%;
+  height: auto;
+  aspect-ratio: 386 / 430;
 }
 
 /* Nome em cima e a perna embaixo, para caber em cartões estreitos. */
@@ -1456,7 +1468,7 @@ button.ilustrado:hover {
   font: inherit;
   font-weight: 900;
   line-height: 1;
-  color: var(--fundo);
+  color: var(--branco);
   background: var(--azul);
   border: 0;
   border-radius: 50%;
@@ -1481,6 +1493,7 @@ button.ilustrado:hover {
 .pontos-do-atributo__regua {
   display: flex;
   flex: 1;
+  min-width: 0;
   align-items: center;
   justify-content: center;
   gap: 0.25rem;
@@ -1500,6 +1513,26 @@ button.ilustrado:hover {
 
 .bolinha--cheia {
   background: var(--azul-claro);
+}
+
+/* Bônus fixo da posição: bolinha dourada, sem botão para tirar. */
+.bolinha--bonus {
+  background: var(--dourado);
+  border-color: var(--dourado);
+}
+
+.pontos-do-atributo__bonus {
+  font-size: 0.75rem;
+  font-weight: 900;
+  color: var(--dourado-claro);
+}
+
+.pontos--bonus {
+  font-size: 0.875rem;
+}
+
+.pontos--bonus b {
+  color: var(--dourado);
 }
 
 .pontos-do-atributo__valor {
@@ -1528,8 +1561,7 @@ button.ilustrado:hover {
   }
 
   .ilustrado--pe .ilustrado__imagem {
-    height: clamp(9rem, calc(100svh - 30rem), 14rem);
-    aspect-ratio: auto;
+    aspect-ratio: 386 / 430;
   }
 
   .ilustrado--pe .ilustrado__rotulo {
@@ -1554,147 +1586,6 @@ button.ilustrado:hover {
     align-self: center;
   }
 
-}
-
-/* ---------- Perfil: cartinha à esquerda, dados da conta em grade à direita ---------- */
-.perfil {
-  gap: clamp(0.625rem, 2vh, 1.25rem);
-}
-
-.perfil__cabeca {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--espaco-3);
-}
-
-.perfil__corpo {
-  display: grid;
-  grid-template-columns: minmax(14rem, 1fr) 1.1fr;
-  align-items: stretch;
-  gap: var(--espaco-4);
-}
-
-/* Cartinha: painel escuro com as listras do hero no alto, como a carta do jogador. */
-.cartinha {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: clamp(0.5rem, 1.6vh, 0.875rem);
-  margin: 0;
-  padding: clamp(0.875rem, 2.4vh, 1.25rem) var(--espaco-3);
-  color: var(--texto-sobre-escuro);
-  background:
-    linear-gradient(to bottom, rgb(13 29 66 / 0.35), var(--superficie-escura) 45%),
-    repeating-linear-gradient(90deg, var(--azul) 0 1.75rem, var(--azul-escuro) 1.75rem 3.5rem);
-  background-color: var(--superficie-escura);
-  border: 1px solid var(--moldura-dourada);
-  border-radius: var(--raio);
-}
-
-.cartinha__cabeca {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.125rem;
-  text-align: center;
-}
-
-.cartinha__nome {
-  font-family: var(--fonte-titulo);
-  font-size: clamp(1.25rem, 3.2vh, 1.625rem);
-  font-weight: 900;
-  letter-spacing: -0.01em;
-  text-transform: uppercase;
-  line-height: 1.1;
-  color: var(--fundo);
-  overflow-wrap: anywhere;
-}
-
-.cartinha__cidade {
-  font-size: 0.8125rem;
-  font-weight: 700;
-}
-
-.cartinha__selos {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--espaco-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.selo--principal {
-  color: var(--fundo-escuro);
-  background: var(--azul-claro);
-}
-
-.selo--pe {
-  color: var(--fundo-escuro);
-  background: var(--dourado);
-}
-
-.cartinha .radar {
-  width: 100%;
-  height: clamp(8rem, 26vh, 13rem);
-  background: none;
-}
-
-.cartinha__pontos {
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-/* Dados: rótulo e valor em duas colunas alinhadas, linhas separadas por traço claro. */
-.perfil__dados {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  align-content: center;
-  margin: 0;
-}
-
-.perfil__linha {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: subgrid;
-  align-items: center;
-  column-gap: var(--espaco-3);
-  padding-block: clamp(0.4rem, 1.4vh, 0.7rem);
-  border-bottom: 1px dashed var(--borda);
-}
-
-.perfil__linha:last-child {
-  border-bottom: 0;
-}
-
-.perfil__linha dt {
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--texto-suave);
-}
-
-.perfil__linha dd {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--espaco-2);
-  margin: 0;
-  font-weight: 700;
-  color: var(--texto-forte);
-  overflow-wrap: anywhere;
-}
-
-@media (max-width: 40rem) {
-  .perfil__corpo {
-    grid-template-columns: 1fr;
-  }
 }
 
 /* ---------- Notificações: canto inferior esquerdo ---------- */
@@ -1752,7 +1643,7 @@ button.ilustrado:hover {
 }
 
 .notificacao__icone svg {
-  color: var(--fundo);
+  color: var(--branco);
 }
 
 .notificacao__texto {
@@ -1796,5 +1687,105 @@ button.ilustrado:hover {
 @media (prefers-reduced-motion: reduce) {
   .notificacao {
     animation: none;
+  }
+}
+
+/* ---------- Passo 1 do cadastro: campos à esquerda, foto e prévia da cartinha à direita ---------- */
+.acoes-do-passo--so-avancar {
+  grid-template-columns: 1fr;
+}
+
+.passo-dados__corpo {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: clamp(1rem, 2.4vw, 2rem);
+}
+
+.passo-dados__campos {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.4rem, 1.4vh, 0.875rem);
+  min-width: 0;
+}
+
+.passo-dados__foto {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(0.5rem, 1.6vh, 1rem);
+}
+
+.passo-dados__foto .cartinha {
+  --largura-da-cartinha: clamp(8.5rem, 25.5vh, 14rem);
+}
+
+.campo input[readonly] {
+  color: var(--texto-suave);
+  cursor: default;
+}
+
+/* Área de envio: o input de arquivo fica escondido dentro do rótulo, que é todo clicável. */
+.envio-de-foto {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.125rem;
+  width: 100%;
+  padding: clamp(0.5rem, 1.6vh, 1rem);
+  font-size: 0.8125rem;
+  text-align: center;
+  color: var(--texto-suave);
+  border: 1px dashed var(--azul-claro);
+  border-radius: var(--raio);
+  background: var(--azul-suave);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.envio-de-foto:hover {
+  background: rgb(78 142 246 / 0.26);
+}
+
+.envio-de-foto:has(input:focus-visible) {
+  outline: 3px solid var(--azul-claro);
+  outline-offset: 2px;
+}
+
+.envio-de-foto input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.envio-de-foto svg {
+  width: 1.5rem;
+  fill: none;
+  stroke: var(--azul-claro);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+.envio-de-foto strong {
+  font-size: 0.875rem;
+  color: var(--branco);
+}
+
+@media (max-width: 48rem) {
+  .passo-dados__corpo {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Passo do pé: jogador inteiro. O cartão cresce até as 3 imagens ocuparem a altura livre da janela. */
+.tela-conta__cartao:has(.ilustrados--pes) .cartao {
+  width: min(100%, calc((100svh - 20.5rem) * 2.7 + 6rem));
+  margin-inline: auto;
+}
+
+/* Celular: o cartão de atributo é estreito; as bolinhas douradas saem e fica só o "+N" do bônus. */
+@media (max-width: 40rem) {
+  .bolinha--bonus {
+    display: none;
   }
 }

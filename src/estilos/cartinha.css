@@ -1,0 +1,297 @@
+/* ---------- Cartinha do jogador ----------
+   No modelo enviado em 19/12/2026: contorno arredondado (topo em arco, ombros redondos e base em ponta) (SVG, em Cartinha.tsx),
+   metal liso com facetas suaves, nota e posição no alto à esquerda, foto grande no alto, nome, atributos e rodapé.
+   A moldura é o metal mais escuro e o miolo tem o mesmo contorno por dentro. Tudo escala com a largura (cqw). */
+.cartinha {
+  --largura-da-cartinha: 16rem;
+  --metal-claro: var(--bronze-claro);
+  --metal: var(--bronze);
+  --metal-escuro: var(--bronze-escuro);
+  --tinta: #2a1709;
+  --tinta-suave: rgb(42 23 9 / 0.72);
+
+  position: relative;
+  flex: none;
+  width: var(--largura-da-cartinha);
+  aspect-ratio: 0.7;
+  margin: 0;
+  container-type: inline-size;
+  filter: drop-shadow(0 18px 28px rgb(0 0 0 / 0.5));
+}
+
+.cartinha--prata {
+  --metal-claro: var(--prata-claro);
+  --metal: var(--prata);
+  --metal-escuro: var(--prata-escuro);
+  --tinta: #161c26;
+  --tinta-suave: rgb(22 28 38 / 0.72);
+}
+
+.cartinha--ouro {
+  --metal-claro: var(--ouro-claro);
+  --metal: var(--ouro);
+  --metal-escuro: var(--ouro-escuro);
+  --tinta: #2b1d04;
+  --tinta-suave: rgb(43 29 4 / 0.72);
+}
+
+.cartinha--melhor {
+  --metal-claro: var(--ouro-claro);
+  --metal: var(--ouro);
+  --metal-escuro: var(--ouro-escuro);
+  --tinta: var(--branco);
+  --tinta-suave: var(--texto-sobre-escuro);
+  filter: drop-shadow(0 0 22px rgb(216 178 92 / 0.45)) drop-shadow(0 18px 28px rgb(0 0 0 / 0.5));
+}
+
+.cartinha__contorno {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.cartinha__moldura,
+.cartinha__miolo {
+  clip-path: var(--recorte);
+}
+
+/* Moldura: metal escuro com brilho na borda. */
+.cartinha__moldura {
+  position: relative;
+  height: 100%;
+  padding: 2.4cqw;
+  background: linear-gradient(160deg, var(--metal-claro), var(--metal-escuro) 45%, var(--metal) 70%, var(--metal-escuro));
+}
+
+/* Miolo: metal liso, luz no alto e facetas diagonais bem suaves. */
+.cartinha__miolo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  color: var(--tinta);
+  background:
+    linear-gradient(118deg, transparent 30%, rgb(255 255 255 / 0.14) 30% 44%, transparent 44%),
+    linear-gradient(62deg, transparent 52%, rgb(255 255 255 / 0.1) 52% 63%, transparent 63%),
+    linear-gradient(150deg, transparent 62%, rgb(0 0 0 / 0.07) 62% 80%, transparent 80%),
+    repeating-conic-gradient(from 0deg at 50% 28%, rgb(255 255 255 / 0.05) 0 4deg, transparent 4deg 10deg),
+    radial-gradient(ellipse at 50% 22%, var(--metal-claro), var(--metal) 55%, color-mix(in srgb, var(--metal) 70%, var(--metal-escuro)));
+}
+
+/* Fio claro por dentro da moldura. */
+.cartinha__miolo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: var(--recorte);
+  box-shadow: inset 0 0 0 0.6cqw rgb(255 255 255 / 0.35);
+  pointer-events: none;
+}
+
+/* Melhor da partida: listras azuis do time, faixa dourada na diagonal e um brilho que passa. */
+.cartinha--melhor .cartinha__miolo {
+  background:
+    linear-gradient(125deg, transparent 52%, rgb(240 213 142 / 0.85) 58%, rgb(216 178 92 / 0.25) 64%, transparent 70%),
+    linear-gradient(to bottom, rgb(6 14 34 / 0.1), rgb(6 14 34 / 0.92) 78%),
+    repeating-linear-gradient(90deg, var(--azul) 0 9cqw, var(--azul-escuro) 9cqw 18cqw);
+  background-color: var(--fundo-escuro);
+}
+
+.cartinha--melhor .cartinha__miolo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.28) 50%, transparent 65%) no-repeat;
+  background-size: 250% 100%;
+  animation: brilho-da-cartinha 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Raios dourados girando atrás da carta do melhor da partida. */
+.cartinha__raios {
+  position: absolute;
+  inset: -32%;
+  z-index: -1;
+  background:
+    repeating-conic-gradient(from 0deg, transparent 0 7deg, rgb(240 213 142 / 0.7) 9deg, transparent 11deg 20deg),
+    radial-gradient(closest-side, rgb(78 142 246 / 0.55), transparent);
+  mask: radial-gradient(closest-side, #000 30%, transparent 100%);
+  animation: raios-da-cartinha 14s linear infinite, pulso-dos-raios 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes raios-da-cartinha {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes pulso-dos-raios {
+  from {
+    opacity: 0.55;
+    scale: 0.94;
+  }
+  to {
+    opacity: 1;
+    scale: 1.04;
+  }
+}
+
+@keyframes brilho-da-cartinha {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cartinha__raios,
+  .cartinha--melhor .cartinha__miolo::after {
+    animation: none;
+  }
+}
+
+/* Nota, posição e escudo no alto à esquerda. */
+.cartinha__topo {
+  position: absolute;
+  z-index: 2;
+  top: 11cqw;
+  left: 10cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6cqw;
+}
+
+.cartinha__geral {
+  font-family: var(--fonte-titulo);
+  font-size: 15cqw;
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+}
+
+.cartinha--melhor .cartinha__geral {
+  color: var(--dourado-claro);
+}
+
+.cartinha__posicao {
+  font-size: 6cqw;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.cartinha__escudo {
+  width: 11cqw;
+  height: auto;
+  margin-top: 2cqw;
+}
+
+/* Foto grande no alto, à direita do centro; a pessoa recortada desce até o nome e some no metal. */
+.cartinha__foto {
+  position: absolute;
+  z-index: 1;
+  top: 6cqw;
+  left: 22cqw;
+  width: 70cqw;
+  height: 78cqw;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  mask: linear-gradient(to bottom, #000 80%, transparent);
+}
+
+.cartinha__foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+  filter: drop-shadow(0 4px 8px rgb(0 0 0 / 0.3));
+}
+
+.cartinha__silhueta {
+  width: 86%;
+  fill: rgb(42 23 9 / 0.2);
+}
+
+.cartinha--melhor .cartinha__silhueta {
+  fill: rgb(255 255 255 / 0.2);
+}
+
+.cartinha__nomes {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 84cqw;
+  text-align: center;
+  line-height: 1.05;
+}
+
+.cartinha__apelido {
+  max-width: 88%;
+  overflow: hidden;
+  font-family: var(--fonte-titulo);
+  font-size: 10cqw;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.cartinha__nome {
+  margin-top: 0.8cqw;
+  font-size: 5.4cqw;
+  font-weight: 700;
+}
+
+.cartinha__atributos {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin: 2.5cqw 8cqw 0;
+  padding-top: 2cqw;
+  text-align: center;
+  border-top: 1px solid color-mix(in srgb, var(--tinta) 30%, transparent);
+}
+
+.cartinha__atributos dt {
+  font-size: 3.6cqw;
+  font-weight: 700;
+  color: var(--tinta-suave);
+}
+
+.cartinha__atributos dd {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 5.8cqw;
+  font-weight: 800;
+}
+
+.cartinha--melhor .cartinha__atributos dd {
+  color: var(--dourado-claro);
+}
+
+/* Rodapé entre dois fios: "CARTINHA BRONZE · 0 PARTIDAS". */
+.cartinha__rodape {
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  margin: 2cqw 10cqw 0;
+  font-size: 3.2cqw;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--tinta-suave);
+}
+
+.cartinha__rodape::before,
+.cartinha__rodape::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: color-mix(in srgb, var(--tinta) 30%, transparent);
+}
