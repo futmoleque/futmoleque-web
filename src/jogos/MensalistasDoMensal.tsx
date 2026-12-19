@@ -45,7 +45,7 @@ export default function MensalistasDoMensal({ mensal }: { mensal: Mensal }) {
             </button>
           </div>
         )}
-        {comLista && <ListaDeMembros consulta={membros} total={Number(mensal.mensalistas)} acoesDe={admin ? acoesDe : undefined} />}
+        {comLista && <ListaDeMembros consulta={membros} total={Number(mensal.mensalistas)} acoesDe={admin ? acoesDe : undefined} semTitulo />}
         {mensal.codigoConvite && <LinkDeConvite codigo={mensal.codigoConvite} aoGerarNovo={() => novoCodigo.mutate()} gerando={novoCodigo.isPending} />}
       </section>
       {admin && painel === 'convidar' && <ConvidarNoMensal mensal={mensal} membros={membros.data ?? []} aoFechar={() => setPainel(null)} />}

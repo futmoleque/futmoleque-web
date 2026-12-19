@@ -243,6 +243,8 @@ describe('página do mensal', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: 'Ver lista' }))
     expect(await screen.findByText('Caio')).toBeDefined()
+    // A lista aberta não repete o título "Mensalistas" do cartão.
+    expect(screen.getAllByRole('heading', { name: /^Mensalistas/ })).toHaveLength(1)
     expect(screen.queryByRole('button', { name: 'Mais ações para Ana' })).toBeNull()
     expect(screen.getByText('Admin')).toBeDefined()
 
