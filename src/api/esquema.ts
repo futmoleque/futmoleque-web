@@ -131,8 +131,25 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Passo 1 do cadastro: nome completo, apelido, nascimento (18+), celular, UF, cidade (id do IBGE, da UF) e pé dominante; apelido opcional. */
+        /** Passo 1 do cadastro: nome completo, apelido, nascimento (18+), celular, UF e cidade (id do IBGE, da UF); apelido opcional. */
         put: operations["SalvarDadosDoPerfil"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contas/perfil/pe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Passo 2 do cadastro: pé dominante (direito, esquerdo ou ambidestro). */
+        put: operations["SalvarPeDoPerfil"];
         post?: never;
         delete?: never;
         options?: never;
@@ -148,8 +165,25 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Passo 2 do cadastro: posição principal (obrigatória) e secundária (opcional). */
+        /** Passo 3 do cadastro: posição principal (obrigatória) e secundária (opcional). */
         put: operations["SalvarPosicoesDoPerfil"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contas/perfil/atributos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Passo 4 do cadastro: Velocidade, Chute, Passe, Drible, Defesa, Físico e Fôlego, de 0 a 5 cada e soma de no máximo 15. */
+        put: operations["SalvarAtributosDoPerfil"];
         post?: never;
         delete?: never;
         options?: never;
@@ -195,6 +229,24 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        Atributos: {
+            /** Format: int32 */
+            velocidade: null | number | string;
+            /** Format: int32 */
+            chute: null | number | string;
+            /** Format: int32 */
+            passe: null | number | string;
+            /** Format: int32 */
+            drible: null | number | string;
+            /** Format: int32 */
+            defesa: null | number | string;
+            /** Format: int32 */
+            fisico: null | number | string;
+            /** Format: int32 */
+            folego: null | number | string;
+            /** Format: int32 */
+            soma?: number | string;
+        };
         CadastroRequisicao: {
             email: string;
             senha: string;
@@ -218,7 +270,6 @@ export interface components {
             /** Format: int32 */
             cidadeId: null | number | string;
             cidade: null | string;
-            peDominante: null | components["schemas"]["PeDominante"];
         };
         DadosPessoais: {
             nome: string;
@@ -229,7 +280,6 @@ export interface components {
             uf: string;
             /** Format: int32 */
             cidadeId: null | number | string;
-            peDominante: null | components["schemas"]["PeDominante"];
         };
         EstadoResposta: {
             uf: string;
@@ -255,6 +305,9 @@ export interface components {
             /** Format: date-time */
             expiraEm: string;
         };
+        PeDoJogador: {
+            peDominante: null | components["schemas"]["PeDominante"];
+        };
         /** @enum {unknown} */
         PeDominante: "direito" | "esquerdo" | "ambidestro" | null;
         PerfilResposta: {
@@ -263,10 +316,12 @@ export interface components {
             email: string;
             cadastroCompleto: boolean;
             dados: null | components["schemas"]["DadosDoJogador"];
+            peDominante: null | components["schemas"]["PeDominante"];
             posicoes: null | components["schemas"]["Posicoes"];
+            atributos: null | components["schemas"]["Atributos"];
         };
         /** @enum {unknown} */
-        Posicao: "GOL" | "ZAG" | "LAT" | "VOL" | "MEI" | "ATA" | null;
+        Posicao: "GOL" | "ZAG" | "ALA" | "VOL" | "MEI" | "ATA" | null;
         Posicoes: {
             principal: null | components["schemas"]["Posicao"];
             secundaria: null | components["schemas"]["Posicao"];
@@ -623,6 +678,48 @@ export interface operations {
             };
         };
     };
+    SalvarPeDoPerfil: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PeDoJogador"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PerfilResposta"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     SalvarPosicoesDoPerfil: {
         parameters: {
             query?: never;
@@ -633,6 +730,48 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["Posicoes"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PerfilResposta"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SalvarAtributosDoPerfil: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Atributos"];
             };
         };
         responses: {

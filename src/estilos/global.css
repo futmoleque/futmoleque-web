@@ -29,6 +29,7 @@ h1,
 h2,
 h3 {
   margin: 0;
+  font-family: var(--fonte-titulo);
   font-weight: 900;
   line-height: 1.1;
   letter-spacing: var(--tracking-titulo);
@@ -36,11 +37,13 @@ h3 {
 }
 
 h1 {
-  font-size: clamp(1.75rem, min(4vw, 5vh), 2.75rem);
+  font-size: clamp(1.5rem, min(3.4vw, 4.4vh), 2.375rem);
+  text-transform: uppercase;
 }
 
 h2 {
-  font-size: clamp(1.25rem, min(3vw, 3.5vh), 2rem);
+  font-size: clamp(1.125rem, min(2.6vw, 3.2vh), 1.75rem);
+  text-transform: uppercase;
 }
 
 h3 {
@@ -83,7 +86,7 @@ code {
 }
 
 .eyebrow--claro {
-  color: var(--azul-claro);
+  color: var(--dourado);
 }
 
 .pilula {
@@ -94,7 +97,7 @@ code {
   letter-spacing: var(--tracking-rotulo);
   text-transform: uppercase;
   color: var(--fundo-escuro);
-  background: var(--azul-claro);
+  background: var(--dourado);
   border-radius: 999px;
 }
 
@@ -614,6 +617,7 @@ code {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
+  font-family: var(--fonte-titulo);
   font-size: 1.25rem;
   font-weight: 900;
   letter-spacing: var(--tracking-titulo);
@@ -710,7 +714,7 @@ code {
   background: var(--fundo);
   border: 1px solid var(--borda);
   border-radius: var(--raio);
-  box-shadow: 0 1rem 2.5rem rgb(5 8 13 / 0.35);
+  box-shadow: 0 1rem 2.5rem rgb(6 14 34 / 0.35);
 }
 
 .usuario__cabecalho {
@@ -816,7 +820,7 @@ code {
 
 /* ---------- Hero: listras verticais azuis que somem no preto ---------- */
 .hero {
-  --veu: linear-gradient(to bottom, rgb(5 8 13 / 0.2), rgb(5 8 13 / 0.85) 55%, var(--fundo-escuro) 85%);
+  --veu: linear-gradient(to bottom, rgb(6 14 34 / 0.2), rgb(6 14 34 / 0.85) 55%, var(--fundo-escuro) 85%);
   color: var(--texto-sobre-escuro);
   background:
     var(--veu),
@@ -844,16 +848,18 @@ code {
 }
 
 .hero__titulo {
-  font-size: clamp(2rem, min(6vw, 8.5vh), 4.75rem);
+  font-family: var(--fonte-titulo);
+  font-size: clamp(1.375rem, min(5vw, 7.5vh), 4rem);
   font-weight: 900;
-  line-height: 1;
-  letter-spacing: -0.04em;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
   color: var(--fundo);
 }
 
 .hero__titulo em {
   font-style: normal;
-  color: var(--azul-claro);
+  color: var(--dourado);
 }
 
 .hero__texto {
@@ -927,7 +933,7 @@ code {
   flex-direction: column;
   gap: clamp(0.5rem, 1.5vh, 0.875rem);
   padding: clamp(1rem, 3vh, 1.75rem);
-  background: rgb(10 18 32 / 0.85);
+  background: rgb(13 29 66 / 0.85);
   border: 1px solid rgb(199 210 227 / 0.12);
   border-radius: var(--raio-grande);
 }
@@ -987,7 +993,7 @@ code {
 
 /* Nas telas de conta o fundo listrado cobre a página toda; o hero fica sem caixa própria. */
 .principal:has(.tela-conta) {
-  --veu: linear-gradient(to bottom, rgb(5 8 13 / 0.2), rgb(5 8 13 / 0.85) 55%, var(--fundo-escuro) 85%);
+  --veu: linear-gradient(to bottom, rgb(6 14 34 / 0.2), rgb(6 14 34 / 0.85) 55%, var(--fundo-escuro) 85%);
   background:
     var(--veu),
     repeating-linear-gradient(90deg, var(--azul) 0 3.5rem, var(--azul-escuro) 3.5rem 7rem);
@@ -1024,6 +1030,27 @@ code {
 
 .tela-conta--larga .tela-conta__cartao {
   max-width: 46rem;
+}
+
+/* Extralarga (passo 3): o cartão toma quase toda a largura e o hero fica estreito, para as imagens crescerem. */
+.conteudo:has(.tela-conta--extralarga) {
+  max-width: 100rem;
+}
+
+.tela-conta--extralarga {
+  grid-template-columns: minmax(16rem, 1fr) 3fr;
+}
+
+.tela-conta--extralarga .tela-conta__cartao {
+  max-width: none;
+}
+
+.tela-conta--extralarga .tela-conta__hero {
+  padding-inline: 0;
+}
+
+.tela-conta--extralarga .hero__titulo {
+  font-size: clamp(2rem, min(3.2vw, 7vh), 3.25rem);
 }
 
 /* ---------- Telas baixas: some o que é secundário ---------- */
@@ -1111,7 +1138,7 @@ code {
   }
 
   .tela-conta__hero {
-    --veu: linear-gradient(to bottom, rgb(5 8 13 / 0.1), rgb(5 8 13 / 0.9));
+    --veu: linear-gradient(to bottom, rgb(6 14 34 / 0.1), rgb(6 14 34 / 0.9));
     margin-inline: calc(-1 * var(--espaco-3));
     padding: clamp(0.875rem, 2.5vh, 1.5rem) var(--espaco-3);
     border-radius: 0;
@@ -1172,5 +1199,602 @@ code {
 
   .usuario__nome {
     display: none;
+  }
+}
+
+/* ---------- Passos 2 a 4 do cadastro ---------- */
+/* Cartões ilustrados (pé, posições e atributos): painel escuro, borda azul, rótulo "NOME SIGLA" sobre a imagem. */
+.ilustrados {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(0.5rem, 1.4vh, 0.875rem);
+}
+
+.ilustrado {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  font: inherit;
+  color: var(--fundo);
+  background: var(--superficie-escura);
+  border: 2px solid rgb(216 178 92 / 0.3);
+  border-radius: var(--raio);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+button.ilustrado {
+  cursor: pointer;
+}
+
+button.ilustrado:hover {
+  border-color: var(--moldura-dourada);
+}
+
+.ilustrado:focus-visible {
+  outline: 3px solid var(--azul);
+  outline-offset: 2px;
+}
+
+.ilustrado--principal,
+.ilustrado--secundaria {
+  border-color: var(--dourado);
+}
+
+.ilustrado--principal {
+  box-shadow: 0 0 0 3px rgb(216 178 92 / 0.4);
+}
+
+.ilustrado__figura {
+  position: relative;
+  display: block;
+}
+
+.ilustrado__imagem {
+  display: block;
+  width: 100%;
+  height: clamp(4.5rem, 15vh, 9.5rem);
+  object-fit: cover;
+}
+
+.ilustrado__rotulo {
+  position: absolute;
+  bottom: 0.4rem;
+  left: 50%;
+  translate: -50% 0;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  background: rgb(6 14 34 / 0.85);
+  border: 1px solid var(--moldura-dourada);
+  border-radius: var(--raio-pequeno);
+}
+
+.ilustrado__sigla {
+  color: var(--dourado);
+}
+
+.ilustrado__papel {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fundo-escuro);
+  background: var(--dourado);
+  border-radius: var(--raio-pequeno);
+}
+
+.ilustrado--secundaria .ilustrado__papel {
+  color: var(--roxo-texto);
+  background: var(--lilas-suave);
+}
+
+.escolha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+  min-height: 2.25rem;
+}
+
+.escolha__dica {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--texto-suave);
+}
+
+.acoes-do-passo {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: var(--espaco-3);
+}
+
+.pontos {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0;
+  color: var(--texto);
+}
+
+.pontos b {
+  font-size: 1.25rem;
+  color: var(--texto-forte);
+}
+
+.pontos .selo {
+  margin-left: auto;
+}
+
+/* Passo 3: título e pontos à esquerda, radar dos atributos à direita */
+.cabeca-com-radar {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-4);
+}
+
+.cabeca-com-radar__texto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--espaco-2);
+}
+
+.cabeca-com-radar .pontos {
+  flex-wrap: wrap;
+}
+
+.cabeca-com-radar .pontos .selo {
+  margin-left: 0;
+}
+
+.radar {
+  flex: none;
+  width: auto;
+  height: clamp(7rem, 22vh, 11rem);
+  background: var(--superficie-escura);
+  border-radius: var(--raio);
+}
+
+.radar__nivel,
+.radar__borda {
+  fill: none;
+  stroke: rgb(199 210 227 / 0.2);
+}
+
+.radar__borda {
+  fill: var(--fundo-escuro);
+  stroke: var(--moldura-dourada);
+}
+
+.radar__eixo {
+  stroke: rgb(199 210 227 / 0.15);
+}
+
+.radar__valores {
+  fill: rgb(78 142 246 / 0.35);
+  stroke: var(--azul-claro);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.radar__rotulo {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  fill: var(--texto-sobre-escuro);
+}
+
+.radar__valor {
+  fill: var(--dourado);
+}
+
+/* Pé dominante (passo 2): 3 cartões grandes; a imagem, mais alta, mostra a perna do chute e cresce com a janela. */
+.ilustrado--pe .ilustrado__imagem {
+  height: clamp(9rem, calc(100svh - 24rem), 22rem);
+  object-position: center 55%;
+}
+
+/* Nome em cima e a perna embaixo, para caber em cartões estreitos. */
+.ilustrado--pe .ilustrado__rotulo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: calc(100% - 0.75rem);
+  line-height: 1.25;
+}
+
+.ilustrado--pe .ilustrado__sigla {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: none;
+}
+
+/* No passo 3 a imagem é mais baixa, para caber o radar e os pontos sem rolar. */
+.ilustrado--atributo .ilustrado__imagem {
+  height: auto;
+  aspect-ratio: 382 / 228;
+  max-height: max(4rem, calc(100svh - 40rem));
+}
+
+/* 7 atributos: 4 por linha no PC */
+.ilustrados--atributos {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.ilustrados--atributos .ilustrado__rotulo {
+  padding-inline: 0.4rem;
+  font-size: 0.6875rem;
+}
+
+/* Pontos de um atributo, embaixo da imagem: − bolinhas valor + */
+.pontos-do-atributo {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: clamp(0.25rem, 0.8vh, 0.5rem) 0.25rem;
+  background: var(--fundo-escuro);
+}
+
+.pontos-do-atributo__botao {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  padding: 0;
+  font: inherit;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--fundo);
+  background: var(--azul);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.pontos-do-atributo__botao:hover {
+  background: var(--azul-escuro);
+}
+
+.pontos-do-atributo__botao:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.pontos-do-atributo__botao:focus-visible {
+  outline: 2px solid var(--azul-claro);
+  outline-offset: 2px;
+}
+
+/* Régua e valor juntos, no meio entre os botões: o valor fica logo depois da última bolinha. */
+.pontos-do-atributo__regua {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+}
+
+.pontos-do-atributo__bolinhas {
+  display: flex;
+  gap: 0.125rem;
+}
+
+.bolinha {
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 1.5px solid var(--azul-claro);
+  border-radius: 50%;
+}
+
+.bolinha--cheia {
+  background: var(--azul-claro);
+}
+
+.pontos-do-atributo__valor {
+  min-width: 1ch;
+  font-weight: 900;
+  color: var(--dourado);
+}
+
+@media (max-width: 30rem) {
+  .ilustrados {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ilustrado__imagem {
+    height: auto;
+    aspect-ratio: 382 / 228;
+  }
+
+  .ilustrado__rotulo {
+    font-size: 0.6875rem;
+  }
+
+  /* No celular os 3 pés ficam lado a lado, mais baixos. */
+  .ilustrados--pes {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .ilustrado--pe .ilustrado__imagem {
+    height: clamp(9rem, calc(100svh - 30rem), 14rem);
+    aspect-ratio: auto;
+  }
+
+  .ilustrado--pe .ilustrado__rotulo {
+    padding: 0.15rem 0.3rem;
+    font-size: 0.625rem;
+    letter-spacing: 0;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .ilustrado--pe .ilustrado__sigla {
+    font-size: 0.5625rem;
+  }
+
+  .cabeca-com-radar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .radar {
+    height: 11rem;
+    align-self: center;
+  }
+
+}
+
+/* ---------- Perfil: cartinha à esquerda, dados da conta em grade à direita ---------- */
+.perfil {
+  gap: clamp(0.625rem, 2vh, 1.25rem);
+}
+
+.perfil__cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+}
+
+.perfil__corpo {
+  display: grid;
+  grid-template-columns: minmax(14rem, 1fr) 1.1fr;
+  align-items: stretch;
+  gap: var(--espaco-4);
+}
+
+/* Cartinha: painel escuro com as listras do hero no alto, como a carta do jogador. */
+.cartinha {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(0.5rem, 1.6vh, 0.875rem);
+  margin: 0;
+  padding: clamp(0.875rem, 2.4vh, 1.25rem) var(--espaco-3);
+  color: var(--texto-sobre-escuro);
+  background:
+    linear-gradient(to bottom, rgb(13 29 66 / 0.35), var(--superficie-escura) 45%),
+    repeating-linear-gradient(90deg, var(--azul) 0 1.75rem, var(--azul-escuro) 1.75rem 3.5rem);
+  background-color: var(--superficie-escura);
+  border: 1px solid var(--moldura-dourada);
+  border-radius: var(--raio);
+}
+
+.cartinha__cabeca {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.125rem;
+  text-align: center;
+}
+
+.cartinha__nome {
+  font-family: var(--fonte-titulo);
+  font-size: clamp(1.25rem, 3.2vh, 1.625rem);
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  line-height: 1.1;
+  color: var(--fundo);
+  overflow-wrap: anywhere;
+}
+
+.cartinha__cidade {
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.cartinha__selos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.selo--principal {
+  color: var(--fundo-escuro);
+  background: var(--azul-claro);
+}
+
+.selo--pe {
+  color: var(--fundo-escuro);
+  background: var(--dourado);
+}
+
+.cartinha .radar {
+  width: 100%;
+  height: clamp(8rem, 26vh, 13rem);
+  background: none;
+}
+
+.cartinha__pontos {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Dados: rótulo e valor em duas colunas alinhadas, linhas separadas por traço claro. */
+.perfil__dados {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  align-content: center;
+  margin: 0;
+}
+
+.perfil__linha {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  column-gap: var(--espaco-3);
+  padding-block: clamp(0.4rem, 1.4vh, 0.7rem);
+  border-bottom: 1px dashed var(--borda);
+}
+
+.perfil__linha:last-child {
+  border-bottom: 0;
+}
+
+.perfil__linha dt {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+
+.perfil__linha dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0;
+  font-weight: 700;
+  color: var(--texto-forte);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 40rem) {
+  .perfil__corpo {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Notificações: canto inferior esquerdo ---------- */
+.notificacoes {
+  position: fixed;
+  z-index: 50;
+  left: var(--espaco-4);
+  bottom: var(--espaco-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-2);
+  width: min(26rem, calc(100vw - 2 * var(--espaco-3)));
+}
+
+.notificacao {
+  --cor: var(--verde-texto);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: 0.875rem 0.875rem 0.875rem 1rem;
+  color: var(--texto-forte);
+  background: var(--verde-fundo);
+  border: 1px solid var(--verde-borda);
+  border-bottom: 4px solid var(--cor);
+  border-radius: var(--raio-botao);
+  box-shadow: 0 12px 32px rgb(15 23 42 / 0.25);
+  animation: notificacao-entra 0.2s ease-out;
+}
+
+.notificacao--erro {
+  --cor: #dc2626;
+  background: #fef2f2;
+  border-color: #fca5a5;
+  border-bottom-color: var(--cor);
+}
+
+.notificacao__icone {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  background: var(--cor);
+  border-radius: 50%;
+}
+
+.notificacao svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.notificacao__icone svg {
+  color: var(--fundo);
+}
+
+.notificacao__texto {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.9375rem;
+  color: var(--texto);
+}
+
+.notificacao__texto strong {
+  font-weight: 800;
+  color: var(--texto-forte);
+}
+
+.notificacao__fechar {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  color: var(--texto-forte);
+  background: none;
+  border: 0;
+  border-radius: var(--raio-botao);
+  cursor: pointer;
+}
+
+.notificacao__fechar:hover,
+.notificacao__fechar:focus-visible {
+  background: rgb(15 23 42 / 0.08);
+  outline: none;
+}
+
+@keyframes notificacao-entra {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notificacao {
+    animation: none;
   }
 }

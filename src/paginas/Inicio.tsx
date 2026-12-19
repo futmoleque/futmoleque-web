@@ -1,6 +1,7 @@
 import { Link, Navigate } from 'react-router'
 import Hero from '../componentes/Hero.tsx'
-import { ROTA_DO_CADASTRO, usePerfil } from '../sessao/sessao.ts'
+import { passoPendente } from '../cadastro/passos.ts'
+import { usePerfil } from '../sessao/sessao.ts'
 import InicioDoJogador from './InicioDoJogador.tsx'
 
 const passos = [
@@ -18,7 +19,7 @@ export default function Inicio() {
   const perfil = usePerfil()
 
   if (perfil.isPending) return <p className="carregando">Carregando...</p>
-  if (perfil.data) return perfil.data.cadastroCompleto ? <InicioDoJogador /> : <Navigate to={ROTA_DO_CADASTRO} replace />
+  if (perfil.data) return perfil.data.cadastroCompleto ? <InicioDoJogador /> : <Navigate to={passoPendente(perfil.data)!} replace />
 
   return (
     <section className="hero inicio">

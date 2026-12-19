@@ -1,8 +1,9 @@
 /* Paleta, tipografia e medidas do FutMoleque (docs/identidade-visual.md).
    Use sempre as variáveis, nunca a cor direto. */
 :root {
-  --fundo-escuro: #05080d;
-  --superficie-escura: #0a1220;
+  /* Escuros em azul-marinho, como a referência do pé (docs/referencia-pe.webp). */
+  --fundo-escuro: #060e22;
+  --superficie-escura: #0d1d42;
   --azul: #1c64e7;
   --azul-escuro: #1d4ed8;
   --azul-claro: #4e8ef6;
@@ -18,6 +19,11 @@
   --amarelo: #fddf46;
   --lilas-suave: #f2e7ff;
 
+  /* Dourado: só sobre os escuros (títulos-chave, molduras finas, selos). Sobre o branco não tem contraste para texto. */
+  --dourado: #d8b25c;
+  --dourado-claro: #f0d58e;
+  --moldura-dourada: rgb(216 178 92 / 0.55);
+
   /* Apoio das caixas de aviso e dos selos */
   --verde-fundo: #ecfdf3;
   --verde-borda: #86efac;
@@ -29,8 +35,10 @@
   --roxo-texto: #6b21a8;
 
   --fonte: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Títulos: sans geométrica pesada, em maiúsculas. */
+  --fonte-titulo: 'Montserrat Variable', var(--fonte);
   --fonte-mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
-  --tracking-titulo: -0.03em;
+  --tracking-titulo: -0.01em;
   --tracking-rotulo: 0.12em;
 
   --espaco-1: 0.25rem;

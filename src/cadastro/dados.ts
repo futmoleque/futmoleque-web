@@ -7,12 +7,6 @@ export type DadosPessoais = components['schemas']['DadosPessoais']
 export const IDADE_MINIMA = 18
 const IDADE_MAXIMA = 120
 
-export const PES = [
-  { valor: 'direito', rotulo: 'Direito' },
-  { valor: 'esquerdo', rotulo: 'Esquerdo' },
-  { valor: 'ambidestro', rotulo: 'Ambidestro' },
-] as const
-
 const soDigitos = (texto: string) => texto.replace(/\D/g, '')
 
 /** "20051995" ou "20/05/1995" vira "20/05/1995" enquanto a pessoa digita. */
@@ -85,7 +79,6 @@ export function esquemaDosDados(hoje = new Date()) {
       .refine((d) => /^[1-9]{2}9\d{8}$/.test(d), 'Celular inválido: use o DDD e os 9 dígitos.'),
     uf: obrigatorio('Escolha a UF.').length(2, 'Escolha a UF.'),
     cidadeId: obrigatorio('Escolha a cidade.').regex(/^\d+$/, 'Escolha a cidade.').transform(Number),
-    peDominante: z.enum(['direito', 'esquerdo', 'ambidestro'], { error: 'Escolha o pé dominante.' }),
   }) satisfies z.ZodType<DadosPessoais, unknown>
 }
 
