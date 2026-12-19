@@ -20,7 +20,7 @@ type Props = {
   acoes?: AcaoDoMenu[]
 }
 
-/** Linha de um jogador no jogo ou no mensal: inicial, nome, posição, selos e, para admin, a chave e o menu ⋮. */
+/** Linha de um jogador no jogo ou no mensal: inicial, nome, posição e selos embaixo do nome e, para admin, a chave e o menu ⋮. */
 export default function LinhaDoJogador({ nome, posicao, prefixo = '', organizador, administrador, selo, chave, acoes = [] }: Props) {
   const [confirmando, setConfirmando] = useState<AcaoDoMenu | null>(null)
 
@@ -36,9 +36,11 @@ export default function LinhaDoJogador({ nome, posicao, prefixo = '', organizado
           {prefixo}
           {nome}
         </strong>
-        <small>{rotuloDaPosicao(posicao)}</small>
+        <span className="jogador-no-jogo__detalhe">
+          <small>{rotuloDaPosicao(posicao)}</small>
+          <SelosDoJogador organizador={organizador} administrador={administrador} selo={selo} />
+        </span>
       </div>
-      <SelosDoJogador organizador={organizador} administrador={administrador} selo={selo} />
       {(chave || acoes.length > 0) && (
         <div className="jogador-no-jogo__controles">
           {chave && <Chave ligada={chave.ligada} rotulo={`Presença de ${nome}`} aoTrocar={chave.aoTrocar} ocupada={chave.ocupada} />}
