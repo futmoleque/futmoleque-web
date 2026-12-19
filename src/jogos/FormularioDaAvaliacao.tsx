@@ -64,7 +64,7 @@ export default function FormularioDaAvaliacao({ jogoId, avaliacao }: Props) {
             <span className="eyebrow">De 1 a 5 estrelas</span>
             <h2 id="titulo-avaliar-jogadores">Avalie os jogadores</h2>
           </div>
-          <Progresso feitos={feitos} total={outros.length} />
+          <Progresso feitos={feitos} total={outros.length} enviada={avaliacao.jaAvaliei} />
         </div>
         {outros.length ? (
           <ul className="avaliar-jogadores__lista">
@@ -82,7 +82,7 @@ export default function FormularioDaAvaliacao({ jogoId, avaliacao }: Props) {
             </p>
           )}
           <button type="submit" className="botao botao--dourado" disabled={enviar.isPending}>
-            {enviar.isPending ? 'Enviando...' : 'Enviar avaliação'}
+            {enviar.isPending ? 'Enviando...' : avaliacao.jaAvaliei ? 'Reenviar avaliação' : 'Enviar avaliação'}
           </button>
         </footer>
       </section>
@@ -90,9 +90,8 @@ export default function FormularioDaAvaliacao({ jogoId, avaliacao }: Props) {
   )
 }
 
-/** "3 de 5 avaliados" com a barra; com todos, o selo "Avaliou". */
-function Progresso({ feitos, total }: { feitos: number; total: number }) {
-  const completo = total > 0 && feitos === total
+/** "3 de 5 avaliados" com a barra; o selo "Avaliou" só depois de enviar (é o que a API guarda, não o formulário). */
+function Progresso({ feitos, total, enviada }: { feitos: number; total: number; enviada: boolean }) {
   return (
     <div className="progresso-da-avaliacao">
       <p>
@@ -100,7 +99,7 @@ function Progresso({ feitos, total }: { feitos: number; total: number }) {
           {feitos} de {total}
         </strong>{' '}
         avaliados
-        {completo && <span className="selo selo--verde">Avaliou</span>}
+        {enviada && <span className="selo selo--verde">Avaliou</span>}
       </p>
       <span className="progresso-da-avaliacao__barra" aria-hidden="true">
         <span style={{ width: `${total ? (feitos / total) * 100 : 100}%` }} />

@@ -111,7 +111,7 @@ describe('avaliação do jogo', () => {
     expect(prazo.textContent).toContain('faltam 23 h 30 min')
   })
 
-  it('envia as estatísticas e as notas no corpo certo e marca "Avaliou"', async () => {
+  it('envia as estatísticas e as notas no corpo certo; "Avaliou" só depois de enviar', async () => {
     const pedidos = abrirJogo(jogo, { [`PUT ${rotaDoJogo}/avaliacao`]: { status: 200, corpo: { ...avaliacao, jaAvaliei: true } } })
     await screen.findByRole('form', { name: 'Sua avaliação' })
 
@@ -119,7 +119,7 @@ describe('avaliação do jogo', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Minhas defesas: mais 1' }))
     fireEvent.click(within(estrelasDe('Caio')).getByRole('radio', { name: '5 estrelas' }))
     expect(screen.getByText('2 de 2')).toBeDefined()
-    expect(screen.getByText('Avaliou')).toBeDefined()
+    expect(screen.queryByText('Avaliou')).toBeNull()
     clicar('Enviar avaliação')
 
     await waitFor(() => expect(pedidos.some((pedido) => pedido.method === 'PUT')).toBe(true))
@@ -133,6 +133,14 @@ describe('avaliação do jogo', () => {
       ],
     })
     expect(await screen.findByText('Avaliação enviada')).toBeDefined()
+  })
+
+  it('quem já avaliou vê o selo "Avaliou" e pode reenviar', async () => {
+    abrirJogo(jogo, { [`GET ${rotaDoJogo}/avaliacao`]: { status: 200, corpo: { ...avaliacao, jaAvaliei: true } } })
+    await screen.findByRole('form', { name: 'Sua avaliação' })
+
+    expect(screen.getByText('Avaliou')).toBeDefined()
+    expect(screen.getByRole('button', { name: 'Reenviar avaliação' })).toBeDefined()
   })
 
   it('as estrelas mudam pelo teclado: setas, Home e End, com o foco junto', async () => {
