@@ -57,10 +57,12 @@ export default function EscolherAdmins({ candidatos, salvar, ajuda, aoFechar }: 
             <label className="escolher-admins__linha">
               <input
                 type="checkbox"
+                className="escolher-admins__marcar"
                 checked={pessoa.organizador || marcados.has(pessoa.id)}
                 disabled={pessoa.organizador}
                 onChange={(evento) => marcar(pessoa.id, evento.target.checked)}
               />
+              <span className="escolher-admins__caixa" aria-hidden="true" />
               <span className="escolher-admins__nome">
                 <strong>{pessoa.nome}</strong>
                 <small>{rotuloDaPosicao(pessoa.posicao)}</small>
