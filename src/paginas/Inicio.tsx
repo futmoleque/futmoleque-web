@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import Hero from '../componentes/Hero.tsx'
 import { usePerfil } from '../sessao/sessao.ts'
+import InicioDoJogador from './InicioDoJogador.tsx'
 
 const passos = [
   { selo: 'Grupo', titulo: 'Monte o grupo', texto: 'Crie o grupo e mande o código de convite.' },
@@ -9,9 +10,15 @@ const passos = [
   { selo: 'Votação', titulo: 'Eleja o melhor', texto: 'Votação de 24 h e ranking do grupo.' },
 ]
 
-/** Início em uma tela só: hero à esquerda e o painel "Como funciona" à direita (embaixo no celular). */
+/**
+ * Logado: o início do jogador. Sem sessão: a apresentação em uma tela só, com o hero à esquerda
+ * e o painel "Como funciona" à direita (embaixo no celular).
+ */
 export default function Inicio() {
-  const logado = Boolean(usePerfil().data)
+  const perfil = usePerfil()
+
+  if (perfil.isPending) return <p className="carregando">Carregando...</p>
+  if (perfil.data) return <InicioDoJogador />
 
   return (
     <section className="hero inicio">
@@ -30,20 +37,14 @@ export default function Inicio() {
             </>
           }
           acoes={
-            logado ? (
-              <Link to="/perfil" className="botao">
-                Abrir meu perfil
+            <>
+              <Link to="/cadastro" className="botao">
+                Criar conta grátis
               </Link>
-            ) : (
-              <>
-                <Link to="/cadastro" className="botao">
-                  Criar conta grátis
-                </Link>
-                <Link to="/entrar" className="botao botao--contorno">
-                  Já tenho conta
-                </Link>
-              </>
-            )
+              <Link to="/entrar" className="botao botao--contorno">
+                Já tenho conta
+              </Link>
+            </>
           }
           metadados={[
             ['Grupo', 'por código'],

@@ -1,20 +1,12 @@
-import { useNavigate } from 'react-router'
 import Formulario, { Aviso, Campo, Dado } from '../componentes/Formulario.tsx'
 import TelaDeConta from '../componentes/TelaDeConta.tsx'
-import { useAtualizarPerfil, usePerfil, useSair } from '../sessao/sessao.ts'
+import { useAtualizarPerfil, usePerfil } from '../sessao/sessao.ts'
 
-/** Só abre com sessão (RotaProtegida). */
+/** Só abre com sessão (RotaProtegida). Sair fica no menu do usuário, no topo. */
 export default function Perfil() {
   const perfil = usePerfil().data!
   const atualizar = useAtualizarPerfil()
-  const sair = useSair()
-  const navegar = useNavigate()
   const primeiroNome = perfil.nome.split(' ')[0]
-
-  function sairDaConta() {
-    sair()
-    navegar('/entrar', { replace: true })
-  }
 
   const hero = {
     pilula: 'Meu perfil',
@@ -43,11 +35,6 @@ export default function Perfil() {
         enviando={atualizar.isPending}
         erro={atualizar.error}
         aoEnviar={(dados) => atualizar.mutate(dados.nome)}
-        rodape={
-          <button type="button" className="botao botao--secundario botao--largo" onClick={sairDaConta}>
-            Sair
-          </button>
-        }
       >
         <Dado rotulo="E-mail">
           {perfil.email} <span className="selo selo--verde">Confirmado</span>

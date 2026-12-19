@@ -9,7 +9,7 @@ export default function Entrar() {
   const perfil = usePerfil()
   const entrar = useEntrar()
   const navegar = useNavigate()
-  const destino = (useLocation().state as { de?: string } | null)?.de ?? '/perfil'
+  const destino = (useLocation().state as { de?: string } | null)?.de ?? '/'
   const naoConfirmado = entrar.error instanceof ErroDaApi && entrar.error.status === 403
 
   if (perfil.data) return <Navigate to={destino} replace />

@@ -364,6 +364,7 @@ code {
   display: flex;
   flex-direction: column;
   flex: 1;
+  min-width: 0;
   min-height: 0;
   overflow-y: auto;
 }
@@ -378,12 +379,57 @@ code {
   border-bottom: 1px solid rgb(199 210 227 / 0.1);
 }
 
+/* De ponta a ponta: a marca no canto esquerdo e o menu no direito. */
 .topo__barra {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--espaco-3);
   height: clamp(3.75rem, 8.5vh, 5rem);
+  padding-inline: var(--espaco-4);
+}
+
+/* Meio da janela: o menu lateral (área logada, quando tiver itens) e a página. */
+.corpo {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.lateral {
+  flex: none;
+  width: var(--largura-lateral);
+  padding: var(--espaco-3) var(--espaco-2);
+  overflow-y: auto;
+  background: var(--fundo-escuro);
+  border-right: 1px solid rgb(199 210 227 / 0.1);
+}
+
+.lateral__lista {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lateral__link {
+  display: block;
+  padding: 0.625rem var(--espaco-2);
+  font-weight: 600;
+  color: var(--texto-sobre-escuro);
+  border-radius: var(--raio-botao);
+}
+
+.lateral__link:hover,
+.lateral__link.active {
+  color: var(--fundo);
+  text-decoration: none;
+  background: var(--superficie-escura);
+}
+
+.lateral__link.active {
+  box-shadow: inset 3px 0 0 var(--azul-claro);
 }
 
 .marca {
@@ -425,10 +471,118 @@ code {
   text-decoration: none;
 }
 
-.menu__perfil {
+/* Menu do usuário: nome no topo e, ao clicar, um cartão com Meu perfil e Sair. */
+.usuario {
+  position: relative;
+}
+
+.usuario__botao {
   display: inline-flex;
   align-items: center;
   gap: var(--espaco-2);
+  padding: 0.375rem 0.625rem 0.375rem 0.375rem;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--texto-sobre-escuro);
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.usuario__botao:hover,
+.usuario__botao[aria-expanded='true'] {
+  color: var(--fundo);
+  background: var(--superficie-escura);
+  border-color: rgb(199 210 227 / 0.15);
+}
+
+.usuario__nome {
+  max-width: 16rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.usuario__seta {
+  width: 0.4rem;
+  height: 0.4rem;
+  margin: -0.2rem 0.125rem 0 0;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 0.15s, margin 0.15s;
+}
+
+.usuario__botao[aria-expanded='true'] .usuario__seta {
+  margin-top: 0.2rem;
+  transform: rotate(-135deg);
+}
+
+.usuario__menu {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 10;
+  min-width: 15rem;
+  max-width: calc(100vw - 2 * var(--espaco-3));
+  overflow: hidden;
+  background: var(--fundo);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  box-shadow: 0 1rem 2.5rem rgb(5 8 13 / 0.35);
+}
+
+.usuario__cabecalho {
+  display: grid;
+  gap: 0.125rem;
+  padding: var(--espaco-2) var(--espaco-3);
+  background: var(--fundo-suave);
+  border-bottom: 1px dashed var(--borda);
+}
+
+.usuario__cabecalho strong {
+  color: var(--texto-forte);
+}
+
+.usuario__cabecalho span {
+  overflow: hidden;
+  font-size: 0.8125rem;
+  color: var(--texto-suave);
+  text-overflow: ellipsis;
+}
+
+.usuario__itens {
+  margin: 0;
+  padding: 0.375rem;
+  list-style: none;
+}
+
+.usuario__item {
+  display: block;
+  width: 100%;
+  padding: 0.625rem 0.75rem;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--texto-forte);
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--raio-botao);
+}
+
+.usuario__item:hover {
+  color: var(--azul-escuro);
+  text-decoration: none;
+  background: var(--azul-suave);
+}
+
+.usuario__item--sair {
+  color: var(--texto);
 }
 
 .avatar {
@@ -455,6 +609,7 @@ code {
   justify-content: space-between;
   gap: var(--espaco-2);
   padding-block: clamp(0.5rem, 1.5vh, 0.875rem);
+  padding-inline: var(--espaco-4);
   border-top: 1px dashed var(--borda);
 }
 
@@ -559,6 +714,20 @@ code {
   margin: 0;
   font-weight: 800;
   color: var(--fundo);
+}
+
+/* ---------- Início do jogador (logado): só a saudação, no hero ---------- */
+.ola {
+  display: flex;
+}
+
+.ola__corpo {
+  display: flex;
+  align-items: center;
+}
+
+.ola__titulo {
+  font-size: clamp(2.5rem, min(9vw, 12vh), 6.5rem);
 }
 
 /* ---------- Início: hero e painel "Como funciona" lado a lado ---------- */
@@ -692,8 +861,15 @@ code {
 
 /* ---------- Celular e tablet em pé ---------- */
 @media (max-width: 52rem) {
-  .conteudo {
+  .conteudo,
+  .topo__barra,
+  .rodape__barra {
     padding-inline: var(--espaco-3);
+  }
+
+  /* No celular o menu lateral vira gaveta quando tiver itens; até lá, fica escondido. */
+  .lateral {
+    display: none;
   }
 
   .marca {
@@ -808,7 +984,7 @@ code {
     gap: var(--espaco-2);
   }
 
-  .menu__nome {
+  .usuario__nome {
     display: none;
   }
 }

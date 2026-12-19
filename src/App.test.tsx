@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest'
 import { abrir } from './testes/apoio.tsx'
 
 describe('App', () => {
-  it('mostra a página inicial dentro do layout', () => {
+  it('mostra a página inicial dentro do layout', async () => {
     abrir('/')
     expect(screen.getByRole('link', { name: 'FutMoleque' })).toBeDefined()
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('pelada')
+    expect((await screen.findByRole('heading', { level: 1 })).textContent).toContain('pelada')
   })
 
   it('mostra a página de rota não encontrada', () => {
