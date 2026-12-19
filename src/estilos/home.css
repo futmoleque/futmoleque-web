@@ -307,11 +307,15 @@
   width: 100%;
 }
 
-/* Direita: Mensais e Avulsos lado a lado e as Próximas peladas na largura toda (só a lista rola). */
+/*
+ * Direita: Mensais e Avulsos lado a lado e as Próximas peladas na largura toda (só as listas rolam).
+ * A primeira linha cresce: sem pelada, Mensais e Avulsos em cima e o vazio compacto das Próximas embaixo;
+ * com pelada (home__jogos--peladas-primeiro), as Próximas em cima e Mensais e Avulsos embaixo.
+ */
 .home__jogos {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
   gap: inherit;
   min-height: 0;
 }
@@ -426,8 +430,37 @@
   transform: translateY(-50%);
 }
 
-.secao-da-home--proximas .estado-da-lista--vazia {
+.secao-da-home--proximas .estado-da-lista--vazia,
+.home__jogos .estado-da-lista--vazia {
   flex: 1;
+}
+
+/* Vazio compacto (Próximas peladas na home): o ícone e o texto numa linha, alinhados no meio. */
+.estado-da-lista--compacta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.875rem;
+  background: rgb(4 10 26 / 0.45);
+  border: 1px dashed var(--borda);
+  border-radius: var(--raio);
+}
+
+.estado-da-lista--compacta p {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--texto);
+}
+
+.estado-da-lista--compacta .estado-da-lista__marca {
+  position: static;
+  transform: none;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  color: var(--dourado);
+  opacity: 0.6;
 }
 
 /* Próximas peladas: uma linha por jogo. */

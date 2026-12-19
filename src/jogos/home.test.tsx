@@ -1,12 +1,16 @@
 import { screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { abrir, simularApi } from '../testes/apoio.tsx'
-import { avulso, jogoDoMensal, logar, mensalResumo, perfilCompleto } from '../testes/jogos.ts'
+import { avulso, congelarRelogio, jogoDoMensal, logar, mensalResumo, perfilCompleto } from '../testes/jogos.ts'
 import { dataEHora, rotuloDaDuracao, seloDaPresenca, todoDia } from './formato.ts'
 
 const perfil = { 'GET /contas/perfil': { status: 200, corpo: perfilCompleto } }
 
+const titulosDasSecoes = () => screen.getAllByRole('heading', { level: 2 }).map((titulo) => titulo.textContent)
+
 describe('home do jogador', () => {
+  beforeEach(() => congelarRelogio())
+
   it('com as rotas de jogos ainda em 501, mostra os estados vazios', async () => {
     logar()
     simularApi({ ...perfil, 'GET /mensais': { status: 501 }, 'GET /jogos/proximos': { status: 501 } })
@@ -35,6 +39,36 @@ describe('home do jogador', () => {
     expect(within(proximas).getByText('Confirmado · 14/14 jogadores')).toBeDefined()
     expect(within(proximas).getByText('Na espera (2º)')).toBeDefined()
     expect(within(proximas).getAllByRole('link', { name: 'Ver detalhes da pelada' })[0].getAttribute('href')).toBe(`/jogos/${jogoDoMensal.id}`)
+  })
+
+  it('com alguma pelada, as Próximas peladas vêm antes de Mensais e Avulsos', async () => {
+    logar()
+    simularApi({ ...perfil, 'GET /mensais': { status: 200, corpo: [mensalResumo] }, 'GET /jogos/proximos': { status: 200, corpo: [jogoDoMensal] } })
+    abrir('/')
+
+    await screen.findByText('Domingo, 20/12 · 09:00')
+    expect(titulosDasSecoes()).toEqual(['Próximas peladas', 'Mensais', 'Avulsos'])
+  })
+
+  it('sem pelada, as Próximas peladas ficam embaixo, com o vazio compacto', async () => {
+    logar()
+    simularApi({ ...perfil, 'GET /mensais': { status: 200, corpo: [] }, 'GET /jogos/proximos': { status: 200, corpo: [] } })
+    abrir('/')
+
+    const vazio = (await screen.findByText(/Nenhuma pelada marcada/)).parentElement!
+    expect(titulosDasSecoes()).toEqual(['Mensais', 'Avulsos', 'Próximas peladas'])
+    expect(vazio.className).toContain('estado-da-lista--compacta')
+  })
+
+  it('no dia do jogo, a próxima pelada mostra quanto falta e, ao vivo, o cronômetro', async () => {
+    congelarRelogio('2026-12-20T08:35:00-03:00')
+    logar()
+    simularApi({ ...perfil, 'GET /mensais': { status: 200, corpo: [] }, 'GET /jogos/proximos': { status: 200, corpo: [jogoDoMensal, { ...avulso, inicio: '2026-12-20T07:30:00-03:00', fim: '2026-12-20T09:00:00-03:00' }] } })
+    abrir('/')
+
+    const proximas = await screen.findByRole('region', { name: 'Próximas peladas' })
+    expect(await within(proximas).findByText('Começa em 25 min')).toBeDefined()
+    expect(within(proximas).getByRole('timer', { name: 'Tempo de jogo' }).textContent).toBe('AO VIVO65:00')
   })
 
   it('com a API fora do ar, mostra um erro amigável', async () => {
