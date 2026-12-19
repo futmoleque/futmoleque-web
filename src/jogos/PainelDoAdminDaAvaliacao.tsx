@@ -105,7 +105,8 @@ function AcaoComConfirmacao({ rotulo, pergunta, confirmar, acao, erros, aoConclu
     })
 
   return (
-    <div className="aviso aviso--erro confirmar-cancelamento" role="group" aria-label={`Confirmar: ${rotulo}`}>
+    // Em telas baixas o painel rola por dentro: a pergunta aparece inteira, com os botões.
+    <div className="aviso aviso--erro confirmar-cancelamento" role="group" aria-label={`Confirmar: ${rotulo}`} ref={(caixa) => caixa?.scrollIntoView?.({ block: 'nearest' })}>
       <p>{pergunta}</p>
       {acao.isError && acao.error && <p role="alert">{mensagemDoErro(acao.error, erros)}</p>}
       <div className="acoes-do-admin">

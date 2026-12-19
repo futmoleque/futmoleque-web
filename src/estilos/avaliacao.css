@@ -106,9 +106,11 @@
   grid-column: 1;
   grid-row: 2;
   min-height: 0;
+  overflow-y: auto;
 }
 
-/* Só o andamento rola: em telas baixas os botões Encerrar e Publicar seguem à vista embaixo. */
+/* Só o andamento rola: em telas baixas os botões Encerrar e Publicar seguem à vista embaixo
+   (com a confirmação aberta, o andamento some e o painel todo rola). */
 .painel-da-avaliacao__andamento {
   display: flex;
   flex: 1;
