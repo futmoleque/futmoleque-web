@@ -19,10 +19,37 @@ describe('contas', () => {
 
     preencher('E-mail', 'ana@exemplo.com')
     preencher(/^Senha/, 'senha123')
+    preencher('Confirmar senha', 'senha123')
     clicar('Criar conta')
 
     expect(await screen.findByRole('heading', { name: 'Confirme seu e-mail' })).toBeDefined()
     expect(await pedidos[0].json()).toEqual({ email: 'ana@exemplo.com', senha: 'senha123' })
+  })
+
+  it('não cadastra com a confirmação diferente da senha', async () => {
+    const pedidos = simularApi({ 'POST /contas/cadastro': { status: 202 } })
+    abrir('/cadastro')
+
+    preencher('E-mail', 'ana@exemplo.com')
+    preencher(/^Senha/, 'senha123')
+    preencher('Confirmar senha', 'senha124')
+    clicar('Criar conta')
+
+    expect((await screen.findByText('As senhas não são iguais.')).id).toBe('confirmarSenha-erro')
+    expect(screen.getByLabelText('Confirmar senha').getAttribute('aria-invalid')).toBe('true')
+    expect(pedidos).toHaveLength(0)
+  })
+
+  it('mostra e esconde a senha digitada no login', () => {
+    abrir('/entrar')
+    const senha = screen.getByLabelText('Senha')
+    expect(senha.getAttribute('type')).toBe('password')
+
+    clicar('Mostrar senha')
+    expect(senha.getAttribute('type')).toBe('text')
+
+    clicar('Esconder senha')
+    expect(senha.getAttribute('type')).toBe('password')
   })
 
   it('confirma o e-mail com os dados do link', async () => {
