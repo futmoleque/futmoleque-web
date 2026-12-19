@@ -71,6 +71,17 @@ describe('home do jogador', () => {
     expect(within(proximas).getByRole('timer', { name: 'Tempo de jogo' }).textContent).toBe('AO VIVO65:00')
   })
 
+  it('o topo não tem busca, sino nem engrenagem; fica o nome com o menu', async () => {
+    logar()
+    simularApi({ ...perfil, 'GET /mensais': { status: 200, corpo: [] }, 'GET /jogos/proximos': { status: 200, corpo: [] } })
+    abrir('/')
+
+    expect(await screen.findByRole('button', { name: 'Ana' })).toBeDefined()
+    expect(screen.queryByLabelText('Buscar (em breve)')).toBeNull()
+    expect(screen.queryByLabelText('Avisos (em breve)')).toBeNull()
+    expect(screen.queryByLabelText('Configurações do perfil')).toBeNull()
+  })
+
   it('com a API fora do ar, mostra um erro amigável', async () => {
     logar()
     simularApi({ ...perfil, 'GET /mensais': { status: 500 }, 'GET /jogos/proximos': { status: 500 } })

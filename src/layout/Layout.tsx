@@ -2,7 +2,6 @@ import { Link, NavLink, Outlet } from 'react-router'
 import { usePerfil } from '../sessao/sessao.ts'
 import Escudo from '../componentes/Escudo.tsx'
 import AbasDosJogos from './AbasDosJogos.tsx'
-import AcoesDoTopo from './AcoesDoTopo.tsx'
 import BarraInferior from './BarraInferior.tsx'
 import MenuDoUsuario from './MenuDoUsuario.tsx'
 import { itensDoMenuLateral } from './itensDoMenuLateral.ts'
@@ -11,7 +10,7 @@ import MenuLateral from './MenuLateral.tsx'
 /**
  * Topo de ponta a ponta: escudo e marca no canto esquerdo (levam ao início) e, no direito,
  * o menu do usuário (logado) ou Entrar e Criar conta. Com o cadastro completo, o topo ganha as abas
- * no centro (PC) e busca, avisos e configurações à direita, e o celular ganha a barra de baixo.
+ * no centro (PC) e o celular ganha a barra de baixo.
  * Abaixo do escudo fica o menu lateral da área logada, que só aparece quando tiver itens.
  */
 export default function Layout() {
@@ -31,7 +30,6 @@ export default function Layout() {
           {perfil ? (
             <div className="topo__direita">
               <MenuDoUsuario perfil={perfil} />
-              {completo && <AcoesDoTopo />}
             </div>
           ) : (
             <MenuPublico />

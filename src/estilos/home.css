@@ -20,7 +20,7 @@
   height: 0.875rem;
 }
 
-/* Topo: a marca, as abas no centro (PC) e, à direita, o usuário e os ícones. */
+/* Topo: a marca, as abas no centro (PC) e, à direita, o usuário (apelido, selo e avatar com o menu). */
 .topo__direita {
   display: flex;
   align-items: center;
@@ -35,50 +35,6 @@
 .usuario__selo .icone {
   width: 1.125rem;
   height: 1.125rem;
-}
-
-.acoes-do-topo {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-}
-
-.icone-botao {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 2.375rem;
-  height: 2.375rem;
-  color: var(--texto-sobre-escuro);
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 50%;
-  cursor: pointer;
-}
-
-.icone-botao:hover:not(:disabled) {
-  color: var(--branco);
-  text-decoration: none;
-  background: var(--superficie-escura);
-  border-color: var(--borda);
-}
-
-.icone-botao:disabled {
-  cursor: default;
-  opacity: 0.7;
-}
-
-/* Ponto vermelho de aviso no sino. */
-.icone-botao--aviso::after {
-  content: '';
-  position: absolute;
-  top: 0.45rem;
-  right: 0.5rem;
-  width: 0.5rem;
-  height: 0.5rem;
-  background: #ef4444;
-  border: 2px solid var(--fundo-escuro);
-  border-radius: 50%;
 }
 
 .abas {
@@ -587,7 +543,6 @@
 /* ---------- Celular: faixa do jogador, abas na home, seções empilhadas e barra de baixo ---------- */
 @media (max-width: 52rem) {
   .abas--topo,
-  .acoes-do-topo__configuracoes,
   .usuario__selo,
   .layout--jogador .rodape {
     display: none;
