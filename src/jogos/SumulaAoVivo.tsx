@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import Icone from '../componentes/Icone.tsx'
 import { useEstatisticas, useLancarEstatisticas, type Jogo } from './api.ts'
+import Contador from './Contador.tsx'
 import CronometroDaPartida from './CronometroDaPartida.tsx'
 import { rotuloDaPosicao, separarJogadores } from './detalhes.ts'
 import EncerrarPartida from './EncerrarPartida.tsx'
 import EstadoDaLista from './EstadoDaLista.tsx'
 import { ConvidarNoJogo } from './JogadoresDoJogo.tsx'
-import { ESTATISTICAS, limitar, linhasDaSumula, MAXIMO, mensagemDaSumula, MINIMO, valoresDe, type ChaveDaEstatistica, type LinhaDaSumula } from './sumula.ts'
+import { ESTATISTICAS, limitar, linhasDaSumula, mensagemDaSumula, valoresDe, type ChaveDaEstatistica, type LinhaDaSumula } from './sumula.ts'
 import TotaisDoJogo from './TotaisDoJogo.tsx'
 
 type Props = {
@@ -72,24 +73,15 @@ function LinhaDaSumulaAoVivo({ linha, aoMudar }: PropsDaLinha) {
         <strong>{linha.nome}</strong>
         <small>{rotuloDaPosicao(linha.posicao)}</small>
       </div>
-      {ESTATISTICAS.map((estatistica) => {
-        const valor = linha[estatistica.chave]
-        const rotulo = `${estatistica.titulo} de ${linha.nome}`
-        return (
-          <div key={estatistica.chave} className="contador" role="group" aria-label={rotulo}>
-            <span className="contador__rotulo">{estatistica.titulo}</span>
-            <button type="button" className="contador__botao" aria-label={`${rotulo}: menos 1`} disabled={valor <= MINIMO} onClick={() => aoMudar(estatistica.chave, -1)}>
-              −
-            </button>
-            <output className="contador__valor" aria-label={rotulo}>
-              {valor}
-            </output>
-            <button type="button" className="contador__botao contador__botao--mais" aria-label={`${rotulo}: mais 1`} disabled={valor >= MAXIMO} onClick={() => aoMudar(estatistica.chave, 1)}>
-              +
-            </button>
-          </div>
-        )
-      })}
+      {ESTATISTICAS.map((estatistica) => (
+        <Contador
+          key={estatistica.chave}
+          titulo={estatistica.titulo}
+          rotulo={`${estatistica.titulo} de ${linha.nome}`}
+          valor={linha[estatistica.chave]}
+          aoMudar={(passo) => aoMudar(estatistica.chave, passo)}
+        />
+      ))}
     </li>
   )
 }
