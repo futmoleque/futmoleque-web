@@ -968,8 +968,30 @@ code {
   text-align: center;
 }
 
+/* Cartinha e, ao lado, os atributos; no celular os atributos descem. */
+.ola__jogador {
+  display: grid;
+  grid-template-columns: auto minmax(0, 26rem);
+  align-items: center;
+  gap: clamp(1rem, 3vw, 3rem);
+  width: 100%;
+  max-width: 56rem;
+  justify-content: center;
+}
+
 .ola .cartinha {
   --largura-da-cartinha: clamp(11rem, min(42vh, 80vw), 20rem);
+}
+
+@media (max-width: 40rem) {
+  .ola__jogador {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .ola__jogador .perfil__painel {
+    width: 100%;
+  }
 }
 
 /* ---------- Início: hero e painel "Como funciona" lado a lado ---------- */

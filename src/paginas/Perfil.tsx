@@ -1,10 +1,9 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { nomeDeExibicao, type Perfil as PerfilDaApi } from '../api/cliente.ts'
-import { PES, POSICOES, SOMA_MAXIMA, textoDoBonus, TOTAL_MAXIMO, type ChaveDoAtributo } from '../cadastro/passos.ts'
-import RadarDeAtributos from '../cadastro/RadarDeAtributos.tsx'
+import { PES, POSICOES } from '../cadastro/passos.ts'
 import CartinhaDoJogador from '../cartinha/CartinhaDoJogador.tsx'
-import { pontosDos } from '../cartinha/notas.ts'
+import PainelDeAtributos from '../cartinha/PainelDeAtributos.tsx'
 import { usePerfilLogado } from '../sessao/sessao.ts'
 
 /**
@@ -68,36 +67,6 @@ function Dado({ rotulo, largo, children }: { rotulo: string; largo?: boolean; ch
       <dt>{rotulo}</dt>
       <dd>{children}</dd>
     </div>
-  )
-}
-
-function PainelDeAtributos({ perfil }: { perfil: PerfilDaApi }) {
-  const posicao = perfil.posicoes?.principal
-  const atributos = pontosDos(perfil.atributos, posicao)
-  const totais = Object.fromEntries(atributos.map(({ chave, total }) => [chave, total])) as Record<ChaveDoAtributo, number>
-  const usados = atributos.reduce((soma, { pontos }) => soma + pontos, 0)
-  return (
-    <section className="cartao perfil__painel" aria-labelledby="titulo-seus-atributos">
-      <div className="cartao__cabeca">
-        <h2 id="titulo-seus-atributos">Seus atributos</h2>
-        <span className="perfil__legenda">
-          {usados} de {SOMA_MAXIMA} pontos distribuídos{textoDoBonus(posicao) && ` · bônus de ${posicao}: ${textoDoBonus(posicao)}`}
-        </span>
-      </div>
-      <RadarDeAtributos valores={totais} />
-      <ul className="perfil__barras">
-        {atributos.map(({ chave, sigla, rotulo, pontos, bonus, total }) => (
-          <li key={chave} title={rotulo}>
-            <span>{sigla}</span>
-            <b>
-              {pontos}
-              {bonus > 0 && <em>+{bonus}</em>}
-            </b>
-            <meter min={0} max={TOTAL_MAXIMO} value={total} aria-label={`${rotulo}: ${total} de ${TOTAL_MAXIMO}`} />
-          </li>
-        ))}
-      </ul>
-    </section>
   )
 }
 
