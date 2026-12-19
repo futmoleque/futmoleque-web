@@ -4,8 +4,8 @@ import { useNotificar } from '../componentes/notificacoes.ts'
 import { useCancelarJogo, type Jogo } from './api.ts'
 import { avisoDeErro } from './detalhes.ts'
 
-/** Editar e Cancelar jogo (com confirmação antes), só para o organizador de um jogo agendado. */
-export default function AcoesDoOrganizador({ jogo }: { jogo: Jogo }) {
+/** Editar e Cancelar jogo (com confirmação antes), só para os admins (organizador ou escolhidos), antes do início. */
+export default function AcoesDoAdmin({ jogo }: { jogo: Jogo }) {
   const [confirmando, setConfirmando] = useState(false)
   const cancelar = useCancelarJogo(jogo.id)
   const notificar = useNotificar()
@@ -21,7 +21,7 @@ export default function AcoesDoOrganizador({ jogo }: { jogo: Jogo }) {
     return (
       <div className="aviso aviso--erro confirmar-cancelamento" role="group" aria-label="Confirmar cancelamento">
         <p>Cancelar este jogo? Ele sai das próximas peladas de todos e não dá para desfazer.</p>
-        <div className="acoes-do-organizador">
+        <div className="acoes-do-admin">
           <button type="button" className="botao botao--pequeno" disabled={cancelar.isPending} onClick={confirmar}>
             Sim, cancelar
           </button>
@@ -33,7 +33,7 @@ export default function AcoesDoOrganizador({ jogo }: { jogo: Jogo }) {
     )
 
   return (
-    <div className="acoes-do-organizador">
+    <div className="acoes-do-admin">
       <Link to={`/jogos/${jogo.id}/editar`} className="botao botao--contorno botao--pequeno">
         Editar
       </Link>

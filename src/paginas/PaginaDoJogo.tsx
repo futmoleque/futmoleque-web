@@ -1,21 +1,27 @@
-import { Link, useParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { ErroDaApi } from '../api/cliente.ts'
+import Abas, { PainelDaAba } from '../componentes/Abas.tsx'
 import Icone from '../componentes/Icone.tsx'
-import AcoesDoOrganizador from '../jogos/AcoesDoOrganizador.tsx'
+import AcoesDoAdmin from '../jogos/AcoesDoAdmin.tsx'
 import { useJogo, type Jogo } from '../jogos/api.ts'
 import CompartilharPelada from '../jogos/CompartilharPelada.tsx'
-import ConviteDoJogo from '../jogos/ConviteDoJogo.tsx'
 import { fichaDoJogo, quandoDoJogo, separarJogadores } from '../jogos/detalhes.ts'
 import { divulgacaoDoJogo, linkDoJogo, textoDaLista } from '../jogos/divulgacao.ts'
+import EstatisticasDoJogo from '../jogos/EstatisticasDoJogo.tsx'
 import { partesDe } from '../jogos/formato.ts'
-import ListasDoJogo from '../jogos/ListasDoJogo.tsx'
+import JogadoresDoJogo from '../jogos/JogadoresDoJogo.tsx'
 import PresencaNoJogo from '../jogos/PresencaNoJogo.tsx'
+import type { EstadoDoRelogio } from '../jogos/relogio.ts'
 import { RelogioDoJogo } from '../jogos/RelogioDoJogo.tsx'
 import { useRelogioDoJogo } from '../jogos/useRelogioDoJogo.ts'
 
+const ABAS = ['info', 'jogadores', 'estatisticas'] as const
+type AbaDoJogo = (typeof ABAS)[number]
+
 /**
- * /jogos/:id: os dados do jogo, o relógio (começa em, ao vivo, encerrado), a minha presença, compartilhar (imagem e lista),
- * as listas de jogadores e, para o organizador, as ações e o convite.
+ * /jogos/:id em três abas (a aba fica na URL, ?aba=jogadores): Info (dados, relógio, minha presença, compartilhar e,
+ * para os admins, editar e cancelar), Jogadores (as listas; para os admins, chave da presença, menu ⋮, convidar e admins)
+ * e Estatísticas (a súmula, só leitura).
  */
 export default function PaginaDoJogo() {
   const { id = '' } = useParams()
@@ -23,67 +29,118 @@ export default function PaginaDoJogo() {
 
   if (jogo.isPending) return <p className="carregando">Carregando...</p>
   if (jogo.isError) return <JogoIndisponivel erro={jogo.error} tentarDeNovo={() => jogo.refetch()} />
-  return <DetalhesDoJogo jogo={jogo.data} />
+  return <AbasDoJogo jogo={jogo.data} />
 }
 
-function DetalhesDoJogo({ jogo }: { jogo: Jogo }) {
+function useAbaNaUrl() {
+  const [parametros, setParametros] = useSearchParams()
+  const pedida = parametros.get('aba') as AbaDoJogo | null
+  const aba: AbaDoJogo = pedida && ABAS.includes(pedida) ? pedida : 'info'
+  const trocar = (nova: AbaDoJogo) => setParametros(nova === 'info' ? {} : { aba: nova }, { replace: true })
+  return [aba, trocar] as const
+}
+
+function AbasDoJogo({ jogo }: { jogo: Jogo }) {
+  const [aba, trocarAba] = useAbaNaUrl()
   const relogio = useRelogioDoJogo(jogo)
-  // Presença, ajustes e convite só antes do início, pelo relógio (a presença fecha quando o jogo começa).
+  // Minha presença, editar e cancelar: só antes do início. Os admins gerem a lista até o fim do jogo.
   const aberto = relogio.fase === 'marcado' || relogio.fase === 'comecaHoje'
-  const confirmados = separarJogadores(jogo.jogadores).confirmados.length
-  // O link de convite é só do avulso solto; o avulso de um mensal usa o convite do mensal.
-  const link = linkDoJogo(jogo.id)
-  const codigoDoConvite = aberto && jogo.souOrganizador && jogo.tipo === 'avulso' && !jogo.mensalId ? jogo.codigoConvite : null
+  const podeGerir = jogo.souAdministrador && (aberto || relogio.fase === 'aoVivo')
+  const comecou = relogio.fase === 'aoVivo' || relogio.fase === 'encerrado'
 
   return (
     <div className="fundo-do-jogo">
       <div className="conteudo pagina-do-jogo">
-        <section className="cartao cabeca-do-jogo" aria-labelledby="nome-do-jogo">
-          <div className="cabeca-do-jogo__dados">
+        <header className="topo-do-jogo">
+          <div className="topo-do-jogo__nome">
             <p className="cabeca-do-jogo__tipo">
               <span className="eyebrow">{jogo.tipo === 'mensal' ? 'Mensal' : 'Avulso'}</span>
               {jogo.mensalId && jogo.nomeDoMensal && <Link to={`/mensais/${jogo.mensalId}`}>{jogo.nomeDoMensal}</Link>}
             </p>
             <h1 id="nome-do-jogo">{jogo.dados.nome}</h1>
-            <p className="cabeca-do-jogo__quando">
-              <Icone nome="relogio" />
-              {quandoDoJogo(jogo)}
-            </p>
-            <p className="cabeca-do-jogo__local">
-              <Icone nome="local" />
-              {jogo.dados.local}
-            </p>
-            <dl className="ficha-do-jogo">
-              {fichaDoJogo(jogo.dados).map(([rotulo, valor]) => (
-                <div key={rotulo}>
-                  <dt>{rotulo}</dt>
-                  <dd>{valor}</dd>
-                </div>
-              ))}
-            </dl>
           </div>
-          <div className="cabeca-do-jogo__lado">
-            {relogio.fase === 'cancelado' ? (
-              <p className="aviso aviso--erro jogo-cancelado" role="status">
-                Jogo cancelado
-              </p>
-            ) : (
-              <RelogioDoJogo estado={relogio} fimAs={partesDe(jogo.fim).hora} />
-            )}
-            {aberto && (
-              <>
-                <PresencaNoJogo jogo={jogo} confirmados={confirmados} />
-                {jogo.souOrganizador && <AcoesDoOrganizador jogo={jogo} />}
-              </>
-            )}
-            {relogio.fase !== 'cancelado' && <CompartilharPelada divulgacao={divulgacaoDoJogo(jogo)} link={link} lista={textoDaLista(jogo, link)} />}
-          </div>
-        </section>
-        <div className={codigoDoConvite ? 'pagina-do-jogo__corpo pagina-do-jogo__corpo--com-convite' : 'pagina-do-jogo__corpo'}>
-          <ListasDoJogo jogo={jogo} podeAjustar={aberto && jogo.souOrganizador} />
-          {codigoDoConvite && <ConviteDoJogo jogo={jogo} codigo={codigoDoConvite} />}
-        </div>
+          <Abas
+            rotulo="Seções do jogo"
+            prefixo="jogo"
+            ativa={aba}
+            aoTrocar={trocarAba}
+            abas={[
+              { id: 'info', rotulo: 'Info' },
+              { id: 'jogadores', rotulo: 'Jogadores', contagem: jogo.jogadores.length },
+              { id: 'estatisticas', rotulo: 'Estatísticas' },
+            ]}
+          />
+        </header>
+        <PainelDaAba prefixo="jogo" aba={aba} className="painel-do-jogo">
+          {aba === 'info' && <InfoDoJogo jogo={jogo} relogio={relogio} aberto={aberto} verJogadores={() => trocarAba('jogadores')} />}
+          {aba === 'jogadores' && <JogadoresDoJogo jogo={jogo} podeGerir={podeGerir} aberto={aberto} />}
+          {aba === 'estatisticas' && <EstatisticasDoJogo jogoId={jogo.id} comecou={comecou && jogo.situacao !== 'cancelado'} />}
+        </PainelDaAba>
       </div>
+    </div>
+  )
+}
+
+type PropsDaInfo = { jogo: Jogo; relogio: EstadoDoRelogio; aberto: boolean; verJogadores: () => void }
+
+/** Aba Info: os dados do jogo e, ao lado, o relógio, a minha presença, as ações dos admins e compartilhar; embaixo, o resumo das listas. */
+function InfoDoJogo({ jogo, relogio, aberto, verJogadores }: PropsDaInfo) {
+  const grupos = separarJogadores(jogo.jogadores)
+  const link = linkDoJogo(jogo.id)
+
+  return (
+    <div className="info-do-jogo">
+      <section className="cartao cabeca-do-jogo" aria-labelledby="nome-do-jogo">
+        <div className="cabeca-do-jogo__dados">
+          <p className="cabeca-do-jogo__quando">
+            <Icone nome="relogio" />
+            {quandoDoJogo(jogo)}
+          </p>
+          <p className="cabeca-do-jogo__local">
+            <Icone nome="local" />
+            {jogo.dados.local}
+          </p>
+          <dl className="ficha-do-jogo">
+            {fichaDoJogo(jogo.dados).map(([rotulo, valor]) => (
+              <div key={rotulo}>
+                <dt>{rotulo}</dt>
+                <dd>{valor}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div className="cabeca-do-jogo__lado">
+          {relogio.fase === 'cancelado' ? (
+            <p className="aviso aviso--erro jogo-cancelado" role="status">
+              Jogo cancelado
+            </p>
+          ) : (
+            <RelogioDoJogo estado={relogio} fimAs={partesDe(jogo.fim).hora} />
+          )}
+          {aberto && (
+            <>
+              <PresencaNoJogo jogo={jogo} confirmados={grupos.confirmados.length} />
+              {jogo.souAdministrador && <AcoesDoAdmin jogo={jogo} />}
+            </>
+          )}
+          {relogio.fase !== 'cancelado' && <CompartilharPelada divulgacao={divulgacaoDoJogo(jogo)} link={link} lista={textoDaLista(jogo, link)} />}
+        </div>
+      </section>
+      <ul className="resumo-dos-jogadores" aria-label="Resumo dos jogadores">
+        {[
+          ['Confirmados', `${grupos.confirmados.length}/${jogo.dados.vagas}`],
+          ['Na espera', grupos.espera.length],
+          ['Não vão', grupos.naoVao.length],
+          ['Sem resposta', grupos.semResposta.length],
+        ].map(([rotulo, valor]) => (
+          <li key={rotulo}>
+            <button type="button" className="resumo-dos-jogadores__item" onClick={verJogadores}>
+              <b>{valor}</b>
+              <span>{rotulo}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }
