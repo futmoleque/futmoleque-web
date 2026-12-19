@@ -104,13 +104,24 @@ describe('cadastro do jogador · passo 1', () => {
     expect(screen.getByRole('button', { name: 'Jogador' })).toBeDefined()
   })
 
+  it('pré-preenche o que já está salvo (conta antiga só com o nome)', async () => {
+    logado()
+    const soNome = { nome: 'Ana Souza', apelido: null, dataNascimento: null, celular: null, uf: null, cidadeId: null, cidade: null, peDominante: null }
+    simularApi({ 'GET /contas/perfil': { status: 200, corpo: { ...semDados, dados: soNome } } })
+    abrir('/')
+
+    expect(await screen.findByRole('heading', { name: 'Seus dados' })).toBeDefined()
+    expect((screen.getByLabelText('Nome completo') as HTMLInputElement).value).toBe('Ana Souza')
+    expect(screen.getByRole('button', { name: 'Ana' })).toBeDefined()
+  })
+
   it('mostra o erro de cada campo e não salva com campo obrigatório vazio', async () => {
     logado()
     const pedidos = simularApi({ 'GET /contas/perfil': { status: 200, corpo: semDados } })
     abrir('/cadastro/dados')
 
-    await screen.findByRole('button', { name: 'Salvar e avançar' })
-    clicar('Salvar e avançar')
+    await screen.findByRole('button', { name: 'Avançar' })
+    clicar('Avançar')
 
     expect(screen.getByLabelText('Nome completo').getAttribute('aria-invalid')).toBe('true')
     expect(screen.getByText('Escolha a UF.')).toBeDefined()
@@ -143,7 +154,7 @@ describe('cadastro do jogador · passo 1', () => {
     expect(screen.getAllByRole('option').map((opcao) => opcao.textContent)).toEqual(['Belo Horizonte'])
     fireEvent.click(await screen.findByRole('option', { name: 'Belo Horizonte' }))
     fireEvent.click(screen.getByLabelText('Ambidestro'))
-    clicar('Salvar e avançar')
+    clicar('Avançar')
 
     expect(await screen.findByRole('heading', { name: 'Dados salvos' })).toBeDefined()
     expect(screen.getByText(/Posições em campo/)).toBeDefined()

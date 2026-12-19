@@ -29,15 +29,17 @@ const hero = {
 
 /**
  * Passo 1 do cadastro completo (SCRUM-30 e SCRUM-110): dados do jogador, salvos com PUT /contas/perfil/dados.
- * A trava (RotaProtegida) traz para cá quem tem o cadastro incompleto. Depois de salvar, mostra o próximo passo.
+ * A trava (RotaProtegida) traz para cá quem tem o cadastro incompleto. O formulário vem pré-preenchido com o que
+ * já estiver salvo (contas antigas já têm o nome). Avançar salva e mostra o próximo passo.
  */
 export default function CadastroDados() {
   const dados = usePerfil().data!.dados
-  const [editando, setEditando] = useState(dados === null)
+  const passoSalvo = dados?.cidadeId != null
+  const [editando, setEditando] = useState(!passoSalvo)
 
   return (
     <TelaDeConta hero={hero} larga>
-      {editando || !dados ? <FormularioDosDados salvos={dados} aoSalvar={() => setEditando(false)} /> : <PassoSalvo aoEditar={() => setEditando(true)} />}
+      {editando || !passoSalvo ? <FormularioDosDados salvos={dados} aoSalvar={() => setEditando(false)} /> : <PassoSalvo aoEditar={() => setEditando(true)} />}
     </TelaDeConta>
   )
 }
@@ -62,7 +64,7 @@ function FormularioDosDados({ salvos, aoSalvar }: { salvos: Salvos; aoSalvar: ()
   const salvar = useSalvarDados()
   const [erros, setErros] = useState<ErrosDosDados>({})
   const [uf, setUf] = useState(salvos?.uf ?? '')
-  const [cidade, setCidade] = useState(salvos ? String(salvos.cidadeId) : '')
+  const [cidade, setCidade] = useState(salvos?.cidadeId != null ? String(salvos.cidadeId) : '')
   const estados = useEstados()
   const cidades = useCidades(uf)
   const limites = limitesDoNascimento()
@@ -94,13 +96,13 @@ function FormularioDosDados({ salvos, aoSalvar }: { salvos: Salvos; aoSalvar: ()
               type="date"
               min={limites.min}
               max={limites.max}
-              defaultValue={salvos?.dataNascimento}
+              defaultValue={salvos?.dataNascimento ?? undefined}
               autoComplete="bday"
               onClick={abrirCalendario}
             />
           )}
         </CampoDoForm>
-        <CampoDoCelular erro={erros.celular} padrao={salvos?.celular} />
+        <CampoDoCelular erro={erros.celular} padrao={salvos?.celular ?? undefined} />
       </div>
       <div className="campos-lado-a-lado campos-lado-a-lado--local">
         <CampoDoForm rotulo="UF" nome="uf" erro={erros.uf ?? (estados.isError ? 'Não deu para carregar os estados.' : undefined)}>
@@ -135,7 +137,7 @@ function FormularioDosDados({ salvos, aoSalvar }: { salvos: Salvos; aoSalvar: ()
       </fieldset>
       {salvar.error && <Aviso tipo="erro">{salvar.error.message}</Aviso>}
       <button type="submit" className="botao botao--largo" disabled={salvar.isPending}>
-        {salvar.isPending ? 'Salvando...' : 'Salvar e avançar'}
+        {salvar.isPending ? 'Salvando...' : 'Avançar'}
       </button>
     </form>
   )

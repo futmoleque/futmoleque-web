@@ -212,13 +212,13 @@ export interface components {
             nome: string;
             apelido: null | string;
             /** Format: date */
-            dataNascimento: string;
-            celular: string;
-            uf: string;
+            dataNascimento: null | string;
+            celular: null | string;
+            uf: null | string;
             /** Format: int32 */
-            cidadeId: number | string;
-            cidade: string;
-            peDominante: components["schemas"]["PeDominante"];
+            cidadeId: null | number | string;
+            cidade: null | string;
+            peDominante: null | components["schemas"]["PeDominante"];
         };
         DadosPessoais: {
             nome: string;
@@ -256,7 +256,7 @@ export interface components {
             expiraEm: string;
         };
         /** @enum {unknown} */
-        PeDominante: "direito" | "esquerdo" | "ambidestro";
+        PeDominante: "direito" | "esquerdo" | "ambidestro" | null;
         PerfilResposta: {
             /** Format: uuid */
             id: string;
