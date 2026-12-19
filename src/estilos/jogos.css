@@ -372,7 +372,7 @@
 
 .linha-de-horario {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(8.5rem, auto);
+  grid-template-columns: minmax(4.5rem, 1fr) auto;
   align-items: center;
   gap: 0.25rem 0.5rem;
   padding: 0.375rem 0.5rem 0.375rem 0.75rem;
@@ -412,6 +412,11 @@
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
+}
+
+/* Hora e minuto estreitos, para o nome e o dia caberem ao lado. */
+.linha-de-horario .campo-horario__partes {
+  grid-template-columns: 5.5rem auto 5.5rem;
 }
 
 .linha-de-horario .campo-horario__partes > span {
