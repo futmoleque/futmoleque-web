@@ -23,12 +23,9 @@ export const dadosDoJogo = {
   duracaoMinutos: 120,
   jogadoresPorLado: 6,
   piso: 'society',
-  genero: 'masculino',
   vagas: 14,
   precoAvulso: 25,
   intensidade: 'moderado',
-  idadeMinima: 18,
-  idadeMaxima: 45,
 }
 
 export const jogoDoMensal = {
@@ -65,8 +62,8 @@ export const mensalResumo = {
   id: 'bbbbbbbb-0000-0000-0000-000000000001',
   nome: 'Pelada de Domingo',
   local: 'Final 614',
-  diaDaSemana: 'domingo',
-  horarioInicio: '09:00',
+  dataInicio: '2026-12-20',
+  horarios: [{ id: 'dddddddd-0000-0000-0000-000000000001', diaDaSemana: 'domingo', horarioInicio: '09:00' }],
   duracaoMinutos: 120,
   meuPapel: 'organizador',
   mensalistas: 12,

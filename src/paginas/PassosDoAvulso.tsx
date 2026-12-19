@@ -8,11 +8,11 @@ import Combobox from '../componentes/Combobox.tsx'
 import { useNotificar } from '../componentes/notificacoes.ts'
 import TelaDeConta from '../componentes/TelaDeConta.tsx'
 import { useCriarAvulso, useEditarJogo, useJogo, useMensais, useMensal, useNovoCodigoDoJogo, type Jogo, type Mensal } from '../jogos/api.ts'
-import { camposDe, camposVazios, validarJogo, type CamposDoJogo } from '../jogos/campos.ts'
+import { camposDe, camposDoMensal, camposVazios, validarJogo, type CamposDoJogo } from '../jogos/campos.ts'
 import CamposDetalhes from '../jogos/CamposDetalhes.tsx'
 import CamposGerais from '../jogos/CamposGerais.tsx'
 import { cruzaComOMensal, MENSAGEM_DE_CONFLITO } from '../jogos/conflito.ts'
-import { todoDia } from '../jogos/formato.ts'
+import { resumoDosHorarios } from '../jogos/horarios.ts'
 import LinkDeConvite from '../jogos/LinkDeConvite.tsx'
 import { tratarErroDoJogo, useCamposDoJogo } from '../jogos/useCamposDoJogo.ts'
 
@@ -26,7 +26,7 @@ const textos: Record<Passo, ReactNode> = {
   ),
   2: (
     <>
-      <b>Preço</b>, <b>intensidade</b> e <b>idade</b>: opcionais e só informativos.
+      <b>Preço</b> e <b>intensidade</b>: opcionais e só informativos.
     </>
   ),
   3: (
@@ -59,8 +59,8 @@ function TelaDoAvulso({ passo, total, editando, children }: { passo: Passo; tota
 }
 
 /** O avulso de um mensal começa com os dados do mensal (menos o dia, que precisa ser outro horário). */
-function camposDoMensal(mensal: Mensal): CamposDoJogo {
-  return { ...camposDe(mensal.jogo), nome: `Avulso · ${mensal.jogo.nome}`.slice(0, 60), data: '' }
+function camposDoAvulsoDoMensal(mensal: Mensal): CamposDoJogo {
+  return { ...camposDoMensal(mensal), nome: `Avulso · ${mensal.nome}`.slice(0, 60), data: '' }
 }
 
 /** /avulsos/novo (com ?mensal={id} quando aberto pela página do mensal). Avançar cria o avulso (POST /jogos) e segue. */
@@ -79,7 +79,7 @@ export function EditarJogo() {
 }
 
 function PassoGeral({ jogo, mensalInicial }: { jogo?: Jogo; mensalInicial?: Mensal }) {
-  const iniciais = jogo ? camposDe(jogo.dados) : mensalInicial ? camposDoMensal(mensalInicial) : camposVazios()
+  const iniciais = jogo ? camposDe(jogo.dados) : mensalInicial ? camposDoAvulsoDoMensal(mensalInicial) : camposVazios()
   const { campos, erros, setErros, mudar } = useCamposDoJogo(iniciais)
   const [mensalId, setMensalId] = useMensalEscolhido(jogo?.mensalId ?? mensalInicial?.id ?? '')
   const mensal = useMensal(mensalId)
@@ -118,7 +118,7 @@ function PassoGeral({ jogo, mensalInicial }: { jogo?: Jogo; mensalInicial?: Mens
           mudar={mudar}
           avisoDoDia={conflito ? MENSAGEM_DE_CONFLITO : undefined}
           antes={jogo ? undefined : <EscolhaDoMensal valor={mensalId} aoEscolher={setMensalId} />}
-          dicaDoDia={mensal.data ? `O mensal joga ${todoDia(mensal.data.diaDaSemana).toLowerCase()}, às ${mensal.data.jogo.horarioInicio}.` : undefined}
+          dicaDoDia={mensal.data ? `Horários do mensal: ${resumoDosHorarios(mensal.data.horarios)}.` : undefined}
         />
         <AcoesDoPasso voltar={voltar} rotuloDoVoltar={jogo ? 'Voltar ao jogo' : 'Cancelar'} enviando={salvar.isPending} />
       </form>
@@ -152,7 +152,7 @@ function EscolhaDoMensal({ valor, aoEscolher }: { valor: string; aoEscolher: (me
   )
 }
 
-/** Passo 2: preço avulso, intensidade e idade. Avançar salva; o solto vai ao convite, o de mensal (ou quem edita) à página do jogo. */
+/** Passo 2: preço avulso e intensidade. Avançar salva; o solto vai ao convite, o de mensal (ou quem edita) à página do jogo. */
 export function DetalhesDoJogo() {
   const { id = '' } = useParams()
   return <ComJogo id={id}>{(jogo) => <PassoDetalhes jogo={jogo} />}</ComJogo>

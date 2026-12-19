@@ -11,15 +11,18 @@ const mensalId = jogoDoMensal.mensalId
 // Mensal todo domingo, das 08:30 às 10:30 (dadosDoJogo é de domingo, 20/12/2026).
 const mensal = {
   id: mensalId,
-  jogo: { ...dadosDoJogo, horarioInicio: '08:30', duracaoMinutos: 120 },
+  ...dadosDoJogo,
+  dataInicio: '2026-12-20',
+  duracaoMinutos: 120,
   precoMensal: null,
-  diaDaSemana: 'domingo',
+  horarios: [{ id: 'dddddddd-0000-0000-0000-000000000001', diaDaSemana: 'domingo', horarioInicio: '08:30' }],
   fuso: 'America/Sao_Paulo',
   organizador: 'Ana',
   meuPapel: 'organizador',
   mensalistas: 3,
   codigoConvite: 'PDA-7K3Q',
-  proximosJogos: [],
+  proximoJogo: null,
+  ultimosJogos: [],
 } as unknown as Mensal
 
 const avulsoSolto = {
@@ -49,14 +52,21 @@ describe('aviso de conflito com o mensal', () => {
 
   it('vale para semanas ainda não geradas e libera o jogo cancelado', () => {
     expect(cruzaComOMensal(campos('2027-06-06', '08', '00'), mensal)).toBe(true)
-    const comCancelado = { ...mensal, proximosJogos: [{ ...jogoDoMensal, inicio: '2027-01-03T08:30:00-03:00', situacao: 'cancelado' }] } as unknown as Mensal
+    const comCancelado = { ...mensal, proximoJogo: { ...jogoDoMensal, inicio: '2027-01-03T08:30:00-03:00', situacao: 'cancelado' } } as unknown as Mensal
     expect(cruzaComOMensal(campos('2027-01-03', '09', '00'), comCancelado)).toBe(false)
   })
 
   it('pega o jogo que passa da meia-noite', () => {
-    const daNoite = { ...mensal, diaDaSemana: 'sabado', jogo: { ...mensal.jogo, horarioInicio: '23:00', duracaoMinutos: 120 } } as unknown as Mensal
+    const daNoite = { ...mensal, horarios: [{ id: 'x', diaDaSemana: 'sabado', horarioInicio: '23:00' }] } as unknown as Mensal
     expect(cruzaComOMensal(campos('2027-01-03', '00', '30'), daNoite)).toBe(true)
     expect(cruzaComOMensal(campos('2027-01-03', '01', '00'), daNoite)).toBe(false)
+  })
+
+  it('confere todos os horários do mensal e nada antes de ele começar', () => {
+    const doisNoDomingo = { ...mensal, horarios: [...mensal.horarios, { id: 'y', diaDaSemana: 'domingo', horarioInicio: '18:00' }] } as unknown as Mensal
+    expect(cruzaComOMensal(campos('2027-01-03', '18', '30'), doisNoDomingo)).toBe(true)
+    expect(cruzaComOMensal(campos('2027-01-03', '12', '00'), doisNoDomingo)).toBe(false)
+    expect(cruzaComOMensal(campos('2026-12-13', '09', '00'), mensal)).toBe(false)
   })
 })
 

@@ -2,7 +2,8 @@ import { Link } from 'react-router'
 import type { Perfil } from '../api/cliente.ts'
 import { useMensais, useProximosJogos, type JogoResumo, type MensalResumo } from '../jogos/api.ts'
 import EstadoDaLista from '../jogos/EstadoDaLista.tsx'
-import { dataEHora, DIAS_DA_SEMANA } from '../jogos/formato.ts'
+import { dataEHora } from '../jogos/formato.ts'
+import { resumoDosHorarios } from '../jogos/horarios.ts'
 import ListaDeJogos from '../jogos/ListaDeJogos.tsx'
 import PainelDoJogador from '../jogos/PainelDoJogador.tsx'
 import AbasDosJogos from '../layout/AbasDosJogos.tsx'
@@ -92,7 +93,7 @@ function ItemDoMensal({ mensal }: { mensal: MensalResumo }) {
       <Link to={`/mensais/${mensal.id}`} className="item-da-secao">
         <strong>{mensal.nome}</strong>
         <span>
-          {DIAS_DA_SEMANA[mensal.diaDaSemana]} · {mensal.horarioInicio} · {mensal.local}
+          {resumoDosHorarios(mensal.horarios)} · {mensal.local}
         </span>
         <small>
           {mensal.proximoJogo ? `Próximo: ${dataEHora(mensal.proximoJogo.inicio)} · ${mensal.proximoJogo.confirmados} confirmados` : 'Sem jogo agendado'}

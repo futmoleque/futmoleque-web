@@ -1,7 +1,8 @@
 import { z } from 'zod'
 import { ErroDaApi } from '../api/cliente.ts'
-import type { DadosDoJogo, DiaDaSemana } from './api.ts'
-import { diaDaSemanaDe, DIAS_DA_SEMANA, DURACOES, rotuloDaDuracao } from './formato.ts'
+import type { DadosDoJogo, DiaDaSemana, Mensal } from './api.ts'
+import { diaDaSemanaDe, DURACOES, rotuloDaDuracao } from './formato.ts'
+import { horariosParaApi, type HorariosDoMensal } from './horarios.ts'
 
 /** Campos do formulário do jogo (mensal e avulso), como texto enquanto a pessoa edita. */
 export type CamposDoJogo = {
@@ -13,19 +14,13 @@ export type CamposDoJogo = {
   duracaoMinutos: string
   jogadoresPorLado: string
   piso: string
-  genero: string
   vagas: string
   precoAvulso: string
   precoMensal: string
   intensidade: string
-  idadeMinima: number
-  idadeMaxima: number
 }
 
 export type ErrosDoJogo = Partial<Record<keyof CamposDoJogo | 'horarioInicio', string>>
-
-export const IDADE_MIN = 10
-export const IDADE_MAX = 60
 
 export const PISOS = [
   { valor: 'society', rotulo: 'Society' },
@@ -33,12 +28,6 @@ export const PISOS = [
   { valor: 'grama', rotulo: 'Grama' },
   { valor: 'areia', rotulo: 'Areia' },
   { valor: 'terra', rotulo: 'Terra' },
-]
-
-export const GENEROS = [
-  { valor: 'masculino', rotulo: 'Masculino' },
-  { valor: 'feminino', rotulo: 'Feminino' },
-  { valor: 'misto', rotulo: 'Misto' },
 ]
 
 export const INTENSIDADES = [
@@ -78,16 +67,22 @@ export const camposVazios = (): CamposDoJogo => ({
   duracaoMinutos: '60',
   jogadoresPorLado: '6',
   piso: 'society',
-  genero: 'masculino',
   vagas: String(vagasSugeridas(6)),
   precoAvulso: '',
   precoMensal: '',
   intensidade: '',
-  idadeMinima: IDADE_MIN,
-  idadeMaxima: IDADE_MAX,
 })
 
-const precoEmTexto = (preco: number | string | null | undefined) => (preco == null || preco === '' ? '' : String(preco).replace('.', ','))
+/** Máscara de reais enquanto digita: só os dígitos, com os 2 últimos de centavos ("2550" vira "25,50"); até 9.999,99. */
+export function mascaraDeReais(texto: string) {
+  const digitos = texto.replace(/\D/g, '').replace(/^0+/, '').slice(0, 6)
+  if (!digitos) return ''
+  const centavos = digitos.padStart(3, '0')
+  const reais = Number(centavos.slice(0, -2)).toLocaleString('pt-BR')
+  return `${reais},${centavos.slice(-2)}`
+}
+
+const precoEmTexto = (preco: number | string | null | undefined) => (preco == null || preco === '' ? '' : mascaraDeReais(Number(preco).toFixed(2)))
 
 /** Campos a partir do que a API devolve. Uma data que já passou (mensal antigo) vira a próxima do mesmo dia da semana. */
 export function camposDe(dados: DadosDoJogo, precoMensal?: number | string | null): CamposDoJogo {
@@ -102,14 +97,23 @@ export function camposDe(dados: DadosDoJogo, precoMensal?: number | string | nul
     duracaoMinutos: String(dados.duracaoMinutos ?? 60),
     jogadoresPorLado: String(dados.jogadoresPorLado ?? 6),
     piso: dados.piso ?? 'society',
-    genero: dados.genero ?? 'masculino',
     vagas: String(dados.vagas ?? ''),
     precoAvulso: precoEmTexto(dados.precoAvulso),
     precoMensal: precoEmTexto(precoMensal),
     intensidade: dados.intensidade ?? '',
-    idadeMinima: Number(dados.idadeMinima ?? IDADE_MIN),
-    idadeMaxima: Number(dados.idadeMaxima ?? IDADE_MAX),
   }
+}
+
+/** Campos do mensal (a data é o "Começa em"; o horário de cada jogo fica nos horários). */
+export function camposDoMensal(mensal: Mensal): CamposDoJogo {
+  const { horarios, dataInicio, ...dados } = mensal
+  return camposDe({ ...dados, data: dataInicio, horarioInicio: horarios[0]?.horarioInicio ?? '20:00' }, mensal.precoMensal)
+}
+
+/** Corpo do POST e do PUT /mensais: os campos validados, "Começa em" e os horários. */
+export function corpoDoMensal({ dados, precoMensal }: { dados: DadosDoJogo; precoMensal: number | null }, horarios: HorariosDoMensal) {
+  const { data, horarioInicio: _horario, ...resto } = dados
+  return { ...resto, dataInicio: data, precoMensal, horarios: horariosParaApi(horarios) }
 }
 
 const mensagemDoPreco = 'Use um valor de 0 a 9.999,99 (ex.: 25 ou 25,50).'
@@ -143,23 +147,13 @@ export function esquemaDoJogo(agora = new Date()) {
       duracaoMinutos: z.coerce.number(),
       jogadoresPorLado: z.coerce.number(),
       piso: z.enum(['society', 'salao', 'grama', 'areia', 'terra']),
-      genero: z.enum(['masculino', 'feminino', 'misto']),
       vagas: z.coerce.number({ error: 'Informe de 2 a 60 vagas.' }).int('Informe de 2 a 60 vagas.').min(2, 'Informe de 2 a 60 vagas.').max(60, 'Informe de 2 a 60 vagas.'),
       precoAvulso: preco,
       precoMensal: preco,
       intensidade: z.union([z.enum(['disputado', 'moderado', 'lazer']), z.literal('')]),
-      idadeMinima: z.number(),
-      idadeMaxima: z.number(),
     })
-    .transform(({ hora, minuto, precoMensal, intensidade, idadeMinima, idadeMaxima, ...resto }) => {
-      const comIdade = idadeMinima > IDADE_MIN || idadeMaxima < IDADE_MAX
-      const dados: DadosDoJogo = {
-        ...resto,
-        horarioInicio: `${hora}:${minuto}`,
-        intensidade: intensidade || null,
-        idadeMinima: comIdade ? idadeMinima : null,
-        idadeMaxima: comIdade ? idadeMaxima : null,
-      }
+    .transform(({ hora, minuto, precoMensal, intensidade, ...resto }) => {
+      const dados: DadosDoJogo = { ...resto, horarioInicio: `${hora}:${minuto}`, intensidade: intensidade || null }
       return { dados, precoMensal }
     })
 }
@@ -176,25 +170,24 @@ export function validarJogo(campos: CamposDoJogo, agora = new Date()) {
   return { ok: false as const, erros }
 }
 
-/** Erros por campo do Problem Details ("Jogo.Nome", "Jogo.HorarioInicio", "PrecoMensal") para os campos da tela. */
+/**
+ * Erros por campo do Problem Details ("Jogo.Nome", "Jogo.HorarioInicio", "PrecoMensal") para os campos da tela.
+ * "DataInicio" (do mensal) vai para a data; os dos horários do mensal ficam com errosDosHorariosDaApi.
+ */
 export function errosDaApi(erro: unknown): ErrosDoJogo {
   if (!(erro instanceof ErroDaApi)) return {}
   const erros: ErrosDoJogo = {}
   for (const [chave, mensagens] of Object.entries(erro.campos)) {
+    if (/^horarios/i.test(chave)) continue
     const nome = chave.split('.').at(-1) ?? chave
     const campo = (nome.charAt(0).toLowerCase() + nome.slice(1)) as keyof ErrosDoJogo
-    erros[campo === 'horarioInicio' ? 'hora' : campo] ??= mensagens[0]
+    erros[CAMPO_NA_TELA[campo] ?? campo] ??= mensagens[0]
   }
   return erros
 }
 
+const CAMPO_NA_TELA: Record<string, keyof ErrosDoJogo> = { horarioInicio: 'hora', dataInicio: 'data' }
+
 /** Erro que não é de um campo (ex.: 409 do conflito, 403, API fora do ar): vai para a notificação. */
 export const temErroDeCampo = (erros: ErrosDoJogo) => Object.keys(erros).length > 0
 
-/** "Todo domingo, a partir de 20/12/2026" (o dia da semana sai da data do 1º jogo). */
-export function textoDoMensal(data: string) {
-  if (!data) return 'Escolha a data do 1º jogo: o mensal repete toda semana nesse dia.'
-  const dia = diaDaSemanaDe(data)
-  const artigo = dia === 'sabado' || dia === 'domingo' ? 'Todo' : 'Toda'
-  return `${artigo} ${DIAS_DA_SEMANA[dia].toLowerCase()}, a partir de ${data.split('-').reverse().join('/')}`
-}

@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { abrir, clicar, preencher, simularApi } from '../testes/apoio.tsx'
 import { dadosDoJogo, jogoDoMensal, logar, perfilCompleto } from '../testes/jogos.ts'
-import { camposDe, camposVazios, proximaData, textoDoMensal, validarJogo, vagasSugeridas } from './campos.ts'
+import { camposDe, camposVazios, hoje, mascaraDeReais, proximaData, validarJogo, vagasSugeridas } from './campos.ts'
 
 const perfil = { 'GET /contas/perfil': { status: 200, corpo: perfilCompleto } }
 const id = jogoDoMensal.mensalId
@@ -13,17 +13,21 @@ const dataFutura = {
   iso: `${daquiAUmaSemana.getFullYear()}-${doisDigitos(daquiAUmaSemana.getMonth() + 1)}-${doisDigitos(daquiAUmaSemana.getDate())}`,
 }
 
+const idDoHorario = 'dddddddd-0000-0000-0000-000000000001'
+const { data: _data, horarioInicio: _horario, ...dadosDoMensal } = dadosDoJogo
 const mensal = {
   id,
-  jogo: { ...dadosDoJogo, data: dataFutura.iso },
+  ...dadosDoMensal,
+  dataInicio: dataFutura.iso,
   precoMensal: 80,
-  diaDaSemana: 'domingo',
+  horarios: [{ id: idDoHorario, diaDaSemana: 'domingo', horarioInicio: '09:00' }],
   fuso: 'America/Sao_Paulo',
   organizador: 'Ana',
   meuPapel: 'organizador',
   mensalistas: 12,
   codigoConvite: 'PDA-7K3Q',
-  proximosJogos: [jogoDoMensal, { ...jogoDoMensal, id: 'aaaaaaaa-0000-0000-0000-000000000009', inicio: '2026-12-27T09:00:00-03:00', fim: '2026-12-27T11:00:00-03:00' }],
+  proximoJogo: jogoDoMensal,
+  ultimosJogos: [{ ...jogoDoMensal, id: 'aaaaaaaa-0000-0000-0000-000000000009', inicio: '2026-12-13T09:00:00-03:00', fim: '2026-12-13T11:00:00-03:00' }],
 }
 
 describe('criar mensal', () => {
@@ -35,29 +39,86 @@ describe('criar mensal', () => {
     expect(await screen.findByRole('heading', { name: 'Informações gerais' })).toBeDefined()
     preencher('Nome do jogo', 'Pelada de Domingo')
     preencher(/^Local/, 'Final 614')
-    preencher(/^Dia/, dataFutura.texto)
+    expect((screen.getByLabelText(/^Começa em/) as HTMLInputElement).value).toBe(hoje().split('-').reverse().join('/'))
+    preencher(/^Começa em/, dataFutura.texto)
+    fireEvent.click(screen.getByRole('radio', { name: 'Domingo' }))
     clicar('Avançar')
 
     expect(await screen.findByRole('heading', { name: 'Detalhes' })).toBeDefined()
     const criacao = pedidos.find((pedido) => pedido.method === 'POST')!
     expect(await criacao.json()).toEqual({
-      jogo: {
-        nome: 'Pelada de Domingo',
-        local: 'Final 614',
-        data: dataFutura.iso,
-        horarioInicio: '20:00',
-        duracaoMinutos: 60,
-        jogadoresPorLado: 6,
-        piso: 'society',
-        genero: 'masculino',
-        vagas: 14,
-        precoAvulso: null,
-        intensidade: null,
-        idadeMinima: null,
-        idadeMaxima: null,
-      },
+      nome: 'Pelada de Domingo',
+      local: 'Final 614',
+      dataInicio: dataFutura.iso,
+      duracaoMinutos: 60,
+      jogadoresPorLado: 6,
+      piso: 'society',
+      vagas: 14,
+      precoAvulso: null,
       precoMensal: null,
+      intensidade: null,
+      horarios: [{ id: null, diaDaSemana: 'domingo', horarioInicio: '20:00' }],
     })
+  })
+
+  it('3 jogos no sábado viram 3 horários no sábado, um depois do outro', async () => {
+    logar()
+    const pedidos = simularApi({ ...perfil, 'POST /mensais': { status: 201, corpo: mensal }, [`GET /mensais/${id}`]: { status: 200, corpo: mensal } })
+    abrir('/mensais/novo')
+
+    await screen.findByRole('heading', { name: 'Informações gerais' })
+    preencher('Nome do jogo', 'Pelada de Sábado')
+    preencher(/^Local/, 'Final 614')
+    fireEvent.click(screen.getByLabelText('Jogos por semana'))
+    fireEvent.click(screen.getByRole('option', { name: '3' }))
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Sábado' }))
+
+    const linhas = screen.getAllByRole('listitem', { name: /^Jogo \d$/ })
+    expect(linhas.map((linha) => linha.textContent)).toEqual([expect.stringContaining('Sábado'), expect.stringContaining('Sábado'), expect.stringContaining('Sábado')])
+    clicar('Avançar')
+
+    expect(await screen.findByRole('heading', { name: 'Detalhes' })).toBeDefined()
+    const corpo = await pedidos.find((pedido) => pedido.method === 'POST')!.json()
+    expect(corpo.horarios).toEqual([
+      { id: null, diaDaSemana: 'sabado', horarioInicio: '20:00' },
+      { id: null, diaDaSemana: 'sabado', horarioInicio: '21:00' },
+      { id: null, diaDaSemana: 'sabado', horarioInicio: '22:00' },
+    ])
+  })
+
+  it('jogos que se cruzam: o erro aparece na linha e nada vai para a API', async () => {
+    logar()
+    const pedidos = simularApi(perfil)
+    abrir('/mensais/novo')
+
+    await screen.findByRole('heading', { name: 'Informações gerais' })
+    preencher('Nome do jogo', 'Pelada de Sábado')
+    preencher(/^Local/, 'Final 614')
+    fireEvent.click(screen.getByLabelText('Jogos por semana'))
+    fireEvent.click(screen.getByRole('option', { name: '2' }))
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Sábado' }))
+    fireEvent.click(screen.getByLabelText('Duração'))
+    fireEvent.click(screen.getByRole('option', { name: '1h30' }))
+    clicar('Avançar')
+
+    const segunda = screen.getByRole('listitem', { name: 'Jogo 2' })
+    expect(within(segunda).getByText('Dois jogos no mesmo dia não podem se cruzar.')).toBeDefined()
+    expect(pedidos.filter((pedido) => pedido.method === 'POST')).toHaveLength(0)
+  })
+
+  it('o erro da API num horário vai para a linha dele', async () => {
+    logar()
+    simularApi({ ...perfil, 'POST /mensais': { status: 400, corpo: { status: 400, errors: { 'Horarios[0].HorarioInicio': ['Dois jogos no mesmo dia não podem se cruzar.'] } } } })
+    abrir('/mensais/novo')
+
+    await screen.findByRole('heading', { name: 'Informações gerais' })
+    preencher('Nome do jogo', 'Pelada de Domingo')
+    preencher(/^Local/, 'Final 614')
+    fireEvent.click(screen.getByRole('radio', { name: 'Domingo' }))
+    clicar('Avançar')
+
+    const primeira = await screen.findByRole('listitem', { name: 'Jogo 1' })
+    expect(await within(primeira).findByText('Dois jogos no mesmo dia não podem se cruzar.')).toBeDefined()
   })
 
   it('não envia com campos inválidos e mostra o erro no campo', async () => {
@@ -70,19 +131,19 @@ describe('criar mensal', () => {
     clicar('Avançar')
 
     expect(screen.getByText('O nome precisa ter de 3 a 60 caracteres.')).toBeDefined()
-    expect(screen.getByText('Escolha o dia.')).toBeDefined()
+    expect(screen.getByText('Escolha o dia da semana.')).toBeDefined()
     expect(pedidos.filter((pedido) => pedido.method === 'POST')).toHaveLength(0)
   })
 
   it('mostra no campo o erro de validação que a API devolve', async () => {
     logar()
-    simularApi({ ...perfil, 'POST /mensais': { status: 400, corpo: { status: 400, errors: { 'Jogo.Local': ['O local precisa ter de 2 a 80 caracteres.'] } } } })
+    simularApi({ ...perfil, 'POST /mensais': { status: 400, corpo: { status: 400, errors: { 'Local': ['O local precisa ter de 2 a 80 caracteres.'] } } } })
     abrir('/mensais/novo')
 
     await screen.findByRole('heading', { name: 'Informações gerais' })
     preencher('Nome do jogo', 'Pelada de Domingo')
     preencher(/^Local/, 'Final 614')
-    preencher(/^Dia/, dataFutura.texto)
+    fireEvent.click(screen.getByRole('radio', { name: 'Domingo' }))
     clicar('Avançar')
 
     expect((await screen.findByText('O local precisa ter de 2 a 80 caracteres.')).id).toBe('local-erro')
@@ -99,14 +160,15 @@ describe('criar mensal', () => {
     abrir(`/mensais/${id}/detalhes`)
 
     await screen.findByRole('heading', { name: 'Detalhes' })
-    preencher(/^Preço avulso/, '25,50')
+    preencher(/^Preço avulso/, '2550')
+    expect((screen.getByLabelText(/^Preço avulso/) as HTMLInputElement).value).toBe('25,50')
     fireEvent.click(screen.getByRole('radio', { name: 'Disputado' }))
     clicar('Avançar')
 
     expect(await screen.findByRole('heading', { name: 'Convide seus mensalistas' })).toBeDefined()
     const corpo = await pedidos.find((pedido) => pedido.method === 'PUT')!.json()
-    expect(corpo.jogo).toMatchObject({ precoAvulso: 25.5, intensidade: 'disputado' })
-    expect(corpo.precoMensal).toBe(80)
+    expect(corpo).toMatchObject({ precoAvulso: 25.5, intensidade: 'disputado', precoMensal: 80, dataInicio: dataFutura.iso })
+    expect(corpo.horarios).toEqual([{ id: idDoHorario, diaDaSemana: 'domingo', horarioInicio: '09:00' }])
     expect(screen.getByText('PDA-7K3Q')).toBeDefined()
     expect(screen.getByRole('button', { name: 'Compartilhar link de convite' })).toBeDefined()
     expect(await screen.findByText('Organizador')).toBeDefined()
@@ -126,9 +188,11 @@ describe('página do mensal', () => {
 
     expect(await screen.findByRole('heading', { name: 'Pelada de Domingo', level: 1 })).toBeDefined()
     expect(screen.getByText('Organizador:').textContent).toBe('Organizador: Ana')
+    expect(screen.getByText('Mensal · domingos')).toBeDefined()
+    expect(screen.getByText(/Domingo 09:00 · 2 h/)).toBeDefined()
     expect(screen.getByRole('link', { name: 'Editar' }).getAttribute('href')).toBe(`/mensais/${id}/editar`)
     expect(screen.getByRole('heading', { name: 'Próximo jogo · 14 confirmados' })).toBeDefined()
-    expect(screen.getByRole('link', { name: '+ Novo avulso do mensal' }).getAttribute('href')).toBe(`/avulsos/novo?mensal=${id}`)
+    expect(screen.getByRole('link', { name: '+ Marcar jogo extra' }).getAttribute('href')).toBe(`/avulsos/novo?mensal=${id}`)
     expect(screen.getByText('Ranking após o 1º jogo finalizado.')).toBeDefined()
 
     fireEvent.click(within(screen.getByRole('group', { name: 'Sua presença' })).getByRole('button', { name: 'Não vou' }))
@@ -146,10 +210,9 @@ describe('página do mensal', () => {
 })
 
 describe('regras do formulário do jogo', () => {
-  it('sugere as vagas e escreve o dia do mensal', () => {
+  it('sugere as vagas', () => {
     expect(vagasSugeridas(6)).toBe(14)
     expect(vagasSugeridas(11)).toBe(24)
-    expect(textoDoMensal('2026-12-20')).toBe('Todo domingo, a partir de 20/12/2026')
   })
 
   it('recusa data passada, vagas fora da faixa e preço inválido', () => {
@@ -159,10 +222,14 @@ describe('regras do formulário do jogo', () => {
     if (!resultado.ok) expect(Object.keys(resultado.erros).sort()).toEqual(['data', 'precoAvulso', 'vagas'])
   })
 
-  it('leva a faixa de idade só quando ela foi mexida', () => {
-    const agora = new Date(2026, 11, 19)
-    const resultado = validarJogo({ ...camposVazios(), nome: 'Pelada', local: 'Final 614', data: '2026-12-20', idadeMinima: 18 }, agora)
-    expect(resultado.ok && [resultado.dados.idadeMinima, resultado.dados.idadeMaxima]).toEqual([18, 60])
+  it('máscara de reais: só dígitos, centavos nos 2 últimos, até 9.999,99', () => {
+    expect(mascaraDeReais('2550')).toBe('25,50')
+    expect(mascaraDeReais('R$ 7')).toBe('0,07')
+    expect(mascaraDeReais('999999')).toBe('9.999,99')
+    expect(mascaraDeReais('12345678')).toBe('1.234,56')
+    expect(mascaraDeReais('')).toBe('')
+    const resultado = validarJogo({ ...camposVazios(), nome: 'Pelada', local: 'Final 614', data: '2026-12-20', precoAvulso: '9.999,99' }, new Date(2026, 11, 19))
+    expect(resultado.ok && resultado.dados.precoAvulso).toBe(9999.99)
   })
 
   it('mensal antigo vem com a próxima data do mesmo dia da semana', () => {
