@@ -7,7 +7,7 @@ import { erroNoCadastro, PASSOS, POSICOES, type Posicao } from '../cadastro/pass
 import TelaDoCadastro from '../cadastro/TelaDoCadastro.tsx'
 import { CabecaDoCartao } from '../componentes/Cartao.tsx'
 import { useNotificar } from '../componentes/notificacoes.ts'
-import { usePerfil, useSalvarPosicoes } from '../sessao/sessao.ts'
+import { usePerfilLogado, useSalvarPosicoes } from '../sessao/sessao.ts'
 
 type Escolha = Posicao | null
 
@@ -16,7 +16,7 @@ type Escolha = Posicao | null
  * (opcional). "Redefinir" desfaz a última escolha. Avançar libera com a principal, salva e segue para os atributos.
  */
 export default function CadastroPosicoes() {
-  const salvas = usePerfil().data!.posicoes
+  const salvas = usePerfilLogado().posicoes
   const [principal, setPrincipal] = useState<Escolha>(salvas?.principal ?? null)
   const [secundaria, setSecundaria] = useState<Escolha>(salvas?.secundaria ?? null)
   const salvar = useSalvarPosicoes()

@@ -7,11 +7,11 @@ import { erroNoCadastro, PASSOS, PES, type PeDominante } from '../cadastro/passo
 import TelaDoCadastro from '../cadastro/TelaDoCadastro.tsx'
 import { CabecaDoCartao } from '../componentes/Cartao.tsx'
 import { useNotificar } from '../componentes/notificacoes.ts'
-import { usePerfil, useSalvarPe } from '../sessao/sessao.ts'
+import { usePerfilLogado, useSalvarPe } from '../sessao/sessao.ts'
 
 /** Passo 2 do cadastro: o pé dominante, num cartão ilustrado por opção. Avançar libera com um pé escolhido, salva e segue. */
 export default function CadastroPe() {
-  const [pe, setPe] = useState<PeDominante | null>(usePerfil().data!.peDominante ?? null)
+  const [pe, setPe] = useState<PeDominante | null>(usePerfilLogado().peDominante ?? null)
   const salvar = useSalvarPe()
   const navegar = useNavigate()
   const notificar = useNotificar()

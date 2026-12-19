@@ -19,7 +19,7 @@ export default function Inicio() {
   const perfil = usePerfil()
 
   if (perfil.isPending) return <p className="carregando">Carregando...</p>
-  if (perfil.data) return perfil.data.cadastroCompleto ? <InicioDoJogador /> : <Navigate to={passoPendente(perfil.data)!} replace />
+  if (perfil.data) return perfil.data.cadastroCompleto ? <InicioDoJogador perfil={perfil.data} /> : <Navigate to={passoPendente(perfil.data)!} replace />
 
   return (
     <section className="hero inicio">

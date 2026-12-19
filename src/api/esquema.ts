@@ -13,7 +13,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Pré-cadastro com e-mail e senha; envia o e-mail de confirmação do primeiro acesso. */
+        /** Pré-cadastro com e-mail e senha. Responde 202 com e-mail novo ou já cadastrado (quem já tem conta recebe um aviso por e-mail). */
         post: operations["Cadastrar"];
         delete?: never;
         options?: never;
@@ -399,14 +399,12 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Created */
-            201: {
+            /** @description Accepted */
+            202: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["PerfilResposta"];
-                };
+                content?: never;
             };
             /** @description Bad Request */
             400: {
@@ -415,15 +413,6 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
             /** @description Too Many Requests */

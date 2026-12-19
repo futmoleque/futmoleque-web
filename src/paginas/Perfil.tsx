@@ -5,14 +5,14 @@ import { PES, POSICOES, SOMA_MAXIMA, textoDoBonus, TOTAL_MAXIMO, type ChaveDoAtr
 import RadarDeAtributos from '../cadastro/RadarDeAtributos.tsx'
 import CartinhaDoJogador from '../cartinha/CartinhaDoJogador.tsx'
 import { pontosDos } from '../cartinha/notas.ts'
-import { usePerfil } from '../sessao/sessao.ts'
+import { usePerfilLogado } from '../sessao/sessao.ts'
 
 /**
  * Perfil (só com sessão e cadastro completo, pela trava): à esquerda a cartinha, na cor da categoria;
  * no meio os dados da conta; à direita os atributos (radar e barras). "Editar cadastro" refaz os 4 passos.
  */
 export default function Perfil() {
-  const perfil = usePerfil().data!
+  const perfil = usePerfilLogado()
 
   return (
     <div className="conteudo perfil">

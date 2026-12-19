@@ -22,7 +22,7 @@ import {
 import TelaDoCadastro from '../cadastro/TelaDoCadastro.tsx'
 import { CabecaDoCartao } from '../componentes/Cartao.tsx'
 import { useNotificar } from '../componentes/notificacoes.ts'
-import { usePerfil, useSalvarAtributos } from '../sessao/sessao.ts'
+import { usePerfilLogado, useSalvarAtributos } from '../sessao/sessao.ts'
 
 type Valores = Record<ChaveDoAtributo, number>
 
@@ -36,7 +36,7 @@ const valoresIniciais = (salvos: Atributos | null | undefined) =>
  * Editando um cadastro já completo ("Editar cadastro" no perfil), Salvar volta ao perfil.
  */
 export default function CadastroAtributos() {
-  const perfil = usePerfil().data!
+  const perfil = usePerfilLogado()
   const [editando] = useState(perfil.cadastroCompleto)
   const [valores, setValores] = useState(() => valoresIniciais(perfil.atributos))
   const salvar = useSalvarAtributos()

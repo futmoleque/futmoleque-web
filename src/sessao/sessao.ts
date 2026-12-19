@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { api, chamar, ErroDaApi, type Perfil } from '../api/cliente.ts'
+import { useEffect } from 'react'
+import { useOutletContext } from 'react-router'
+import { api, chamar, ErroDaApi, quandoPerderSessao, type Perfil } from '../api/cliente.ts'
 import type { DadosPessoais } from '../cadastro/dados.ts'
 import type { Atributos, PeDominante, Posicoes } from '../cadastro/passos.ts'
 import { apagarToken, lerToken, salvarToken } from './token.ts'
@@ -71,3 +73,15 @@ export function useSair() {
     cliente.setQueryData(chaveDoPerfil, null)
   }
 }
+
+/** Sessão recusada pela API (token vencido): sai da sessão, e a RotaProtegida leva para /entrar. */
+export function useFimDaSessao() {
+  const cliente = useQueryClient()
+  useEffect(() => quandoPerderSessao(() => cliente.setQueryData(chaveDoPerfil, null)), [cliente])
+}
+
+/**
+ * Perfil dentro das rotas logadas, vindo da RotaProtegida. Nunca é null: se a sessão cai,
+ * a RotaProtegida leva para /entrar antes de as telas de dentro verem o perfil vazio.
+ */
+export const usePerfilLogado = () => useOutletContext<Perfil>()
