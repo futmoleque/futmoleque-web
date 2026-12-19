@@ -1668,7 +1668,8 @@ button.ilustrado:hover {
   gap: var(--espaco-3);
   padding: 0.875rem 0.875rem 0.875rem 1rem;
   color: var(--texto-forte);
-  background: var(--verde-fundo);
+  /* Fundo sólido: a notificação passa por cima de botões e textos e precisa ser lida sem o que está atrás. */
+  background: linear-gradient(var(--verde-fundo), var(--verde-fundo)), var(--cartao-solido);
   border: 1px solid var(--verde-borda);
   border-bottom: 4px solid var(--cor);
   border-radius: var(--raio-botao);
@@ -1678,8 +1679,8 @@ button.ilustrado:hover {
 
 .notificacao--erro {
   --cor: #dc2626;
-  background: #fef2f2;
-  border-color: #fca5a5;
+  background: linear-gradient(rgb(220 38 38 / 0.2), rgb(220 38 38 / 0.2)), var(--cartao-solido);
+  border-color: rgb(252 165 165 / 0.5);
   border-bottom-color: var(--cor);
 }
 
