@@ -11,6 +11,7 @@ import './estilos/global.css'
 import './estilos/cartinha.css'
 import './estilos/perfil.css'
 import './estilos/home.css'
+import './estilos/jogos.css'
 
 const consultas = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } } })
 

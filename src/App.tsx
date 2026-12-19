@@ -13,6 +13,8 @@ import Inicio from './paginas/Inicio.tsx'
 import Jogos from './paginas/Jogos.tsx'
 import MinhaCartinha from './paginas/MinhaCartinha.tsx'
 import NaoEncontrada from './paginas/NaoEncontrada.tsx'
+import PaginaDoMensal from './paginas/PaginaDoMensal.tsx'
+import { ConviteDoMensal, DetalhesDoMensal, EditarMensal, NovoMensal } from './paginas/PassosDoMensal.tsx'
 import Perfil from './paginas/Perfil.tsx'
 import RecuperarSenha from './paginas/RecuperarSenha.tsx'
 import RedefinirSenha from './paginas/RedefinirSenha.tsx'
@@ -36,6 +38,11 @@ export default function App() {
             <Route path="perfil" element={<Perfil />} />
             <Route path="cartinha" element={<MinhaCartinha />} />
             <Route path="jogos" element={<Jogos />} />
+            <Route path="mensais/novo" element={<NovoMensal />} />
+            <Route path="mensais/:id" element={<PaginaDoMensal />} />
+            <Route path="mensais/:id/editar" element={<EditarMensal />} />
+            <Route path="mensais/:id/detalhes" element={<DetalhesDoMensal />} />
+            <Route path="mensais/:id/convite" element={<ConviteDoMensal />} />
             <Route path="cadastro/dados" element={<CadastroDados />} />
             <Route path="cadastro/pe" element={<CadastroPe />} />
             <Route path="cadastro/posicoes" element={<CadastroPosicoes />} />
