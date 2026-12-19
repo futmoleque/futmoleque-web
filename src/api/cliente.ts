@@ -1,5 +1,5 @@
 import createClient from 'openapi-fetch'
-import { lerToken } from '../sessao/token.ts'
+import { apagarToken, lerToken, salvarToken } from '../sessao/token.ts'
 import type { components, paths } from './esquema.ts'
 
 export type Perfil = components['schemas']['PerfilResposta']
@@ -18,11 +18,35 @@ export const api = createClient<paths>({
   fetch: (pedido) => globalThis.fetch(pedido),
 })
 
+const avisosDeFimDaSessao = new Set<() => void>()
+
+/** Avisa quando a API recusar a sessão (token vencido). Devolve a função que desliga o aviso. */
+export function quandoPerderSessao(avisar: () => void) {
+  avisosDeFimDaSessao.add(avisar)
+  return () => {
+    avisosDeFimDaSessao.delete(avisar)
+  }
+}
+
 api.use({
   onRequest({ request }) {
     const token = lerToken()
     if (token) request.headers.set('Authorization', `Bearer ${token}`)
     return request
+  },
+  /**
+   * O token vale 1 hora e a API manda um novo a cada resposta de sucesso: troca o salvo (se ninguém saiu no meio).
+   * Um 401 fora do login quer dizer sessão vencida: apaga o token e avisa quem cuida da sessão.
+   */
+  onResponse({ request, response }) {
+    const renovado = response.headers.get('X-Token-Renovado')
+    const expiraEm = response.headers.get('X-Token-Expira-Em')
+    if (response.ok && renovado && expiraEm && lerToken()) salvarToken({ token: renovado, expiraEm })
+
+    if (response.status === 401 && !new URL(request.url).pathname.endsWith('/contas/login')) {
+      apagarToken()
+      avisosDeFimDaSessao.forEach((avisar) => avisar())
+    }
   },
 })
 

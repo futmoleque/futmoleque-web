@@ -1,9 +1,8 @@
 import CartinhaDoJogador from '../cartinha/CartinhaDoJogador.tsx'
-import { usePerfil } from '../sessao/sessao.ts'
+import type { Perfil } from '../api/cliente.ts'
 
 /** Início de quem está logado: a saudação e, logo abaixo, a cartinha. Os grupos e jogos entram aqui. */
-export default function InicioDoJogador() {
-  const perfil = usePerfil().data!
+export default function InicioDoJogador({ perfil }: { perfil: Perfil }) {
   return (
     <section className="hero ola">
       <div className="conteudo ola__corpo">

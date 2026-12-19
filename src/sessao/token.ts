@@ -1,4 +1,4 @@
-// JWT da sessão no localStorage. Sem refresh token na v1: vencido, pede login de novo.
+// JWT da sessão no localStorage. Vale 1 hora e é trocado a cada resposta de sucesso da API (cliente.ts): quem fica 1 hora parado entra de novo.
 const chave = 'futmoleque.sessao'
 
 type Sessao = { token: string; expiraEm: string }

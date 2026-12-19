@@ -11,12 +11,13 @@ type Dados = { email: string; senha: string }
 export default function Cadastro() {
   const cadastrar = useMutation({ mutationFn: (dados: Dados) => chamar(api.POST('/contas/cadastro', { body: dados })) })
 
+  // A API responde igual para e-mail novo ou já cadastrado (não revela quem tem conta): a mensagem também é uma só.
   if (cadastrar.isSuccess) {
     return (
       <TelaDeConta>
         <Cartao eyebrow="Quase lá" titulo="Confirme seu e-mail">
-          <Aviso tipo="sucesso">Conta criada! Enviamos um link de confirmação para {cadastrar.data.email}.</Aviso>
-          <ReenviarConfirmacao email={cadastrar.data.email} />
+          <Aviso tipo="sucesso">Enviamos um e-mail para {cadastrar.variables.email}. Abra o link dele para seguir.</Aviso>
+          <ReenviarConfirmacao email={cadastrar.variables.email} />
         </Cartao>
       </TelaDeConta>
     )

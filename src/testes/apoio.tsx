@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, vi } from 'vitest'
 import App from '../App.tsx'
 
-type Resposta = { status: number; corpo?: unknown }
+type Resposta = { status: number; corpo?: unknown; cabecalhos?: Record<string, string> }
 
 afterEach(() => {
   cleanup()
@@ -33,7 +33,7 @@ export function simularApi(respostas: Record<string, Resposta>) {
       pedidos.push(pedido.clone())
       const resposta = respostas[`${pedido.method} ${new URL(pedido.url).pathname}`] ?? { status: 404 }
       const corpo = resposta.corpo === undefined ? null : JSON.stringify(resposta.corpo)
-      return new Response(corpo, { status: resposta.status, headers: { 'Content-Type': 'application/json' } })
+      return new Response(corpo, { status: resposta.status, headers: { 'Content-Type': 'application/json', ...resposta.cabecalhos } })
     }),
   )
   return pedidos

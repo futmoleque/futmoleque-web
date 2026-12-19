@@ -14,7 +14,7 @@ function entrarComo(email: string, senha: string) {
 
 describe('contas', () => {
   it('cadastra e pede a confirmação do e-mail', async () => {
-    const pedidos = simularApi({ 'POST /contas/cadastro': { status: 201, corpo: perfil } })
+    const pedidos = simularApi({ 'POST /contas/cadastro': { status: 202 } })
     abrir('/cadastro')
 
     preencher('E-mail', 'ana@exemplo.com')
@@ -354,5 +354,48 @@ describe('cadastro do jogador · passos 3 e 4', () => {
 
     expect((await screen.findByRole('alert')).textContent).toContain('Erro no processo de cadastro')
     expect(screen.getByRole('heading', { name: 'Suas posições' })).toBeDefined()
+  })
+})
+
+describe('sessão de 1 hora renovada a cada uso', () => {
+  const sessaoSalva = () => JSON.parse(localStorage.getItem('futmoleque.sessao') ?? 'null') as { token: string; expiraEm: string } | null
+  const logado = () => localStorage.setItem('futmoleque.sessao', JSON.stringify({ token: 'jwt-de-teste', expiraEm: amanha }))
+  const daquiAUmaHora = new Date(Date.now() + 3_600_000).toISOString()
+
+  it('troca o token salvo pelo renovado que vem na resposta', async () => {
+    logado()
+    simularApi({
+      'GET /contas/perfil': { status: 200, corpo: perfil, cabecalhos: { 'X-Token-Renovado': 'jwt-renovado', 'X-Token-Expira-Em': daquiAUmaHora } },
+    })
+    abrir('/')
+
+    await screen.findByRole('heading', { name: 'Olá, craque!' })
+    expect(sessaoSalva()).toEqual({ token: 'jwt-renovado', expiraEm: daquiAUmaHora })
+  })
+
+  it('com a sessão vencida (401), apaga o token e leva para entrar', async () => {
+    logado()
+    const semPe = { ...perfil, cadastroCompleto: false, peDominante: null, posicoes: null, atributos: null }
+    simularApi({
+      'GET /contas/perfil': { status: 200, corpo: semPe },
+      'PUT /contas/perfil/pe': { status: 401 },
+    })
+    abrir('/cadastro/pe')
+
+    await screen.findByRole('heading', { name: 'Seu pé dominante' })
+    fireEvent.click(screen.getByRole('button', { name: /^Destro/ }))
+    clicar('Avançar')
+
+    expect(await screen.findByRole('heading', { name: 'Entrar' })).toBeDefined()
+    expect(sessaoSalva()).toBeNull()
+  })
+
+  it('senha errada no login (401) não mexe em sessão nenhuma', async () => {
+    simularApi({ 'POST /contas/login': { status: 401, corpo: { status: 401, detail: 'E-mail ou senha incorretos.' } } })
+    abrir('/entrar')
+
+    entrarComo('ana@exemplo.com', 'senha123')
+
+    expect((await screen.findByRole('alert')).textContent).toBe('E-mail ou senha incorretos.')
   })
 })

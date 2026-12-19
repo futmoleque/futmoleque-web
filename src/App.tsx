@@ -15,8 +15,10 @@ import Perfil from './paginas/Perfil.tsx'
 import RecuperarSenha from './paginas/RecuperarSenha.tsx'
 import RedefinirSenha from './paginas/RedefinirSenha.tsx'
 import RotaProtegida from './sessao/RotaProtegida.tsx'
+import { useFimDaSessao } from './sessao/sessao.ts'
 
 export default function App() {
+  useFimDaSessao()
   return (
     <Notificacoes>
       <Routes>

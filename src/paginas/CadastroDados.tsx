@@ -12,7 +12,7 @@ import CampoDoForm from '../componentes/CampoDoForm.tsx'
 import { CabecaDoCartao } from '../componentes/Cartao.tsx'
 import Combobox from '../componentes/Combobox.tsx'
 import { useNotificar } from '../componentes/notificacoes.ts'
-import { useEnviarFoto, usePerfil, useSalvarDados } from '../sessao/sessao.ts'
+import { useEnviarFoto, usePerfilLogado, useSalvarDados } from '../sessao/sessao.ts'
 
 /**
  * Passo 1 do cadastro completo (SCRUM-30 e SCRUM-110): dados do jogador. A trava (RotaProtegida) traz para cá
@@ -23,7 +23,7 @@ import { useEnviarFoto, usePerfil, useSalvarDados } from '../sessao/sessao.ts'
 export default function CadastroDados() {
   return (
     <TelaDoCadastro passo={1}>
-      <FormularioDosDados perfil={usePerfil().data!} />
+      <FormularioDosDados perfil={usePerfilLogado()} />
     </TelaDoCadastro>
   )
 }
