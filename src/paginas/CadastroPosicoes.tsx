@@ -46,7 +46,7 @@ export default function CadastroPosicoes() {
     <TelaDoCadastro passo={3}>
       <form className="cartao cartao--largo" onSubmit={enviar} noValidate>
         <CabecaDoCartao eyebrow="Passo 3 de 4" titulo="Suas posições" />
-        <div className="ilustrados" role="group" aria-label="Posições">
+        <div className="ilustrados ilustrados--posicoes" role="group" aria-label="Posições">
           {POSICOES.map(({ valor, rotulo }) => {
             const papel = valor === principal ? 'Principal' : valor === secundaria ? 'Secundária' : null
             return (

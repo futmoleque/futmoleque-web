@@ -20,12 +20,11 @@ const heroDaConta: HeroProps = {
   ],
 }
 
-type Props = { hero?: HeroProps; largura?: 'larga' | 'extralarga'; children: ReactNode }
+type Props = { hero?: HeroProps; largura?: 'extralarga'; children: ReactNode }
 
 /**
  * Telas de conta: hero à esquerda e cartão à direita no PC; no celular o hero vira faixa no topo.
- * Larga: cartão maior, para formulários longos (cadastro do jogador). Extralarga: o cartão toma quase toda a
- * largura e o hero encolhe, para ver bem as imagens (passo 3 do cadastro).
+ * Extralarga: o cartão toma quase toda a largura e o hero encolhe, para ver bem as imagens (passos do cadastro).
  */
 export default function TelaDeConta({ hero = heroDaConta, largura, children }: Props) {
   return (
