@@ -3,6 +3,8 @@ import { ErroDaApi } from '../api/cliente.ts'
 import Abas, { PainelDaAba } from '../componentes/Abas.tsx'
 import Icone from '../componentes/Icone.tsx'
 import AcoesDoAdmin from '../jogos/AcoesDoAdmin.tsx'
+import { abaDoPosJogo } from '../jogos/avaliacao.ts'
+import AvaliacaoDoJogo from '../jogos/AvaliacaoDoJogo.tsx'
 import { useJogo, type Jogo } from '../jogos/api.ts'
 import CompartilharPelada from '../jogos/CompartilharPelada.tsx'
 import EncerrarPartida from '../jogos/EncerrarPartida.tsx'
@@ -12,17 +14,22 @@ import EstatisticasDoJogo from '../jogos/EstatisticasDoJogo.tsx'
 import { partesDe } from '../jogos/formato.ts'
 import JogadoresDoJogo from '../jogos/JogadoresDoJogo.tsx'
 import PresencaNoJogo from '../jogos/PresencaNoJogo.tsx'
+import ResultadosDoJogo from '../jogos/ResultadosDoJogo.tsx'
 import type { EstadoDoRelogio } from '../jogos/relogio.ts'
 import { RelogioDoJogo } from '../jogos/RelogioDoJogo.tsx'
 import { useRelogioDoJogo } from '../jogos/useRelogioDoJogo.ts'
 
-const ABAS = ['info', 'jogadores', 'estatisticas'] as const
-type AbaDoJogo = (typeof ABAS)[number]
+type AbaDoPosJogo = 'avaliacao' | 'resultados'
+type AbaDoJogo = 'info' | 'jogadores' | 'estatisticas' | AbaDoPosJogo
+
+const ROTULOS_DO_POS_JOGO: Record<AbaDoPosJogo, string> = { avaliacao: 'Avaliação', resultados: 'Resultados' }
 
 /**
- * /jogos/:id em três abas (a aba fica na URL, ?aba=jogadores): Info (dados, relógio, minha presença, compartilhar e,
- * para os admins, editar e cancelar), Jogadores (as listas; para os admins, chave da presença, menu ⋮, convidar e admins)
- * e Estatísticas (a súmula: para os admins, ao vivo com contadores, cronômetro e Encerrar partida; para os outros, só leitura).
+ * /jogos/:id em abas (a aba fica na URL, ?aba=jogadores): Info (dados, relógio, minha presença, compartilhar e,
+ * para os admins, editar e cancelar), Jogadores (as listas; para os admins, chave da presença, menu ⋮, convidar e admins),
+ * Estatísticas (a súmula: para os admins, ao vivo com contadores, cronômetro e Encerrar partida; para os outros, só leitura)
+ * e, depois do fim, uma quarta aba: Avaliação (aberta ou encerrada) ou Resultados (ranking publicado).
+ * ?aba=avaliacao e ?aba=resultados levam à quarta aba que existir (o link da home segue valendo depois da publicação).
  */
 export default function PaginaDoJogo() {
   const { id = '' } = useParams()
@@ -33,16 +40,23 @@ export default function PaginaDoJogo() {
   return <AbasDoJogo jogo={jogo.data} />
 }
 
-function useAbaNaUrl() {
+function abaPedida(pedida: string | null, posJogo: AbaDoPosJogo | null): AbaDoJogo {
+  if (pedida === 'jogadores' || pedida === 'estatisticas') return pedida
+  if (pedida === 'avaliacao' || pedida === 'resultados') return posJogo ?? 'info'
+  return 'info'
+}
+
+function useAbaNaUrl(posJogo: AbaDoPosJogo | null) {
   const [parametros, setParametros] = useSearchParams()
-  const pedida = parametros.get('aba') as AbaDoJogo | null
-  const aba: AbaDoJogo = pedida && ABAS.includes(pedida) ? pedida : 'info'
+  const aba = abaPedida(parametros.get('aba'), posJogo)
   const trocar = (nova: AbaDoJogo) => setParametros(nova === 'info' ? {} : { aba: nova }, { replace: true })
   return [aba, trocar] as const
 }
 
 function AbasDoJogo({ jogo }: { jogo: Jogo }) {
-  const [aba, trocarAba] = useAbaNaUrl()
+  // Back antigo (sem a avaliação no jogo): sem a quarta aba.
+  const posJogo = abaDoPosJogo(jogo.avaliacao?.fase)
+  const [aba, trocarAba] = useAbaNaUrl(posJogo)
   const relogio = useRelogioDoJogo(jogo)
   // Minha presença, editar e cancelar: só antes do início. Os admins gerem a lista até o fim do jogo.
   const aberto = relogio.fase === 'marcado' || relogio.fase === 'comecaHoje'
@@ -68,23 +82,28 @@ function AbasDoJogo({ jogo }: { jogo: Jogo }) {
               { id: 'info', rotulo: 'Info' },
               { id: 'jogadores', rotulo: 'Jogadores', contagem: jogo.jogadores.length },
               { id: 'estatisticas', rotulo: 'Estatísticas' },
+              ...(posJogo ? [{ id: posJogo, rotulo: ROTULOS_DO_POS_JOGO[posJogo] }] : []),
             ]}
           />
         </header>
         <PainelDaAba prefixo="jogo" aba={aba} className="painel-do-jogo">
-          {aba === 'info' && <InfoDoJogo jogo={jogo} relogio={relogio} aberto={aberto} verJogadores={() => trocarAba('jogadores')} />}
+          {aba === 'info' && (
+            <InfoDoJogo jogo={jogo} relogio={relogio} aberto={aberto} verJogadores={() => trocarAba('jogadores')} verPosJogo={() => posJogo && trocarAba(posJogo)} />
+          )}
           {aba === 'jogadores' && <JogadoresDoJogo jogo={jogo} podeGerir={podeGerir} aberto={aberto} />}
           {aba === 'estatisticas' && <EstatisticasDoJogo jogo={jogo} relogio={relogio} />}
+          {aba === 'avaliacao' && <AvaliacaoDoJogo jogo={jogo} />}
+          {aba === 'resultados' && <ResultadosDoJogo jogoId={jogo.id} />}
         </PainelDaAba>
       </div>
     </div>
   )
 }
 
-type PropsDaInfo = { jogo: Jogo; relogio: EstadoDoRelogio; aberto: boolean; verJogadores: () => void }
+type PropsDaInfo = { jogo: Jogo; relogio: EstadoDoRelogio; aberto: boolean; verJogadores: () => void; verPosJogo: () => void }
 
 /** Aba Info: os dados do jogo e, ao lado, o relógio, a minha presença, as ações dos admins e compartilhar; embaixo, o resumo das listas. */
-function InfoDoJogo({ jogo, relogio, aberto, verJogadores }: PropsDaInfo) {
+function InfoDoJogo({ jogo, relogio, aberto, verJogadores, verPosJogo }: PropsDaInfo) {
   const grupos = separarJogadores(jogo.jogadores)
   const link = linkDoJogo(jogo.id)
 
@@ -118,7 +137,7 @@ function InfoDoJogo({ jogo, relogio, aberto, verJogadores }: PropsDaInfo) {
             <RelogioDoJogo estado={relogio} fimAs={partesDe(jogo.fim).hora} />
           )}
           {relogio.fase === 'aoVivo' && jogo.souAdministrador && <EncerrarPartida jogoId={jogo.id} />}
-          <AvisoDaAvaliacao avaliacao={jogo.avaliacao} />
+          <AvisoDaAvaliacao avaliacao={jogo.avaliacao} abrir={verPosJogo} />
           {aberto && (
             <>
               <PresencaNoJogo jogo={jogo} confirmados={grupos.confirmados.length} />
@@ -153,15 +172,24 @@ function prazoDaAvaliacao(terminaEm: string) {
   return `${hora} · ${dia}`
 }
 
-/** Depois do fim, com a avaliação aberta: só o aviso com o prazo (a tela de avaliar vem depois). */
-function AvisoDaAvaliacao({ avaliacao }: { avaliacao: Jogo['avaliacao'] }) {
+/** Depois do fim: com a avaliação aberta, o prazo e "Avaliar agora"; publicado, "Ver resultados". */
+function AvisoDaAvaliacao({ avaliacao, abrir }: { avaliacao: Jogo['avaliacao']; abrir: () => void }) {
   // Back antigo (sem a avaliação no jogo): sem aviso.
+  if (avaliacao?.fase === 'publicada')
+    return (
+      <button type="button" className="botao botao--dourado" onClick={abrir}>
+        Ver resultados
+      </button>
+    )
   if (avaliacao?.fase !== 'aberta' || !avaliacao.terminaEm) return null
   return (
-    <p className="aviso aviso--sucesso aviso-da-avaliacao" role="status">
+    <div className="aviso aviso--sucesso aviso-da-avaliacao" role="status">
       <strong>Avaliação aberta</strong>
       <span>Avalie até {prazoDaAvaliacao(avaliacao.terminaEm)}</span>
-    </p>
+      <button type="button" className="botao botao--dourado botao--pequeno" onClick={abrir}>
+        Avaliar agora
+      </button>
+    </div>
   )
 }
 
