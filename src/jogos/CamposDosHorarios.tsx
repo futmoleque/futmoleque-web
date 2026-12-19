@@ -87,15 +87,17 @@ function LinhaDoHorario({ indice, horarios, erro, aoMudar }: PropsDaLinha) {
   const mudar = (parcial: Parameters<typeof mudarLinha>[2]) => aoMudar(mudarLinha(horarios, indice, parcial))
   return (
     <li className={erro ? 'linha-de-horario linha-de-horario--erro' : 'linha-de-horario'} aria-label={`Jogo ${numero}`}>
-      <span className="linha-de-horario__nome">Jogo {numero}</span>
-      {diaDaLinhaEditavel(horarios) ? (
-        <label className="seletor">
-          <span className="seletor__rotulo">Dia</span>
-          <Combobox id={`dia-${numero}`} name={`dia-${numero}`} opcoes={opcoesDeDia} valor={linha.dia} aoEscolher={(dia) => mudar({ dia: dia as DiaDaSemana })} placeholder="Dia" />
-        </label>
-      ) : (
-        <span className="linha-de-horario__dia">{linha.dia ? DIAS_DA_SEMANA[linha.dia] : 'Sem dia'}</span>
-      )}
+      <div className="linha-de-horario__cabeca">
+        <span className="linha-de-horario__nome">Jogo {numero}</span>
+        {diaDaLinhaEditavel(horarios) ? (
+          <label className="seletor">
+            <span className="seletor__rotulo">Dia</span>
+            <Combobox id={`dia-${numero}`} name={`dia-${numero}`} opcoes={opcoesDeDia} valor={linha.dia} aoEscolher={(dia) => mudar({ dia: dia as DiaDaSemana })} placeholder="Dia" />
+          </label>
+        ) : (
+          <span className="linha-de-horario__dia">{linha.dia ? DIAS_DA_SEMANA[linha.dia] : 'Sem dia'}</span>
+        )}
+      </div>
       <HoraEMinuto sufixo={`-${numero}`} hora={linha.hora} minuto={linha.minuto} aoMudar={mudar} erro={Boolean(erro)} />
       {erro && <span className="campo__erro linha-de-horario__erro">{erro}</span>}
     </li>
