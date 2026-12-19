@@ -1082,15 +1082,7 @@ code {
   max-width: 30rem;
 }
 
-.tela-conta--larga {
-  grid-template-columns: 1fr 1.3fr;
-}
-
-.tela-conta--larga .tela-conta__cartao {
-  max-width: 46rem;
-}
-
-/* Extralarga (passo 3): o cartão toma quase toda a largura e o hero fica estreito, para as imagens crescerem. */
+/* Extralarga (passos do cadastro): o cartão toma quase toda a largura e o hero fica estreito, para as imagens crescerem. */
 .conteudo:has(.tela-conta--extralarga) {
   max-width: 100rem;
 }
@@ -1838,6 +1830,44 @@ button.ilustrado:hover {
 .tela-conta__cartao:has(.ilustrados--pes) .cartao {
   width: min(100%, calc((100svh - 20.5rem) * 2.7 + 6rem));
   margin-inline: auto;
+}
+
+/* Posições: 2 linhas de 3 imagens que crescem até ocupar a altura livre da janela. */
+.ilustrados--posicoes .ilustrado__imagem {
+  height: auto;
+  aspect-ratio: 382 / 228;
+}
+
+.tela-conta__cartao:has(.ilustrados--posicoes) .cartao {
+  width: min(100%, calc((100svh - 24rem) * 2.5 + 6rem));
+  margin-inline: auto;
+}
+
+/* Celular: os pés em 2 + 1 (o terceiro no meio), maiores; o cartão cresce para baixo. */
+@media (max-width: 30rem) {
+  .ilustrados--pes {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ilustrado--pe:last-child {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(50% - 0.25rem);
+  }
+
+  .ilustrado--pe .ilustrado__imagem {
+    max-height: calc((100svh - 27rem) / 2);
+    object-fit: cover;
+    object-position: center 70%;
+  }
+
+  .ilustrado--pe .ilustrado__rotulo {
+    font-size: 0.75rem;
+  }
+
+  .ilustrado--pe .ilustrado__sigla {
+    font-size: 0.625rem;
+  }
 }
 
 /* Celular: o cartão de atributo é estreito; as bolinhas douradas saem e fica só o "+N" do bônus. */
