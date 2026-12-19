@@ -25,6 +25,10 @@
   border: 0;
 }
 
+.campos-do-jogo--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
 .campo-tipo,
 .campos-do-jogo__largo {
   grid-column: 1 / -1;
@@ -76,8 +80,14 @@
 }
 
 .seletor input,
-.campo .combobox input {
+.campo .combobox input,
+.campos-do-jogo input:not([type='radio'], [type='range']) {
   width: 100%;
+  min-width: 0;
+}
+
+.campos-do-jogo .campo-data {
+  min-width: 0;
 }
 
 .campo__rotulo b {

@@ -43,7 +43,7 @@ export const useMensais = () => useQuery({ queryKey: chaves.mensais, queryFn: ()
 export const useProximosJogos = () => useQuery({ queryKey: chaves.proximos, queryFn: () => listaOuVazia(api.GET('/jogos/proximos')) })
 
 export const useMensal = (id: string) =>
-  useQuery({ queryKey: chaves.mensal(id), queryFn: () => chamar(api.GET('/mensais/{id}', { params: { path: { id } } })) })
+  useQuery({ queryKey: chaves.mensal(id), queryFn: () => chamar(api.GET('/mensais/{id}', { params: { path: { id } } })), enabled: Boolean(id) })
 
 export const useMembros = (id: string, ligado = true) =>
   useQuery({
