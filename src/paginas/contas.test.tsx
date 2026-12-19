@@ -19,10 +19,37 @@ describe('contas', () => {
 
     preencher('E-mail', 'ana@exemplo.com')
     preencher(/^Senha/, 'senha123')
+    preencher('Confirmar senha', 'senha123')
     clicar('Criar conta')
 
     expect(await screen.findByRole('heading', { name: 'Confirme seu e-mail' })).toBeDefined()
     expect(await pedidos[0].json()).toEqual({ email: 'ana@exemplo.com', senha: 'senha123' })
+  })
+
+  it('não cadastra com a confirmação diferente da senha', async () => {
+    const pedidos = simularApi({ 'POST /contas/cadastro': { status: 202 } })
+    abrir('/cadastro')
+
+    preencher('E-mail', 'ana@exemplo.com')
+    preencher(/^Senha/, 'senha123')
+    preencher('Confirmar senha', 'senha124')
+    clicar('Criar conta')
+
+    expect((await screen.findByText('As senhas não são iguais.')).id).toBe('confirmarSenha-erro')
+    expect(screen.getByLabelText('Confirmar senha').getAttribute('aria-invalid')).toBe('true')
+    expect(pedidos).toHaveLength(0)
+  })
+
+  it('mostra e esconde a senha digitada no login', () => {
+    abrir('/entrar')
+    const senha = screen.getByLabelText('Senha')
+    expect(senha.getAttribute('type')).toBe('password')
+
+    clicar('Mostrar senha')
+    expect(senha.getAttribute('type')).toBe('text')
+
+    clicar('Esconder senha')
+    expect(senha.getAttribute('type')).toBe('password')
   })
 
   it('confirma o e-mail com os dados do link', async () => {
@@ -63,9 +90,22 @@ describe('contas', () => {
     abrir('/redefinir-senha?email=ana%40exemplo.com&token=abc')
 
     preencher(/^Senha nova/, 'semnumero')
+    preencher('Confirmar senha', 'semnumero')
     clicar('Salvar senha')
 
     expect((await screen.findByRole('alert')).textContent).toBe('A senha precisa ter um número.')
+  })
+
+  it('não salva a senha nova com a confirmação diferente', async () => {
+    const pedidos = simularApi({ 'POST /contas/redefinir-senha': { status: 204 } })
+    abrir('/redefinir-senha?email=ana%40exemplo.com&token=abc')
+
+    preencher(/^Senha nova/, 'senha123')
+    preencher('Confirmar senha', 'senha321')
+    clicar('Salvar senha')
+
+    expect(await screen.findByText('As senhas não são iguais.')).toBeDefined()
+    expect(pedidos).toHaveLength(0)
   })
 
   it('abre o menu do usuário no topo, vai ao perfil e sai da conta', async () => {

@@ -1,5 +1,7 @@
 import type { FormEvent, ReactNode } from 'react'
+import CampoDoForm from './CampoDoForm.tsx'
 import { CabecaDoCartao } from './Cartao.tsx'
+import EntradaDeSenha from './EntradaDeSenha.tsx'
 
 type Props = {
   eyebrow: string
@@ -9,18 +11,20 @@ type Props = {
   erro?: Error | null
   aoEnviar: (dados: Record<string, string>) => void
   rodape?: ReactNode
+  /** Menos respiro, para caber sem rolagem quando o formulário tem mais campos. */
+  compacto?: boolean
   children: ReactNode
 }
 
 /** Formulário em cartão: lê os campos pelo name, mostra o erro da API e trava o botão enquanto envia. */
-export default function Formulario({ eyebrow, titulo, botao, enviando, erro, aoEnviar, rodape, children }: Props) {
+export default function Formulario({ eyebrow, titulo, botao, enviando, erro, aoEnviar, rodape, compacto, children }: Props) {
   function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
     aoEnviar(Object.fromEntries(new FormData(evento.currentTarget)) as Record<string, string>)
   }
 
   return (
-    <form className="cartao" onSubmit={enviar}>
+    <form className={compacto ? 'cartao cartao--compacto' : 'cartao'} onSubmit={enviar}>
       <CabecaDoCartao eyebrow={eyebrow} titulo={titulo} />
       {children}
       {erro && <Aviso tipo="erro">{erro.message}</Aviso>}
@@ -32,29 +36,17 @@ export default function Formulario({ eyebrow, titulo, botao, enviando, erro, aoE
   )
 }
 
-type CampoProps = { rotulo: string; name: string; type?: string; autoComplete?: string; defaultValue?: string; dica?: string }
+type CampoProps = { rotulo: string; name: string; type?: string; autoComplete?: string; defaultValue?: string; dica?: string; erro?: string }
 
-export function Campo({ rotulo, name, type = 'text', autoComplete, defaultValue, dica }: CampoProps) {
-  const ehSenha = type === 'password'
-  const idDaDica = dica ? `${name}-dica` : undefined
+/** Campo obrigatório; o de senha vem com o botão de mostrar e no mínimo 8 caracteres. */
+export function Campo({ rotulo, name, type = 'text', autoComplete, defaultValue, dica, erro }: CampoProps) {
   return (
-    <label className="campo">
-      <span className="campo__rotulo">{rotulo}</span>
-      <input
-        name={name}
-        type={type}
-        autoComplete={autoComplete}
-        defaultValue={defaultValue}
-        minLength={ehSenha ? 8 : undefined}
-        aria-describedby={idDaDica}
-        required
-      />
-      {dica && (
-        <span id={idDaDica} className="campo__dica">
-          {dica}
-        </span>
-      )}
-    </label>
+    <CampoDoForm rotulo={rotulo} nome={name} dica={dica} erro={erro}>
+      {(atributos) => {
+        const comuns = { ...atributos, autoComplete, defaultValue, required: true }
+        return type === 'password' ? <EntradaDeSenha {...comuns} minLength={8} /> : <input {...comuns} type={type} />
+      }}
+    </CampoDoForm>
   )
 }
 
