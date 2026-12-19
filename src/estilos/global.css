@@ -1623,6 +1623,17 @@ button.ilustrado:hover {
   border-bottom-color: var(--cor);
 }
 
+.notificacao--aviso {
+  --cor: var(--dourado);
+  background: var(--cartao-solido);
+  border-color: var(--moldura-dourada);
+  border-bottom-color: var(--cor);
+}
+
+.notificacao--aviso .notificacao__icone svg {
+  color: var(--preto);
+}
+
 .notificacao__icone {
   display: grid;
   place-items: center;
