@@ -10,6 +10,8 @@ import ConfirmarEmail from './paginas/ConfirmarEmail.tsx'
 import Entrar from './paginas/Entrar.tsx'
 import GuiaDeEstilo from './paginas/GuiaDeEstilo.tsx'
 import Inicio from './paginas/Inicio.tsx'
+import Jogos from './paginas/Jogos.tsx'
+import MinhaCartinha from './paginas/MinhaCartinha.tsx'
 import NaoEncontrada from './paginas/NaoEncontrada.tsx'
 import Perfil from './paginas/Perfil.tsx'
 import RecuperarSenha from './paginas/RecuperarSenha.tsx'
@@ -32,6 +34,8 @@ export default function App() {
           <Route path="redefinir-senha" element={<RedefinirSenha />} />
           <Route element={<RotaProtegida />}>
             <Route path="perfil" element={<Perfil />} />
+            <Route path="cartinha" element={<MinhaCartinha />} />
+            <Route path="jogos" element={<Jogos />} />
             <Route path="cadastro/dados" element={<CadastroDados />} />
             <Route path="cadastro/pe" element={<CadastroPe />} />
             <Route path="cadastro/posicoes" element={<CadastroPosicoes />} />

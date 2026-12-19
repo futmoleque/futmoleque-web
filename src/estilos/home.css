@@ -1,0 +1,680 @@
+/* ---------- Área do jogador: topo com abas, barra de baixo no celular e a home (modelo de 19/12/2026) ---------- */
+
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.icone {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+}
+
+.icone--mini {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+/* Topo: a marca, as abas no centro (PC) e, à direita, o usuário e os ícones. */
+.topo__direita {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+.usuario__selo {
+  display: inline-grid;
+  color: var(--azul-claro);
+}
+
+.usuario__selo .icone {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.acoes-do-topo {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.icone-botao {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.375rem;
+  height: 2.375rem;
+  color: var(--texto-sobre-escuro);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.icone-botao:hover:not(:disabled) {
+  color: var(--branco);
+  text-decoration: none;
+  background: var(--superficie-escura);
+  border-color: var(--borda);
+}
+
+.icone-botao:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+/* Ponto vermelho de aviso no sino. */
+.icone-botao--aviso::after {
+  content: '';
+  position: absolute;
+  top: 0.45rem;
+  right: 0.5rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  background: #ef4444;
+  border: 2px solid var(--fundo-escuro);
+  border-radius: 50%;
+}
+
+.abas {
+  display: flex;
+  align-items: stretch;
+  gap: clamp(1rem, 2.5vw, 2.5rem);
+}
+
+.abas__aba {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 0.125rem;
+  font-family: var(--fonte-titulo);
+  font-size: 0.875rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--texto-sobre-escuro);
+  border-bottom: 2px solid transparent;
+}
+
+.abas__aba:hover {
+  color: var(--branco);
+  text-decoration: none;
+}
+
+.abas__aba.active {
+  color: var(--dourado);
+  border-bottom-color: var(--dourado);
+}
+
+.abas__aba--em-breve,
+.abas__aba--em-breve:hover {
+  color: var(--texto-suave);
+  cursor: default;
+  opacity: 0.7;
+}
+
+.abas__aba small {
+  padding: 0.05rem 0.35rem;
+  font-family: var(--fonte);
+  font-size: 0.5625rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--texto-suave);
+  background: var(--superficie-baixa);
+  border-radius: var(--raio-pequeno);
+}
+
+.abas--home {
+  display: none;
+}
+
+/* Barra de baixo: só no celular. */
+.barra-inferior {
+  display: none;
+}
+
+/* Selos e ações da home */
+.selo--ambar {
+  color: var(--ambar-texto);
+  background: var(--ambar-fundo);
+}
+
+.selo--azul {
+  color: var(--azul-claro);
+  background: var(--azul-suave);
+}
+
+.acao-dourada {
+  font-size: 0.875rem;
+  font-weight: 800;
+  white-space: nowrap;
+  color: var(--dourado);
+}
+
+.acao-dourada:hover {
+  color: var(--dourado-claro);
+}
+
+.botao--dourado,
+.botao--dourado:hover {
+  color: var(--preto);
+  background: var(--dourado);
+}
+
+.botao--dourado:hover {
+  background: var(--dourado-claro);
+}
+
+/* ---------- Home: painel do jogador à esquerda; Mensais, Avulsos e Próximas peladas à direita ---------- */
+.home {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 30rem;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 1px), rgb(255 255 255 / 0.035) 0 calc(50% + 1px), transparent 0),
+    radial-gradient(circle at 50% 50%, transparent 9.9rem, rgb(255 255 255 / 0.035) 10rem, transparent 10.15rem),
+    linear-gradient(to bottom, rgb(6 14 34 / 0.55), var(--fundo-escuro) 80%),
+    repeating-linear-gradient(90deg, rgb(28 100 231 / 0.18) 0 3.5rem, rgb(29 78 216 / 0.08) 3.5rem 7rem);
+  background-color: var(--fundo-escuro);
+}
+
+.home__grade {
+  --altura-da-cartinha: calc(100dvh - 20.5rem);
+
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: clamp(0.75rem, 2vh, 1.25rem) clamp(1rem, 2vw, 1.5rem);
+  max-width: 88rem;
+  padding-block: clamp(0.75rem, 2.5vh, 1.5rem);
+}
+
+.painel-jogador {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.5rem, 1.6vh, 1rem);
+  min-height: 0;
+  padding: clamp(0.75rem, 2vh, 1.25rem);
+  background:
+    radial-gradient(ellipse at 50% 30%, rgb(216 178 92 / 0.14), transparent 65%),
+    var(--cartao);
+  border: 1px solid var(--moldura-dourada);
+  border-radius: var(--raio-grande);
+  box-shadow: 0 0 2.5rem rgb(216 178 92 / 0.12), var(--sombra);
+}
+
+.painel-jogador .cartinha {
+  --largura-da-cartinha: clamp(8.5rem, calc(var(--altura-da-cartinha) * 0.7), 17rem);
+}
+
+.painel-jogador__dados {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: clamp(0.5rem, 1.4vh, 0.875rem) var(--espaco-3);
+  width: 100%;
+}
+
+.anel-da-nota {
+  position: relative;
+  width: clamp(3.75rem, 9vh, 4.75rem);
+  aspect-ratio: 1;
+}
+
+.anel-da-nota svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.anel-da-nota circle {
+  fill: none;
+  stroke-width: 8;
+}
+
+.anel-da-nota__trilho {
+  stroke: rgb(216 178 92 / 0.18);
+}
+
+.anel-da-nota__valor {
+  stroke: var(--dourado);
+  stroke-linecap: round;
+}
+
+.anel-da-nota__numero {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  font-family: var(--fonte-titulo);
+  font-size: clamp(1.125rem, 3vh, 1.5rem);
+  font-weight: 900;
+  line-height: 1;
+  text-align: center;
+  color: var(--branco);
+}
+
+.anel-da-nota__numero small {
+  margin-top: 0.15rem;
+  font-family: var(--fonte);
+  font-size: 0.5625rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--dourado);
+}
+
+.painel-jogador__atributos {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.painel-jogador__atributos li {
+  display: grid;
+  justify-items: center;
+  padding: 0.375rem 0.125rem;
+  background: var(--superficie-baixa);
+  border-radius: var(--raio-pequeno);
+}
+
+.painel-jogador__atributos b {
+  font-family: var(--fonte-titulo);
+  font-size: 1rem;
+  font-weight: 900;
+  color: var(--branco);
+}
+
+.painel-jogador__atributos span {
+  font-size: 0.625rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--dourado);
+}
+
+.painel-jogador__perfil {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+
+/* Direita: Mensais e Avulsos lado a lado e as Próximas peladas na largura toda (só a lista rola). */
+.home__jogos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: inherit;
+  min-height: 0;
+}
+
+.secao-da-home {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.5rem, 1.4vh, 0.875rem);
+  min-height: 0;
+  padding: clamp(0.75rem, 2vh, 1.25rem);
+}
+
+.secao-da-home--proximas {
+  grid-column: 1 / -1;
+}
+
+.secao-da-home__cabeca {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+}
+
+.secao-da-home__cabeca h2 {
+  font-size: clamp(1rem, 2.6vh, 1.25rem);
+}
+
+.itens-da-secao {
+  display: grid;
+  gap: 0.5rem;
+  max-height: clamp(5rem, 22vh, 12rem);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.item-da-secao {
+  display: grid;
+  gap: 0.125rem;
+  padding: 0.625rem 0.75rem;
+  color: var(--texto);
+  background: var(--superficie-baixa);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+}
+
+.item-da-secao:hover {
+  text-decoration: none;
+  border-color: var(--moldura-dourada);
+}
+
+.item-da-secao strong {
+  color: var(--branco);
+}
+
+.item-da-secao span {
+  font-size: 0.875rem;
+}
+
+.item-da-secao small {
+  font-size: 0.75rem;
+  color: var(--texto-suave);
+}
+
+.estado-da-lista {
+  margin: 0;
+  color: var(--texto-suave);
+}
+
+.estado-da-lista--erro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2) var(--espaco-3);
+}
+
+.estado-da-lista--erro p {
+  margin: 0;
+  color: var(--texto);
+}
+
+/* Vazio: cartão escuro com o ícone em marca-d'água à direita, a ajuda e o selo. */
+.estado-da-lista--vazia {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 0.625rem;
+  min-height: clamp(5rem, 15vh, 8rem);
+  padding: clamp(0.75rem, 1.8vh, 1rem) 6.5rem clamp(0.75rem, 1.8vh, 1rem) 1rem;
+  overflow: hidden;
+  background: rgb(4 10 26 / 0.45);
+  border: 1px dashed var(--borda);
+  border-radius: var(--raio);
+}
+
+.estado-da-lista--vazia p {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--texto);
+}
+
+.estado-da-lista__marca {
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  width: clamp(4rem, 12vh, 5.5rem);
+  height: clamp(4rem, 12vh, 5.5rem);
+  color: var(--dourado);
+  opacity: 0.22;
+  transform: translateY(-50%);
+}
+
+.secao-da-home--proximas .estado-da-lista--vazia {
+  flex: 1;
+}
+
+/* Próximas peladas: uma linha por jogo. */
+.lista-de-jogos {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.linha-do-jogo {
+  display: grid;
+  grid-template-columns: auto minmax(8rem, 1.2fr) minmax(10rem, 1.3fr) auto auto;
+  align-items: center;
+  gap: var(--espaco-3);
+  padding: 0.625rem 0.875rem;
+  background: var(--superficie-baixa);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+}
+
+.linha-do-jogo__escudo {
+  width: auto;
+  height: 2.5rem;
+}
+
+.linha-do-jogo__nome,
+.linha-do-jogo__quando {
+  display: grid;
+  min-width: 0;
+}
+
+.linha-do-jogo__nome strong,
+.linha-do-jogo__quando strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--branco);
+}
+
+.linha-do-jogo__quando strong {
+  font-family: var(--fonte-titulo);
+  font-weight: 800;
+}
+
+.linha-do-jogo__nome span,
+.linha-do-jogo__quando span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  overflow: hidden;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  color: var(--texto-suave);
+}
+
+.linha-do-jogo .selo {
+  justify-self: start;
+}
+
+/* Páginas da área do jogador: Jogos (todas as peladas) */
+.pagina-de-jogos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  padding-block: clamp(0.75rem, 3vh, 2rem);
+}
+
+.pagina-de-jogos__cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+}
+
+.pagina-de-jogos__acoes {
+  display: flex;
+  gap: var(--espaco-2);
+}
+
+.pagina-de-jogos .secao-da-home {
+  flex: 1;
+}
+
+/* PC com pouca largura: a linha do jogo quebra em duas. */
+@media (max-width: 75rem) {
+  .linha-do-jogo {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .linha-do-jogo__quando {
+    grid-column: 2;
+  }
+
+  .linha-do-jogo .selo {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .linha-do-jogo__escudo {
+    grid-row: span 2;
+  }
+
+  .linha-do-jogo__detalhes {
+    grid-column: 3;
+  }
+}
+
+/* ---------- Celular: faixa do jogador, abas na home, seções empilhadas e barra de baixo ---------- */
+@media (max-width: 52rem) {
+  .abas--topo,
+  .acoes-do-topo__configuracoes,
+  .usuario__selo,
+  .layout--jogador .rodape {
+    display: none;
+  }
+
+  .layout--jogador .usuario__seta {
+    display: none;
+  }
+
+  .barra-inferior {
+    display: grid;
+    flex: none;
+    grid-template-columns: repeat(5, 1fr);
+    background: var(--fundo-escuro);
+    border-top: 1px solid rgb(199 210 227 / 0.12);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .barra-inferior__item {
+    display: grid;
+    justify-items: center;
+    gap: 0.125rem;
+    padding: 0.5rem 0.125rem;
+    font-size: 0.625rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    color: var(--texto-suave);
+  }
+
+  .barra-inferior__item:hover {
+    color: var(--branco);
+    text-decoration: none;
+  }
+
+  .barra-inferior__item.active {
+    color: var(--dourado);
+  }
+
+  .barra-inferior__item--em-breve {
+    opacity: 0.5;
+  }
+
+  .home {
+    flex: 1 0 auto;
+    min-height: 0;
+  }
+
+  .home__grade {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .abas--home {
+    display: flex;
+    gap: var(--espaco-3);
+    overflow-x: auto;
+    border-bottom: 1px solid var(--borda);
+  }
+
+  .abas--home .abas__aba {
+    font-size: 0.75rem;
+  }
+
+  .abas--home small {
+    display: none;
+  }
+
+  /* A faixa do jogador: cartinha pequena à esquerda e, à direita, a nota, os atributos e o botão. */
+  .painel-jogador {
+    flex-direction: row;
+    gap: var(--espaco-3);
+    background:
+      repeating-linear-gradient(90deg, rgb(28 100 231 / 0.1) 0 2rem, transparent 2rem 4rem),
+      var(--superficie-escura);
+  }
+
+  .painel-jogador .cartinha {
+    --largura-da-cartinha: clamp(6.5rem, 30vw, 9rem);
+  }
+
+  .painel-jogador__dados {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .painel-jogador__atributos {
+    width: 100%;
+  }
+
+  .painel-jogador__atributos b {
+    font-size: 0.875rem;
+  }
+
+  .painel-jogador__perfil {
+    padding-inline: 0.5rem;
+    font-size: 0.8125rem;
+  }
+
+  .home__jogos {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+
+  .secao-da-home--proximas {
+    grid-column: auto;
+  }
+
+  .itens-da-secao {
+    max-height: none;
+  }
+
+  .linha-do-jogo {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.25rem var(--espaco-2);
+  }
+
+  .linha-do-jogo__escudo {
+    grid-row: span 2;
+  }
+
+  .linha-do-jogo__quando,
+  .linha-do-jogo .selo,
+  .linha-do-jogo__detalhes {
+    grid-column: 2;
+    grid-row: auto;
+    justify-self: start;
+  }
+
+  .linha-do-jogo__detalhes {
+    justify-self: stretch;
+  }
+}
