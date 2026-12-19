@@ -1,5 +1,7 @@
 import Cartinha from '../cartinha/Cartinha.tsx'
 import type { Categoria } from '../cartinha/notas.ts'
+import { divulgacaoDoJogo } from '../jogos/divulgacao.ts'
+import PreviaDaDivulgacao from '../jogos/PreviaDaDivulgacao.tsx'
 
 const CORES = [
   ['fundo-escuro', 'Página'],
@@ -25,7 +27,25 @@ const CARTINHAS: [Categoria, string][] = [
   ['melhor', 'Melhor da partida · com raios'],
 ]
 
-/** Guia de estilo (/guia-de-estilo): cores, texto em branco, preto e dourado, cartões escuros e as 4 cartinhas. */
+/** Imagens de divulgação de exemplo: mensal com as 4 pílulas e avulso de nome longo, sem preço. */
+const DIVULGACOES = [
+  divulgacaoDoJogo({
+    tipo: 'mensal',
+    nomeDoMensal: 'Pelada de Sábado',
+    inicio: '2026-12-26T08:30:00-03:00',
+    fim: '2026-12-26T10:30:00-03:00',
+    dados: { nome: 'Pelada de Sábado', local: 'Arena Final 614', jogadoresPorLado: 6, piso: 'society', vagas: 14, precoAvulso: 25 },
+  }),
+  divulgacaoDoJogo({
+    tipo: 'avulso',
+    nomeDoMensal: null,
+    inicio: '2026-12-30T19:30:00-03:00',
+    fim: '2026-12-30T21:00:00-03:00',
+    dados: { nome: 'Racha de fim de ano da turma do escritório', local: 'Quadra do Clube Atlético Vila Nova', jogadoresPorLado: 5, piso: 'salao', vagas: 10, precoAvulso: null },
+  }),
+]
+
+/** Guia de estilo (/guia-de-estilo): cores, texto em branco, preto e dourado, cartões escuros, as 4 cartinhas e a imagem de divulgação. */
 export default function GuiaDeEstilo() {
   return (
     <div className="conteudo pagina guia">
@@ -54,6 +74,16 @@ export default function GuiaDeEstilo() {
           </li>
         ))}
       </ul>
+      <section className="cartao__cabeca" aria-labelledby="titulo-divulgacao">
+        <span className="eyebrow">Compartilhar a pelada</span>
+        <h2 id="titulo-divulgacao">Imagem de divulgação</h2>
+        <p>PNG 1080x1920 (story), desenhado no navegador; aqui em 1/4 do tamanho.</p>
+      </section>
+      <div className="guia__divulgacao">
+        {DIVULGACOES.map((divulgacao) => (
+          <PreviaDaDivulgacao key={divulgacao.nome} divulgacao={divulgacao} />
+        ))}
+      </div>
     </div>
   )
 }
