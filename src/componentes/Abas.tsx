@@ -1,4 +1,4 @@
-import { useRef, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react'
 
 export type Aba<T extends string> = { id: T; rotulo: string; contagem?: number }
 
@@ -17,6 +17,12 @@ const idsDaAba = (prefixo: string, aba: string) => ({ aba: `${prefixo}-aba-${aba
 /** Abas acessíveis: setas, Home e End trocam de aba; só a ativa entra no Tab. */
 export default function Abas<T extends string>({ rotulo, abas, ativa, aoTrocar, prefixo }: Props<T>) {
   const botoes = useRef<(HTMLButtonElement | null)[]>([])
+  const indiceDaAtiva = abas.findIndex((aba) => aba.id === ativa)
+
+  // No celular as abas podem passar da largura e rolar de lado: a ativa fica sempre à vista.
+  useEffect(() => {
+    botoes.current[indiceDaAtiva]?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+  }, [indiceDaAtiva])
 
   function irPara(indice: number) {
     const destino = (indice + abas.length) % abas.length

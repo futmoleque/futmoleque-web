@@ -3,10 +3,10 @@ import type { EstatisticaDoJogador, JogadorNoJogo } from './api.ts'
 
 /** As quatro estatísticas da súmula, na ordem da tela. */
 export const ESTATISTICAS = [
-  { chave: 'gols', titulo: 'Gols', curto: 'G', singular: 'gol' },
-  { chave: 'assistencias', titulo: 'Assistências', curto: 'A', singular: 'assistência' },
-  { chave: 'defesas', titulo: 'Defesas', curto: 'DEF', singular: 'defesa' },
-  { chave: 'desarmes', titulo: 'Desarmes', curto: 'DES', singular: 'desarme' },
+  { chave: 'gols', titulo: 'Gols', curto: 'G', singular: 'gol', meus: 'Meus gols' },
+  { chave: 'assistencias', titulo: 'Assistências', curto: 'A', singular: 'assistência', meus: 'Minhas assistências' },
+  { chave: 'defesas', titulo: 'Defesas', curto: 'DEF', singular: 'defesa', meus: 'Minhas defesas' },
+  { chave: 'desarmes', titulo: 'Desarmes', curto: 'DES', singular: 'desarme', meus: 'Meus desarmes' },
 ] as const
 
 export type ChaveDaEstatistica = (typeof ESTATISTICAS)[number]['chave']
@@ -20,7 +20,7 @@ export const MAXIMO = 30
 export const limitar = (valor: number) => Math.min(MAXIMO, Math.max(MINIMO, valor))
 
 /** Os quatro valores de uma linha (a API manda int32 que pode vir como texto). */
-export const valoresDe = (linha: Valores | EstatisticaDoJogador): Valores => ({
+export const valoresDe = (linha: Record<ChaveDaEstatistica, number | string>): Valores => ({
   gols: Number(linha.gols),
   assistencias: Number(linha.assistencias),
   defesas: Number(linha.defesas),

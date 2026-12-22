@@ -27,6 +27,8 @@ const chaves = {
   proximos: ['jogos', 'proximos'] as const,
   jogo: (id: string) => ['jogos', 'jogo', id] as const,
   estatisticas: (id: string) => ['jogos', 'jogo', id, 'estatisticas'] as const,
+  avaliacao: (id: string) => ['jogos', 'jogo', id, 'avaliacao'] as const,
+  resultado: (id: string) => ['jogos', 'jogo', id, 'resultado'] as const,
   busca: (termo: string) => ['jogadores', 'busca', termo] as const,
   convite: (codigo: string) => ['jogos', 'convite', codigo] as const,
 }
@@ -216,3 +218,29 @@ export function useEncerrarPartida(id: string) {
     },
   })
 }
+
+export type Avaliacao = Esquemas['AvaliacaoResposta']
+export type CorpoDaAvaliacao = Esquemas['AvaliacaoRequisicao']
+export type ParticipanteDaAvaliacao = Esquemas['ParticipanteDaAvaliacao']
+export type Resultado = Esquemas['ResultadoResposta']
+export type FaseDaAvaliacao = Esquemas['FaseDaAvaliacao']
+
+/** A avaliação do jogo: fase, prazo, participantes e o que eu já mandei (só as notas que eu dei). */
+export const useAvaliacao = (id: string) =>
+  useQuery({ queryKey: chaves.avaliacao(id), queryFn: () => chamar(api.GET('/jogos/{id}/avaliacao', { params: { path: { id } } })) })
+
+/** Rankings, destaques e números da partida, depois de publicado (409 antes). */
+export const useResultado = (id: string) =>
+  useQuery({ queryKey: chaves.resultado(id), queryFn: () => chamar(api.GET('/jogos/{id}/resultado', { params: { path: { id } } })) })
+
+/** Minhas estatísticas e as notas que dei (pode reenviar até fechar). Atualiza a home ("Avaliação enviada") e o jogo. */
+export const useEnviarAvaliacao = (id: string) =>
+  useMudancaNosJogos((corpo: CorpoDaAvaliacao) => chamar(api.PUT('/jogos/{id}/avaliacao', { params: { path: { id } }, body: corpo })))
+
+/** Encerrar a avaliação antes das 24 h (só admin, com ela aberta). */
+export const useEncerrarAvaliacao = (id: string) =>
+  useMudancaNosJogos(() => chamar(api.POST('/jogos/{id}/avaliacao/encerrar', { params: { path: { id } } })))
+
+/** Aprovar e publicar o ranking (só admin, depois do fim): fecha a avaliação e trava estatísticas e notas. */
+export const usePublicarRanking = (id: string) =>
+  useMudancaNosJogos(() => chamar(api.POST('/jogos/{id}/ranking/publicar', { params: { path: { id } } })))
