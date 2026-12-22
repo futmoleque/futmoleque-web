@@ -18,9 +18,9 @@ type Props = {
 }
 
 /** Tempo para ver as estrelas acesas antes de passar ao próximo. */
-const ESPERA_DA_NOTA = 450
+const ESPERA_DA_NOTA = 650
 
-/** Etapa 3: uma carta por jogador, os números dele na partida e as estrelas. Tocar numa estrela passa ao próximo. */
+/** Etapa 3: uma carta por jogador, os números dele na partida e as estrelas. Soltar a nota passa ao próximo. */
 export default function EtapaDasNotas({ jogoId, outros, notas, aoDarNota, aoTerminar }: Props) {
   const [escolhido, setEscolhido] = useState(() => Math.max(0, outros.indexOf(semNota(outros, notas)[0])))
   const passagem = useRef<number | undefined>(undefined)
@@ -35,11 +35,11 @@ export default function EtapaDasNotas({ jogoId, outros, notas, aoDarNota, aoTerm
     setEscolhido(destino)
   }
 
-  function aoEscolher(estrelas: number, peloTeclado: boolean) {
+  function aoEscolher(estrelas: number, decidida: boolean) {
     clearTimeout(passagem.current)
     aoDarNota(atual.usuarioId, estrelas)
-    // As setas do teclado passam por cada estrela: só o toque (ou Enter) decide a nota e segue.
-    if (peloTeclado) return
+    // As setas do teclado passam por cada nota: só soltar o toque (ou Enter) decide e segue.
+    if (!decidida) return
     passagem.current = window.setTimeout(() => (indice < outros.length - 1 ? setEscolhido(indice + 1) : aoTerminar()), ESPERA_DA_NOTA)
   }
 
@@ -65,7 +65,7 @@ export default function EtapaDasNotas({ jogoId, outros, notas, aoDarNota, aoTerm
       </div>
       <p className="avaliar__sigilo">
         <Cadeado />
-        Dê uma nota: ela é secreta. {outros.length - semNota(outros, notas).length} de {outros.length} com nota.
+        Toque ou arraste: a nota é secreta. {outros.length - semNota(outros, notas).length} de {outros.length} com nota.
       </p>
       <Estrelas rotulo={`Nota para ${atual.nome}`} valor={notas[atual.usuarioId] ?? 0} aoEscolher={aoEscolher} />
     </>

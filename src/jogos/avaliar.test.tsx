@@ -78,9 +78,23 @@ function abrirAvaliacao({ etapa = '', doJogo = jogo as object, daAvaliacao = ava
 }
 
 const envios = (pedidos: Request[]) => pedidos.filter((pedido) => pedido.method === 'PUT' && pedido.url.endsWith('/avaliacao'))
-const estrelasDe = (nome: string) => screen.getByRole('radiogroup', { name: `Nota para ${nome}` })
-const escolhida = (nome: string) => within(estrelasDe(nome)).queryByRole('radio', { checked: true })?.getAttribute('aria-label') ?? null
-const darNota = (nome: string, estrelas: string) => fireEvent.click(within(estrelasDe(nome)).getByRole('radio', { name: estrelas }))
+const estrelasDe = (nome: string) => screen.getByRole<HTMLInputElement>('slider', { name: `Nota para ${nome}` })
+const escolhida = (nome: string) => estrelasDe(nome).getAttribute('aria-valuetext')
+
+/** As estrelas ocupam 200 px na tela de teste: 40 px cada. */
+const LARGURA = 200
+const naNota = (estrelas: number) => ({ clientX: (estrelas / 5) * LARGURA - 5 })
+function palcoDas(nome: string) {
+  const palco = estrelasDe(nome).parentElement!
+  palco.getBoundingClientRect = () => ({ left: 0, width: LARGURA }) as DOMRect
+  palco.setPointerCapture = () => {} // o jsdom só prende ponteiros de verdade
+  return palco
+}
+/** Um toque: a metade esquerda da estrela é a meia. */
+function darNota(nome: string, estrelas: number) {
+  fireEvent.pointerDown(palcoDas(nome), naNota(estrelas))
+  fireEvent.pointerUp(palcoDas(nome), naNota(estrelas))
+}
 const numerosDe = async (nome: string) =>
   waitFor(() => {
     const quadro = screen.getByLabelText(`Números de ${nome} na partida`)
@@ -111,10 +125,10 @@ describe('avaliar em etapas', () => {
     expect(meuValor('Meus gols')).toBe('2')
     clicar('Continuar')
 
-    darNota('Bruno', '5 estrelas')
-    await screen.findByRole('radiogroup', { name: 'Nota para Caio' })
+    darNota('Bruno', 5)
+    await screen.findByRole('slider', { name: 'Nota para Caio' })
     expect(envios(pedidos)).toHaveLength(0)
-    darNota('Caio', '3 estrelas')
+    darNota('Caio', 2.5)
 
     await screen.findByRole('heading', { name: /É isso, fim de papo!/ })
     expect(screen.getByText(/ele sai sozinho às 11:00 · 21\/12/)).toBeDefined()
@@ -126,7 +140,7 @@ describe('avaliar em etapas', () => {
       estatisticas: { gols: 2, assistencias: 0, defesas: 0, desarmes: 1 },
       notas: [
         { usuarioId: 'u2', estrelas: 5 },
-        { usuarioId: 'u3', estrelas: 3 },
+        { usuarioId: 'u3', estrelas: 2.5 },
       ],
       experiencia: { positiva: true, comentario: 'Começou na hora.' },
     })
@@ -139,7 +153,7 @@ describe('avaliar em etapas', () => {
   it('embaixo da carta, os números de quem está sendo avaliado, que mudam ao passar de carta', async () => {
     abrirAvaliacao({ etapa: 'notas' })
 
-    await screen.findByRole('radiogroup', { name: 'Nota para Bruno' })
+    await screen.findByRole('slider', { name: 'Nota para Bruno' })
     const quadro = screen.getByLabelText('Números de Bruno na partida')
     expect(within(quadro).getAllByRole('term').map((rotulo) => rotulo.textContent)).toEqual(['Gols', 'Assistências', 'Defesas', 'Desarmes'])
     expect(await numerosDe('Bruno')).toEqual(['0', '1', '7', '3'])
@@ -163,23 +177,57 @@ describe('avaliar em etapas', () => {
     expect(await numerosDe('Bruno')).toEqual(['0', '1', '7', '3'])
   })
 
-  it('nas estrelas, as setas mudam a nota sem trocar de carta; Home e End vão às pontas', async () => {
+  it('arrastar enche de meia em meia e só soltar decide, sem trocar de carta no caminho', async () => {
+    const { pedidos } = abrirAvaliacao({ etapa: 'notas' })
+    await screen.findByRole('slider', { name: 'Nota para Bruno' })
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const palco = palcoDas('Bruno')
+
+    fireEvent.pointerDown(palco, naNota(1))
+    expect(screen.getByText('1 estrela')).toBeDefined()
+    fireEvent.pointerMove(palco, naNota(3))
+    fireEvent.pointerMove(palco, naNota(3.5))
+    act(() => void vi.advanceTimersByTime(2000))
+    expect(screen.getByText('3,5 estrelas')).toBeDefined()
+    expect(palco.querySelectorAll('.estrela__acesa')).toHaveLength(4)
+    expect(palco.querySelectorAll<SVGElement>('.estrela__acesa')[3].style.clipPath).toMatch(/^inset\(0\w* 50% /)
+    expect(escolhida('Bruno')).toBe('Sem nota') // ainda não soltou
+
+    fireEvent.pointerUp(palco, naNota(3.5))
+    expect(escolhida('Bruno')).toBe('3,5 estrelas')
+    act(() => void vi.advanceTimersByTime(2000))
+    expect(estrelasDe('Caio')).toBeDefined()
+    expect(pedidos.every((pedido) => pedido.method === 'GET')).toBe(true)
+  })
+
+  it('fora das pontas vale meia ou 5; rolar a página (toque cancelado) não dá nota', async () => {
     abrirAvaliacao({ etapa: 'notas' })
-    const grupo = await screen.findByRole('radiogroup', { name: 'Nota para Bruno' })
+    await screen.findByRole('slider', { name: 'Nota para Bruno' })
+    const palco = palcoDas('Bruno')
+
+    fireEvent.pointerDown(palco, naNota(4))
+    fireEvent.pointerCancel(palco)
+    expect(escolhida('Bruno')).toBe('Sem nota')
+    fireEvent.pointerDown(palco, { clientX: -30 })
+    expect(screen.getByText('Meia estrela')).toBeDefined()
+    fireEvent.pointerMove(palco, { clientX: LARGURA + 80 })
+    fireEvent.pointerUp(palco, { clientX: LARGURA + 80 })
+    expect(escolhida('Bruno')).toBe('5 estrelas')
+  })
+
+  it('pelo teclado, o controle anda de meia em meia sem trocar de carta; Enter decide', async () => {
+    abrirAvaliacao({ etapa: 'notas' })
+    const controle = await screen.findByRole<HTMLInputElement>('slider', { name: 'Nota para Bruno' })
+    expect([controle.min, controle.max, controle.step]).toEqual(['0', '5', '0.5'])
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
 
-    fireEvent.keyDown(within(grupo).getByRole('radio', { name: '1 estrela' }), { key: 'ArrowRight' })
-    fireEvent.keyDown(document.activeElement!, { key: 'ArrowRight' })
-    expect(escolhida('Bruno')).toBe('2 estrelas')
-    expect(document.activeElement?.getAttribute('aria-label')).toBe('2 estrelas')
-    fireEvent.keyDown(document.activeElement!, { key: 'End' })
-    expect(escolhida('Bruno')).toBe('5 estrelas')
-    fireEvent.keyDown(document.activeElement!, { key: 'Home' })
+    fireEvent.change(controle, { target: { value: '2.5' } })
     act(() => void vi.advanceTimersByTime(2000))
-    expect(escolhida('Bruno')).toBe('1 estrela')
+    expect(escolhida('Bruno')).toBe('2,5 estrelas')
+    fireEvent.change(controle, { target: { value: '0' } }) // Home: a menor nota é meia
+    expect(escolhida('Bruno')).toBe('Meia estrela')
 
-    // Enter ou espaço na estrela é um clique: decide e passa ao próximo.
-    darNota('Bruno', '4 estrelas')
+    fireEvent.keyDown(controle, { key: 'Enter' })
     act(() => void vi.advanceTimersByTime(2000))
     expect(estrelasDe('Caio')).toBeDefined()
   })
@@ -204,8 +252,8 @@ describe('avaliar em etapas', () => {
 
   it('fechar no X guarda o rascunho, e abrir de novo traz tudo', async () => {
     abrirAvaliacao({ etapa: 'notas' })
-    await screen.findByRole('radiogroup', { name: 'Nota para Bruno' })
-    darNota('Bruno', '4 estrelas')
+    await screen.findByRole('slider', { name: 'Nota para Bruno' })
+    darNota('Bruno', 4)
     clicar('Fechar')
     fireEvent.click((await screen.findAllByRole('link', { name: 'Avaliar jogadores' }))[0])
 
@@ -223,8 +271,8 @@ describe('avaliar em etapas', () => {
     sessionStorage.setItem(`futmoleque.avaliacao.outra-pessoa.${jogoDoMensal.id}`, JSON.stringify({ notas: { u2: 1 } }))
     abrirAvaliacao({ etapa: 'notas' })
 
-    await screen.findByRole('radiogroup', { name: 'Nota para Bruno' })
-    expect(escolhida('Bruno')).toBeNull()
+    await screen.findByRole('slider', { name: 'Nota para Bruno' })
+    expect(escolhida('Bruno')).toBe('Sem nota')
   })
 
   it('quem já avaliou revê tudo preenchido e reenvia', async () => {
@@ -281,7 +329,7 @@ describe('avaliar em etapas', () => {
   it('nunca mostra média, e diz que a nota é secreta', async () => {
     abrirAvaliacao({ etapa: 'notas' })
     await numerosDe('Bruno').catch(() => screen.findByRole('radiogroup'))
-    expect(screen.getByText(/ela é secreta/)).toBeDefined()
+    expect(screen.getByText(/a nota é secreta/)).toBeDefined()
     expect(document.body.textContent).not.toMatch(/m[ée]dia|\d,\d/i)
     clicar('Continuar')
     expect(screen.getByText('Suas notas são secretas: ninguém vê quem deu qual nota.')).toBeDefined()
@@ -323,10 +371,10 @@ describe('avaliar: não fui, recusas e quem não avalia', () => {
   it('alguém marcou "Não fui" enquanto eu avaliava: tira a nota dele, avisa e deixa reenviar', async () => {
     const recusa = { status: 400, corpo: { errors: { 'Notas[1].UsuarioId': ['Só dá para avaliar quem jogou.'] } } }
     const { pedidos, respostas } = abrirAvaliacao({ etapa: 'notas', doJogo: jogoQueOrganizo, extras: { [`PUT ${rotaDaAvaliacao}`]: recusa } })
-    await screen.findByRole('radiogroup', { name: 'Nota para Bruno' })
-    darNota('Bruno', '5 estrelas')
-    await screen.findByRole('radiogroup', { name: 'Nota para Caio' })
-    darNota('Caio', '1 estrela')
+    await screen.findByRole('slider', { name: 'Nota para Bruno' })
+    darNota('Bruno', 5)
+    await screen.findByRole('slider', { name: 'Nota para Caio' })
+    darNota('Caio', 1)
     await screen.findByRole('button', { name: 'Finalizar e salvar' })
     respostas[`GET ${rotaDaAvaliacao}`] = { status: 200, corpo: { ...avaliacao, participantes: [ANA, BRUNO] } }
     clicar('Finalizar e salvar')
