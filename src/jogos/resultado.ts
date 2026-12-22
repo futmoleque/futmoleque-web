@@ -19,6 +19,12 @@ export const tituloDoRanking = (chave: ChaveDoRanking) => RANKINGS.find((ranking
 /** Valor de uma lista: a nota com uma casa ("9,0"); as estatísticas, inteiras. */
 export const valorDoRanking = (chave: ChaveDoRanking, valor: number | string) => (chave === 'nota' ? formatarNota(valor) : String(Number(valor)))
 
+const SIGLAS: Record<Exclude<ChaveDoRanking, 'nota'>, string> = { gols: 'GOL', assistencias: 'AST', defesas: 'DEF', desarmes: 'DES' }
+
+/** Os quatro números de um jogador nas listas; fora de uma lista é 0. */
+export const numerosDaCarta = (rankings: Rankings, usuarioId: string) =>
+  ESTATISTICAS.map(({ chave }) => ({ sigla: SIGLAS[chave], valor: Number(rankings[chave].find((linha) => linha.usuarioId === usuarioId)?.valor ?? 0) }))
+
 /** "nota 9,0", "1 gol", "3 gols". */
 function valorPorExtenso(chave: ChaveDoRanking, valor: number | string) {
   const estatistica = ESTATISTICAS.find((item) => item.chave === chave)
@@ -50,11 +56,3 @@ export type DestaquePresente = ReturnType<typeof destaquesPresentes>[number]
 export const textoDosDestaques = (nomeDoJogo: string, destaques: DestaquePresente[], link: string) =>
   [`Destaques de ${nomeDoJogo}`, '', ...destaques.map(({ titulo, quem, porExtenso }) => `${titulo}: ${quem.nome} (${porExtenso})`), '', link].join('\n')
 
-/** Antes disto não havia partidas no FutMoleque: a troca de ano para aqui. */
-export const PRIMEIRO_ANO = 2026
-
-/** O ano do endereço (?ano=2027); sem ele, ou fora do que a API aceita (2000 a 2100), o atual. */
-export function anoDoEndereco(texto: string | null, atual: number) {
-  const ano = Number(texto)
-  return Number.isInteger(ano) && ano >= 2000 && ano <= 2100 ? ano : atual
-}

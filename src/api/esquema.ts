@@ -577,7 +577,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Do mensal. Soma os jogos com ranking publicado que começaram no ano (padrão: o atual); a nota é a média. */
+        /** Do mensal. Soma os jogos com ranking publicado que começaram no ano (padrão: o atual) ou no mês; a nota é a média. 409 se o mês não terminou. */
         get: operations["ObterRankingDoAno"];
         put?: never;
         post?: never;
@@ -1089,6 +1089,7 @@ export interface components {
             /** Format: date-time */
             fotoAtualizadaEm: null | string;
             semConta: boolean;
+            cartaBase: null | components["schemas"]["CategoriaDaCartinha"];
         };
         Destaques: {
             melhorDaPartida: null | components["schemas"]["Destaque"];
@@ -1285,6 +1286,7 @@ export interface components {
             /** Format: date-time */
             fotoAtualizadaEm: null | string;
             semConta: boolean;
+            cartaBase: null | components["schemas"]["CategoriaDaCartinha"];
         };
         LoginRequisicao: {
             email: string;
@@ -1470,6 +1472,8 @@ export interface components {
             /** Format: int32 */
             partidas: number | string;
             rankings: components["schemas"]["Rankings"];
+            /** Format: int32 */
+            mes: null | number | string;
         };
         Rankings: {
             nota: components["schemas"]["LinhaDoRanking"][];
@@ -3250,6 +3254,7 @@ export interface operations {
         parameters: {
             query?: {
                 ano?: number | string;
+                mes?: number | string;
             };
             header?: never;
             path: {
@@ -3288,6 +3293,15 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

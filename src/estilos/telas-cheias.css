@@ -577,24 +577,6 @@ body:has(.barra-fixa) .notificacoes {
   filter: drop-shadow(0 12px 22px rgb(0 0 0 / 0.45));
 }
 
-.carta--ouro {
-  --metal: linear-gradient(160deg, var(--ouro-claro), var(--ouro-escuro) 50%, var(--ouro-claro));
-  --fundo: linear-gradient(165deg, #6b4e14, #1f1705 75%);
-  --letra: var(--ouro-claro);
-}
-
-.carta--prata {
-  --metal: linear-gradient(160deg, var(--prata-claro), var(--prata-escuro) 50%, var(--prata-claro));
-  --fundo: linear-gradient(165deg, #59657a, #171d28 75%);
-  --letra: var(--prata-claro);
-}
-
-.carta--bronze {
-  --metal: linear-gradient(160deg, var(--bronze-claro), var(--bronze-escuro) 50%, var(--bronze-claro));
-  --fundo: linear-gradient(165deg, #74421f, #1f1008 75%);
-  --letra: var(--bronze-claro);
-}
-
 .carta__moldura {
   height: 100%;
   padding: 2.6cqw;

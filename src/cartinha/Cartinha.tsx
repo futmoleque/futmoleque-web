@@ -1,9 +1,6 @@
-import { useId } from 'react'
 import type { Atributos } from '../cadastro/passos.ts'
-import Escudo from '../componentes/Escudo.tsx'
-import Contorno from './Contorno.tsx'
+import MolduraDaCarta from './MolduraDaCarta.tsx'
 import { notaDoAtributo, notaGeral, pontosDos, ROTULOS_DA_CATEGORIA, type Categoria } from './notas.ts'
-import Silhueta from './Silhueta.tsx'
 
 export type CartinhaProps = {
   categoria: Categoria
@@ -15,42 +12,18 @@ export type CartinhaProps = {
   rodape: string
 }
 
-/**
- * Cartinha do jogador. O metal vem da categoria: bronze, prata ou ouro (pelas partidas) e a azul do melhor
- * da partida, com raios girando atrás. O tamanho vem da largura (--largura-da-cartinha).
- */
+/** Cartinha do jogador, no metal da categoria: bronze, prata ou ouro, pelas partidas. */
 export default function Cartinha({ categoria, nomeNaCarta, posicao, atributos, foto, rodape }: CartinhaProps) {
-  const recorte = `contorno-${useId().replaceAll(':', '')}`
   return (
-    <figure
-      className={`cartinha cartinha--${categoria}`}
-      style={{ ['--recorte' as string]: `url(#${recorte})` }}
-      aria-label={`Cartinha ${ROTULOS_DA_CATEGORIA[categoria]} de ${nomeNaCarta}`}
-    >
-      <Contorno id={recorte} />
-      {categoria === 'melhor' && <span className="cartinha__raios" aria-hidden="true" />}
-      <div className="cartinha__moldura">
-        <div className="cartinha__miolo">
-          <div className="cartinha__topo">
-            <strong className="cartinha__geral">{notaGeral(atributos, posicao)}</strong>
-            {posicao && <span className="cartinha__posicao">{posicao}</span>}
-            <Escudo className="cartinha__escudo" />
-          </div>
-          <div className="cartinha__foto">{foto ? <img src={foto} alt="" /> : <Silhueta />}</div>
-          <figcaption className="cartinha__nomes">
-            <span className="cartinha__nome-na-carta">{nomeNaCarta}</span>
-          </figcaption>
-          <dl className="cartinha__atributos">
-            {pontosDos(atributos).map(({ chave, sigla, pontos }) => (
-              <div key={chave}>
-                <dt>{sigla}</dt>
-                <dd>{notaDoAtributo(pontos, chave, posicao)}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="cartinha__rodape">{rodape}</p>
-        </div>
-      </div>
-    </figure>
+    <MolduraDaCarta
+      tipo={categoria}
+      rotulo={`Cartinha ${ROTULOS_DA_CATEGORIA[categoria]} de ${nomeNaCarta}`}
+      destaque={notaGeral(atributos, posicao)}
+      posicao={posicao}
+      nome={nomeNaCarta}
+      foto={foto}
+      numeros={pontosDos(atributos).map(({ chave, sigla, pontos }) => ({ sigla, valor: notaDoAtributo(pontos, chave, posicao) }))}
+      rodape={rodape}
+    />
   )
 }

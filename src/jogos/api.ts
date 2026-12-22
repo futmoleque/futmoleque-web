@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useRef, useState } from 'react'
 import { api, chamar, ErroDaApi } from '../api/cliente.ts'
 import type { components } from '../api/esquema.ts'
+import type { Periodo } from './periodo.ts'
 
 type Esquemas = components['schemas']
 export type DadosDoJogo = Esquemas['DadosDoJogo']
@@ -34,7 +35,7 @@ const chaves = {
   avaliacao: (id: string) => ['jogos', 'jogo', id, 'avaliacao'] as const,
   organizador: (id: string) => ['jogos', 'jogo', id, 'organizador'] as const,
   resultado: (id: string) => ['jogos', 'jogo', id, 'resultado'] as const,
-  rankingDoAno: (id: string, ano?: number) => ['jogos', 'mensal', id, 'ranking', ano ?? 'atual'] as const,
+  rankingDoMensal: (id: string, periodo: Periodo) => ['jogos', 'mensal', id, 'ranking', periodo] as const,
   busca: (termo: string) => ['jogadores', 'busca', termo] as const,
   peladas: (termo: string) => ['jogos', 'peladas', termo] as const,
   solicitacoes: ['jogos', 'solicitacoes'] as const,
@@ -316,9 +317,9 @@ export const useAvaliacoesDoOrganizador = (id: string) =>
 export const useResultado = (id: string) =>
   useQuery({ queryKey: chaves.resultado(id), queryFn: () => chamar(api.GET('/jogos/{id}/resultado', { params: { path: { id } } })) })
 
-/** As partidas publicadas do mensal no ano (sem ele, o atual): as estatísticas somadas e a média das notas. */
-export const useRankingDoAno = (id: string, ano?: number) =>
-  useQuery({ queryKey: chaves.rankingDoAno(id, ano), queryFn: () => chamar(api.GET('/mensais/{id}/ranking', { params: { path: { id }, query: { ano } } })) })
+/** As partidas publicadas do mensal no período: as estatísticas somadas e a média das notas. O mês só abre depois que termina: até lá, nem pergunta. */
+export const useRankingDoMensal = (id: string, periodo: Periodo, fechado = true) =>
+  useQuery({ queryKey: chaves.rankingDoMensal(id, periodo), queryFn: () => chamar(api.GET('/mensais/{id}/ranking', { params: { path: { id }, query: periodo } })), enabled: fechado })
 
 /**
  * Minhas estatísticas, as notas que dei e a experiência (pode reenviar até fechar). Busca tudo de novo também no erro:
