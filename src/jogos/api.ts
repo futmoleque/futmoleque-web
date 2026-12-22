@@ -26,13 +26,13 @@ const chaves = {
   mensais: ['jogos', 'mensais'] as const,
   mensal: (id: string) => ['jogos', 'mensal', id] as const,
   membros: (id: string) => ['jogos', 'mensal', id, 'membros'] as const,
-  ranking: (id: string) => ['jogos', 'mensal', id, 'ranking'] as const,
   proximos: ['jogos', 'proximos'] as const,
   jogo: (id: string) => ['jogos', 'jogo', id] as const,
   estatisticas: (id: string) => ['jogos', 'jogo', id, 'estatisticas'] as const,
   avaliacao: (id: string) => ['jogos', 'jogo', id, 'avaliacao'] as const,
   organizador: (id: string) => ['jogos', 'jogo', id, 'organizador'] as const,
   resultado: (id: string) => ['jogos', 'jogo', id, 'resultado'] as const,
+  rankingDoAno: (id: string, ano?: number) => ['jogos', 'mensal', id, 'ranking', ano ?? 'atual'] as const,
   busca: (termo: string) => ['jogadores', 'busca', termo] as const,
   peladas: (termo: string) => ['jogos', 'peladas', termo] as const,
   solicitacoes: ['jogos', 'solicitacoes'] as const,
@@ -64,10 +64,6 @@ export const useMembros = (id: string, ligado = true) =>
     queryFn: () => listaOuVazia(api.GET('/mensais/{id}/membros', { params: { path: { id } } })),
     enabled: ligado,
   })
-
-/** Ranking do ano atual do mensal: só os jogos já publicados contam. */
-export const useRankingDoAno = (id: string) =>
-  useQuery({ queryKey: chaves.ranking(id), queryFn: () => chamar(api.GET('/mensais/{id}/ranking', { params: { path: { id } } })) })
 
 export const useJogo = (id: string) =>
   useQuery({ queryKey: chaves.jogo(id), queryFn: () => chamar(api.GET('/jogos/{id}', { params: { path: { id } } })) })
@@ -287,6 +283,7 @@ export type Avaliacao = Esquemas['AvaliacaoResposta']
 export type CorpoDaAvaliacao = Esquemas['AvaliacaoRequisicao']
 export type ParticipanteDaAvaliacao = Esquemas['ParticipanteDaAvaliacao']
 export type Resultado = Esquemas['ResultadoResposta']
+export type RankingDoAno = Esquemas['RankingDoAno']
 export type FaseDaAvaliacao = Esquemas['FaseDaAvaliacao']
 
 /** A avaliação do jogo: fase, prazo, participantes e o que eu já mandei (só as notas que eu dei). */
@@ -300,6 +297,10 @@ export const useAvaliacoesDoOrganizador = (id: string) =>
 /** Rankings, destaques e números da partida, depois de publicado (409 antes). */
 export const useResultado = (id: string) =>
   useQuery({ queryKey: chaves.resultado(id), queryFn: () => chamar(api.GET('/jogos/{id}/resultado', { params: { path: { id } } })) })
+
+/** As partidas publicadas do mensal no ano (sem ele, o atual): as estatísticas somadas e a média das notas. */
+export const useRankingDoAno = (id: string, ano?: number) =>
+  useQuery({ queryKey: chaves.rankingDoAno(id, ano), queryFn: () => chamar(api.GET('/mensais/{id}/ranking', { params: { path: { id }, query: { ano } } })) })
 
 /**
  * Minhas estatísticas, as notas que dei e a experiência (pode reenviar até fechar). Busca tudo de novo também no erro:

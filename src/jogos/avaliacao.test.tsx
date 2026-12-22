@@ -34,26 +34,14 @@ const avaliacao = {
   quemNaoAvaliou: ['Ana', 'Caio'],
 }
 
-const linha = (posicao: number, usuarioId: string, nome: string, valor: number) => ({ posicao, usuarioId, nome, posicaoEmCampo: 'MEI', valor })
+/** O mínimo do resultado para a tela que abre depois de publicar (o resto está em resultados.test.tsx). */
 const resultado = {
   publicadaEm: TERMINA,
-  rankings: {
-    nota: [linha(1, 'u1', 'Ana', 9), linha(2, 'u2', 'Bruno', 7.5), linha(3, 'u4', 'Dani', 6), linha(4, 'u3', 'Caio', 4)],
-    gols: [linha(1, 'u2', 'Bruno', 3), linha(2, 'u1', 'Ana', 1), linha(3, 'u3', 'Caio', 0), linha(4, 'u4', 'Dani', 0)],
-    assistencias: [],
-    defesas: [],
-    desarmes: [],
-  },
-  destaques: {
-    melhorDaPartida: { usuarioId: 'u1', nome: 'Ana', valor: 9 },
-    artilheiro: { usuarioId: 'u2', nome: 'Bruno', valor: 3 },
-    garcom: null,
-    paredao: null,
-    xerife: { usuarioId: 'u3', nome: 'Caio', valor: 1 },
-    bolaBucha: { usuarioId: 'u3', nome: 'Caio', valor: 4 },
-  },
-  meuResultado: { nota: 9, estatisticas: { gols: 1, assistencias: 2, defesas: 0, desarmes: 3 } },
+  rankings: { nota: [], gols: [], assistencias: [], defesas: [], desarmes: [] },
+  destaques: { melhorDaPartida: null, artilheiro: null, garcom: null, paredao: null, xerife: null, bolaBucha: null },
+  meuResultado: null,
   avaliacoes: 3,
+  avaliadores: 4,
   participantes: 4,
   naoForam: 1,
   quemNaoAvaliou: ['Caio'],
@@ -140,65 +128,6 @@ function simularDepoisDePublicar(publicado: object) {
     return resposta
   }) as typeof fetch
 }
-
-describe('resultados do jogo', () => {
-  beforeEach(() => congelarRelogio('2026-12-20T13:00:00-03:00'))
-  const publicado = { ...jogo, avaliacao: { fase: 'publicada', terminaEm: TERMINA, publicadaEm: TERMINA } }
-
-  it('mostra os destaques que existem, com nota "9,0"; nulos somem', async () => {
-    abrirJogo(publicado, { [`GET ${rotaDoJogo}/resultado`]: { status: 200, corpo: resultado } }, 'resultados')
-
-    const destaques = await screen.findByRole('list', { name: 'Destaques da partida' })
-    const cartoes = within(destaques).getAllByRole('listitem')
-    expect(cartoes.map((cartao) => cartao.querySelector('.destaque-da-partida__titulo')!.textContent)).toEqual(['Melhor da partida', 'Artilheiro', 'Xerife', 'Bola Bucha'])
-    expect(cartoes[0].className).toContain('destaque-da-partida--inform')
-    expect(within(cartoes[0]).getByText('Nota 9,0')).toBeDefined()
-    expect(within(cartoes[1]).getByText('3 gols')).toBeDefined()
-    expect(within(cartoes[2]).getByText('1 desarme')).toBeDefined()
-    expect(cartoes[3].className).toContain('destaque-da-partida--bucha')
-    expect(within(cartoes[3]).getByText('Nota 4,0')).toBeDefined()
-  })
-
-  it('pódio e lista por nota; o seletor troca para Gols', async () => {
-    abrirJogo(publicado, { [`GET ${rotaDoJogo}/resultado`]: { status: 200, corpo: resultado } }, 'resultados')
-
-    const podio = await screen.findByRole('list', { name: 'Pódio' })
-    expect(within(podio).getAllByRole('listitem').map((lugar) => lugar.querySelector('.podio__nome')!.textContent)).toEqual(['Ana', 'Bruno', 'Dani'])
-    expect(within(podio).getByText('7,5')).toBeDefined()
-    const demais = screen.getByRole('list', { name: 'Demais colocados' })
-    expect(within(demais).getByText('Caio')).toBeDefined()
-    expect(within(demais).getByText('4,0')).toBeDefined()
-
-    fireEvent.click(screen.getByRole('tab', { name: 'Gols' }))
-    expect(within(screen.getByRole('list', { name: 'Pódio' })).getAllByRole('listitem')[0].textContent).toContain('Bruno')
-    expect(within(screen.getByRole('list', { name: 'Pódio' })).getAllByRole('listitem')[0].querySelector('.podio__valor')!.textContent).toBe('3')
-
-    fireEvent.click(screen.getByRole('tab', { name: 'Assistências' }))
-    expect(screen.getByText('Ninguém recebeu nota nesta partida.')).toBeDefined()
-  })
-
-  it('meu resultado e os números da partida', async () => {
-    abrirJogo(publicado, { [`GET ${rotaDoJogo}/resultado`]: { status: 200, corpo: resultado } }, 'resultados')
-
-    const meu = await screen.findByRole('region', { name: 'Meu resultado' })
-    expect(within(meu).getByText('9,0')).toBeDefined()
-    const numeros = screen.getByRole('region', { name: 'Números da partida' })
-    expect([...numeros.querySelectorAll('dd')].map((valor) => valor.textContent)).toEqual(['3', '4', '1'])
-    expect(numeros.textContent).toContain('Não avaliaram: Caio')
-  })
-
-  it('o link antigo ?aba=avaliacao abre os resultados depois da publicação', async () => {
-    abrirJogo(publicado, { [`GET ${rotaDoJogo}/resultado`]: { status: 200, corpo: resultado } }, 'avaliacao')
-
-    expect(await screen.findByRole('heading', { name: 'Resultados', level: 1 })).toBeDefined()
-  })
-
-  it('ainda não publicado (409): avisa no lugar', async () => {
-    abrirJogo(publicado, { [`GET ${rotaDoJogo}/resultado`]: { status: 409 } }, 'resultados')
-
-    expect(await screen.findByText('O ranking ainda não saiu')).toBeDefined()
-  })
-})
 
 describe('avaliação no cartão do início e em Próximas peladas', () => {
   beforeEach(() => congelarRelogio('2026-12-20T11:30:00-03:00'))

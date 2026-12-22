@@ -1,0 +1,434 @@
+/* ---------- Resultados da partida (abertura, destaques, resultado completo) e ranking do ano ---------- */
+
+/* Pódio: três cartas, a de ouro no meio, maior e à frente. */
+.podio-de-cartas {
+  --largura-do-podio: min(100%, 26rem);
+  display: grid;
+  grid-template-columns: 31fr 38fr 31fr;
+  align-items: center;
+  width: var(--largura-do-podio);
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.podio-de-cartas__lugar {
+  --largura-da-carta: 100%;
+  grid-row: 1;
+  grid-column: 1;
+  min-width: 0;
+  margin-right: -0.375rem;
+}
+
+.podio-de-cartas__lugar:first-child {
+  z-index: 1;
+  grid-column: 2;
+  margin-inline: 0;
+}
+
+.podio-de-cartas__lugar:last-child {
+  grid-column: 3;
+  margin-right: 0;
+  margin-left: -0.375rem;
+}
+
+.podio-de-cartas__lugar--vago {
+  opacity: 0.3;
+}
+
+/* ---------- Abertura ---------- */
+.abertura-dos-resultados {
+  display: grid;
+  justify-items: center;
+  gap: var(--espaco-2);
+  padding-block: var(--espaco-3) var(--espaco-2);
+}
+
+.abertura-dos-resultados p {
+  margin: 0;
+}
+
+.abertura-dos-resultados__chamada {
+  margin-top: var(--espaco-3);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-align: center;
+  text-transform: uppercase;
+  text-wrap: balance;
+  color: var(--branco);
+}
+
+.abertura-dos-resultados__nota {
+  display: flex;
+  align-items: baseline;
+  gap: var(--espaco-2);
+  color: var(--texto-sobre-escuro);
+}
+
+.abertura-dos-resultados__nota strong {
+  font-family: var(--fonte-titulo);
+  font-size: 2rem;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--dourado-claro);
+}
+
+.abertura-dos-resultados .link-da-tela {
+  justify-self: center;
+  margin-block: 0;
+}
+
+.numeros-da-partida,
+.quem-nao-avaliou {
+  display: grid;
+  gap: var(--espaco-3);
+  padding-top: var(--espaco-3);
+  border-top: 1px solid var(--borda);
+}
+
+.numeros-da-partida h2,
+.quem-nao-avaliou h2 {
+  overflow-wrap: anywhere;
+  font-size: 1rem;
+  text-transform: none;
+}
+
+.numeros-da-partida h2 {
+  text-align: center;
+}
+
+.numeros-da-partida__lista {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  text-align: center;
+}
+
+.numeros-da-partida__lista dt {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--texto-sobre-escuro);
+}
+
+.numeros-da-partida__lista dd {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--branco);
+}
+
+.quem-nao-avaliou {
+  gap: var(--espaco-2);
+}
+
+.quem-nao-avaliou p {
+  margin: 0;
+}
+
+.quem-nao-avaliou__nomes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quem-nao-avaliou__nomes li {
+  max-width: 100%;
+  padding: 0.25rem 0.75rem;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  color: var(--branco);
+  background: var(--superficie-escura);
+  border-radius: 999px;
+}
+
+/* ---------- Destaques: a carta usa a altura que sobra do resto da tela ---------- */
+.destaques-da-partida {
+  --resto-da-tela: 22.75rem;
+  --largura-da-carta: min(100%, 15.5rem, max(8.75rem, (100dvh - var(--resto-da-tela)) / 1.4));
+  display: grid;
+  gap: var(--espaco-3);
+  margin: auto calc(var(--espaco-3) * -1);
+}
+
+.destaques-da-partida .carrossel__item {
+  padding-block: var(--espaco-2) var(--espaco-3);
+}
+
+.valor-do-destaque {
+  display: grid;
+  justify-items: center;
+  padding: var(--espaco-3) var(--espaco-3) 0;
+  border-top: 1px solid var(--borda);
+}
+
+.valor-do-destaque h2 {
+  font-size: clamp(1.375rem, 7vw, 2rem);
+  text-align: center;
+  text-transform: none;
+}
+
+.valor-do-destaque__numero {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 2rem;
+  line-height: 1.25;
+  color: var(--dourado-claro);
+}
+
+.valor-do-destaque__numero .icone {
+  width: 2rem;
+  height: 2rem;
+}
+
+.valor-do-destaque small {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--texto-sobre-escuro);
+}
+
+/* ---------- Listas: abas de ponta a ponta, o pódio num palco e a classificação ---------- */
+.listas-do-ranking {
+  display: grid;
+  min-width: 0;
+  margin-inline: calc(var(--espaco-3) * -1);
+}
+
+.listas-do-ranking .abas-da-pagina__aba {
+  flex: 1 0 auto;
+  padding-inline: 0.375rem;
+}
+
+/* Celular estreito: as cinco abas cabem na largura. */
+@media (max-width: 23rem) {
+  .listas-do-ranking .abas-da-pagina__aba,
+  .listas-do-ranking .abas-da-pagina__aba[aria-selected='true'] {
+    min-width: 2.75rem;
+    padding-inline: 0.1875rem;
+    font-size: 0.6875rem;
+    letter-spacing: 0;
+  }
+}
+
+.listas-do-ranking__corpo,
+.listas-do-ranking__painel {
+  display: grid;
+  align-content: start;
+  gap: var(--espaco-3);
+  min-width: 0;
+}
+
+.listas-do-ranking__painel .podio-de-cartas {
+  width: 100%;
+  padding: var(--espaco-4) max(var(--espaco-3), (100% - 22rem) / 2);
+  background: radial-gradient(ellipse 75% 70% at 50% 45%, rgb(78 142 246 / 0.3), transparent);
+}
+
+.listas-do-ranking__vazio {
+  margin: 0;
+  padding: var(--espaco-3);
+  text-align: center;
+}
+
+.lista-do-ranking {
+  padding-inline: var(--espaco-2);
+}
+
+.lista-do-ranking__cabeca {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding: 0 0.75rem var(--espaco-2);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--branco);
+}
+
+.lista-do-ranking__linhas {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.colocado {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  min-height: 4rem;
+  padding: 0.5rem 0.75rem 0.625rem;
+  background: var(--superficie-escura);
+  border-radius: var(--raio);
+}
+
+.colocado--eu {
+  background: rgb(216 178 92 / 0.16);
+  box-shadow: inset 0 0 0 1.5px var(--dourado);
+}
+
+.colocado__posicao {
+  flex: none;
+  min-width: 1.75rem;
+  color: var(--branco);
+}
+
+.colocado__valor {
+  flex: none;
+  font-size: 1.0625rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--branco);
+}
+
+/* Do 2º em diante o selo da posição deixa de ser dourado: prata, bronze e neutro. */
+.colocado:nth-child(2) .foto-do-jogador__posicao {
+  background: var(--prata);
+}
+
+.colocado:nth-child(3) .foto-do-jogador__posicao {
+  background: var(--bronze);
+}
+
+.colocado:nth-child(n + 4) .foto-do-jogador__posicao {
+  background: var(--texto-suave);
+}
+
+/* ---------- Meu resultado ---------- */
+.meu-resultado {
+  display: grid;
+  align-content: start;
+  gap: var(--espaco-2);
+  margin-inline: var(--espaco-2);
+  padding: var(--espaco-3);
+  background: var(--superficie-escura);
+  border-radius: var(--raio);
+}
+
+.meu-resultado h2 {
+  font-size: 1rem;
+  text-transform: none;
+}
+
+.meu-resultado p {
+  margin: 0;
+}
+
+.meu-resultado__numeros {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+  text-align: center;
+}
+
+.meu-resultado__numeros dt {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+
+.meu-resultado__numeros abbr {
+  text-decoration: none;
+}
+
+.meu-resultado__numeros dd {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.375rem;
+  font-weight: 800;
+  color: var(--branco);
+}
+
+.meu-resultado__nota dd {
+  color: var(--dourado-claro);
+}
+
+/* ---------- Ranking do ano: o mensal, as partidas e a troca de ano ---------- */
+.ranking-do-ano__cabeca {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+}
+
+.ranking-do-ano__nome {
+  min-width: 0;
+}
+
+.ranking-do-ano__nome h2 {
+  overflow: hidden;
+  font-size: 1.125rem;
+  text-overflow: ellipsis;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.ranking-do-ano__nome p {
+  min-height: 1.5em;
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--texto-suave);
+}
+
+.troca-de-ano {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.troca-de-ano strong {
+  font-family: var(--fonte-titulo);
+  font-size: 1.125rem;
+  font-weight: 800;
+  color: var(--dourado-claro);
+}
+
+/* PC: o pódio (e o meu resultado) à esquerda, a classificação à direita. */
+@media (min-width: 52.01rem) {
+  /* Aqui o topo do site também ocupa altura. */
+  .destaques-da-partida {
+    --resto-da-tela: 27.5rem;
+  }
+
+  .listas-do-ranking {
+    margin-inline: 0;
+  }
+
+  .listas-do-ranking__corpo {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: var(--espaco-4);
+    padding-top: var(--espaco-3);
+  }
+
+  .listas-do-ranking__painel {
+    display: contents;
+  }
+
+  .lista-do-ranking,
+  .listas-do-ranking__vazio {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    padding-inline: 0;
+  }
+
+  .meu-resultado {
+    grid-row: 2;
+    grid-column: 1;
+    align-self: start;
+    margin-inline: 0;
+  }
+}
