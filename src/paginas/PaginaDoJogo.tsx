@@ -5,6 +5,7 @@ import Icone from '../componentes/Icone.tsx'
 import AcoesDoAdmin from '../jogos/AcoesDoAdmin.tsx'
 import { useJogo, type Jogo } from '../jogos/api.ts'
 import CompartilharPelada from '../jogos/CompartilharPelada.tsx'
+import EncerrarPartida from '../jogos/EncerrarPartida.tsx'
 import { fichaDoJogo, quandoDoJogo, separarJogadores } from '../jogos/detalhes.ts'
 import { divulgacaoDoJogo, linkDoJogo, textoDaLista } from '../jogos/divulgacao.ts'
 import EstatisticasDoJogo from '../jogos/EstatisticasDoJogo.tsx'
@@ -21,7 +22,7 @@ type AbaDoJogo = (typeof ABAS)[number]
 /**
  * /jogos/:id em três abas (a aba fica na URL, ?aba=jogadores): Info (dados, relógio, minha presença, compartilhar e,
  * para os admins, editar e cancelar), Jogadores (as listas; para os admins, chave da presença, menu ⋮, convidar e admins)
- * e Estatísticas (a súmula, só leitura).
+ * e Estatísticas (a súmula: para os admins, ao vivo com contadores, cronômetro e Encerrar partida; para os outros, só leitura).
  */
 export default function PaginaDoJogo() {
   const { id = '' } = useParams()
@@ -46,7 +47,6 @@ function AbasDoJogo({ jogo }: { jogo: Jogo }) {
   // Minha presença, editar e cancelar: só antes do início. Os admins gerem a lista até o fim do jogo.
   const aberto = relogio.fase === 'marcado' || relogio.fase === 'comecaHoje'
   const podeGerir = jogo.souAdministrador && (aberto || relogio.fase === 'aoVivo')
-  const comecou = relogio.fase === 'aoVivo' || relogio.fase === 'encerrado'
 
   return (
     <div className="fundo-do-jogo">
@@ -74,7 +74,7 @@ function AbasDoJogo({ jogo }: { jogo: Jogo }) {
         <PainelDaAba prefixo="jogo" aba={aba} className="painel-do-jogo">
           {aba === 'info' && <InfoDoJogo jogo={jogo} relogio={relogio} aberto={aberto} verJogadores={() => trocarAba('jogadores')} />}
           {aba === 'jogadores' && <JogadoresDoJogo jogo={jogo} podeGerir={podeGerir} aberto={aberto} />}
-          {aba === 'estatisticas' && <EstatisticasDoJogo jogoId={jogo.id} comecou={comecou && jogo.situacao !== 'cancelado'} />}
+          {aba === 'estatisticas' && <EstatisticasDoJogo jogo={jogo} relogio={relogio} />}
         </PainelDaAba>
       </div>
     </div>
@@ -117,6 +117,8 @@ function InfoDoJogo({ jogo, relogio, aberto, verJogadores }: PropsDaInfo) {
           ) : (
             <RelogioDoJogo estado={relogio} fimAs={partesDe(jogo.fim).hora} />
           )}
+          {relogio.fase === 'aoVivo' && jogo.souAdministrador && <EncerrarPartida jogoId={jogo.id} />}
+          <AvisoDaAvaliacao avaliacao={jogo.avaliacao} />
           {aberto && (
             <>
               <PresencaNoJogo jogo={jogo} confirmados={grupos.confirmados.length} />
@@ -142,6 +144,24 @@ function InfoDoJogo({ jogo, relogio, aberto, verJogadores }: PropsDaInfo) {
         ))}
       </ul>
     </div>
+  )
+}
+
+/** "11:00 · 21/12": o prazo é 24 h depois do fim, então a hora sozinha parecia ser a de hoje. */
+function prazoDaAvaliacao(terminaEm: string) {
+  const { hora, dia } = partesDe(terminaEm)
+  return `${hora} · ${dia}`
+}
+
+/** Depois do fim, com a avaliação aberta: só o aviso com o prazo (a tela de avaliar vem depois). */
+function AvisoDaAvaliacao({ avaliacao }: { avaliacao: Jogo['avaliacao'] }) {
+  // Back antigo (sem a avaliação no jogo): sem aviso.
+  if (avaliacao?.fase !== 'aberta' || !avaliacao.terminaEm) return null
+  return (
+    <p className="aviso aviso--sucesso aviso-da-avaliacao" role="status">
+      <strong>Avaliação aberta</strong>
+      <span>Avalie até {prazoDaAvaliacao(avaliacao.terminaEm)}</span>
+    </p>
   )
 }
 

@@ -201,6 +201,9 @@ describe('página do mensal', () => {
     const presenca = within(screen.getByRole('group', { name: 'Sua presença' }))
     expect(presenca.getByText('Você está dentro')).toBeDefined()
     expect(presenca.queryByRole('button', { name: 'Vou' })).toBeNull()
+    // A presença aparece uma vez só (sem o selo antigo "Confirmado · 14/14 jogadores"); as vagas, como número neutro.
+    const proximo = within(screen.getByText('14 de 14 vagas').closest('article')!)
+    expect(proximo.queryByText(/Confirmado ·/)).toBeNull()
     fireEvent.click(presenca.getByRole('button', { name: 'Não vou mais' }))
     await waitFor(() => expect(pedidos.some((pedido) => pedido.method === 'PUT')).toBe(true))
     expect(await pedidos.find((pedido) => pedido.method === 'PUT')!.json()).toEqual({ resposta: 'naoVou' })
@@ -217,6 +220,7 @@ describe('página do mensal', () => {
 
     const presenca = within(await screen.findByRole('group', { name: 'Sua presença' }))
     expect(presenca.getByText(texto)).toBeDefined()
+    expect(within(screen.getByText('14 de 14 vagas').closest('article')!).queryByText(/^(Confirmado ·|Na espera \(|Responda ·)/)).toBeNull()
     expect(presenca.getAllByRole('button').map((botao) => botao.textContent)).toEqual(botoes)
   })
 

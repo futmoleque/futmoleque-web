@@ -5,7 +5,7 @@ import { useMensal, type JogoResumo, type Mensal } from '../jogos/api.ts'
 import CompartilharPelada from '../jogos/CompartilharPelada.tsx'
 import { emReais, formatoDoJogo } from '../jogos/detalhes.ts'
 import { divulgacaoDoProximoJogo, linkDoJogo } from '../jogos/divulgacao.ts'
-import { dataEHora, horario, rotuloDaDuracao, seloDaPresenca } from '../jogos/formato.ts'
+import { dataEHora, horario, rotuloDaDuracao } from '../jogos/formato.ts'
 import { diasNoPlural, resumoDosHorarios } from '../jogos/horarios.ts'
 import ListaDeJogos from '../jogos/ListaDeJogos.tsx'
 import MensalistasDoMensal from '../jogos/MensalistasDoMensal.tsx'
@@ -100,10 +100,12 @@ function ConteudoDoMensal({ mensal }: { mensal: Mensal }) {
   )
 }
 
-/** O próximo jogo em destaque: data, horário e local, o relógio no dia do jogo, a presença (até o início) e compartilhar. */
+/**
+ * O próximo jogo em destaque: data, horário e local, o relógio no dia do jogo, as vagas (número neutro),
+ * a presença (até o início, só pela PresencaRapida, sem selo repetindo o estado) e compartilhar.
+ */
 function ProximoJogo({ jogo, mensal }: { jogo: JogoResumo; mensal: Mensal }) {
   const relogio = useRelogioDoJogo(jogo)
-  const selo = seloDaPresenca(jogo.minhaPresenca, jogo)
   const aberto = relogio.fase === 'marcado' || relogio.fase === 'comecaHoje'
   return (
     <article className="proximo-jogo">
@@ -114,7 +116,9 @@ function ProximoJogo({ jogo, mensal }: { jogo: JogoResumo; mensal: Mensal }) {
         <span>
           {horario(jogo.inicio, jogo.fim)} · {jogo.local}
         </span>
-        <span className={`selo selo--${selo.tom}`}>{selo.texto}</span>
+        <span className="proximo-jogo__vagas">
+          {jogo.confirmados} de {jogo.vagas} vagas
+        </span>
       </div>
       <div className="proximo-jogo__acoes">
         {aberto && <PresencaRapida jogo={jogo} />}

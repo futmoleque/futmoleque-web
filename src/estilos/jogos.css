@@ -485,3 +485,10 @@
     justify-items: start;
   }
 }
+
+/* Vagas do próximo jogo: só o número, sem cara de selo de presença. */
+.proximo-jogo__vagas {
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--texto-sobre-escuro);
+}
