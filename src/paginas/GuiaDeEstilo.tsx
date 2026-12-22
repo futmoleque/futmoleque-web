@@ -1,4 +1,6 @@
 import Cartinha from '../cartinha/Cartinha.tsx'
+import CartaDePremio from '../cartinha/CartaDePremio.tsx'
+import { PREMIOS, type Premio } from '../cartinha/especiais.ts'
 import type { Categoria } from '../cartinha/notas.ts'
 import { divulgacaoDoJogo } from '../jogos/divulgacao.ts'
 import PreviaDaDivulgacao from '../jogos/PreviaDaDivulgacao.tsx'
@@ -24,7 +26,14 @@ const CARTINHAS: [Categoria, string][] = [
   ['bronze', 'Bronze · até 19 partidas'],
   ['prata', 'Prata · de 20 a 69 partidas'],
   ['ouro', 'Ouro · 70 partidas ou mais'],
-  ['melhor', 'Melhor da partida · com raios'],
+]
+
+/** Os números de exemplo das cartas de prêmio. */
+const NUMEROS = [
+  { sigla: 'GOL', valor: 3 },
+  { sigla: 'AST', valor: 2 },
+  { sigla: 'DEF', valor: 1 },
+  { sigla: 'DES', valor: 6 },
 ]
 
 /** Imagens de divulgação de exemplo: mensal com as 4 pílulas e avulso de nome longo, sem preço. */
@@ -45,7 +54,7 @@ const DIVULGACOES = [
   }),
 ]
 
-/** Guia de estilo (/guia-de-estilo): cores, texto em branco, preto e dourado, cartões escuros, as 4 cartinhas e a imagem de divulgação. */
+/** Guia de estilo (/guia-de-estilo): cores, texto em branco, preto e dourado, cartões escuros, as cartas e a imagem de divulgação. */
 export default function GuiaDeEstilo() {
   return (
     <div className="conteudo pagina guia">
@@ -71,6 +80,19 @@ export default function GuiaDeEstilo() {
           <li key={categoria}>
             <Cartinha categoria={categoria} {...EXEMPLO} rodape={legenda} />
             <span>{legenda}</span>
+          </li>
+        ))}
+      </ul>
+      <section className="cartao__cabeca" aria-labelledby="titulo-premios">
+        <span className="eyebrow">Prêmios</span>
+        <h2 id="titulo-premios">Cartas especiais</h2>
+        <p>Melhor da partida (inform, no metal da carta base), melhor do mês, melhor do ano e, de resenha, a Bola Bucha.</p>
+      </section>
+      <ul className="guia__cartinhas">
+        {(Object.keys(PREMIOS) as Premio[]).map((premio) => (
+          <li key={premio}>
+            <CartaDePremio premio={premio} nome={EXEMPLO.nomeNaCarta} posicao={EXEMPLO.posicao} nota={premio === 'bucha' ? '3,1' : '9,4'} numeros={NUMEROS} />
+            <span>{PREMIOS[premio]}</span>
           </li>
         ))}
       </ul>

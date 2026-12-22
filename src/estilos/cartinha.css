@@ -1,5 +1,5 @@
 /* ---------- Cartinha do jogador ----------
-   No modelo enviado em 19/12/2026: contorno arredondado (topo em arco, ombros redondos e base em ponta) (SVG, em Cartinha.tsx),
+   No modelo enviado em 19/12/2026: contorno arredondado (topo em arco, ombros redondos e base em ponta) (SVG, em Contorno.tsx),
    metal liso com facetas suaves, nota e posição no alto à esquerda, foto grande no alto, nome, atributos e rodapé.
    A moldura é o metal mais escuro e o miolo tem o mesmo contorno por dentro. Tudo escala com a largura (cqw). */
 .cartinha {
@@ -33,15 +33,6 @@
   --metal-escuro: var(--ouro-escuro);
   --tinta: #2b1d04;
   --tinta-suave: rgb(43 29 4 / 0.72);
-}
-
-.cartinha--melhor {
-  --metal-claro: var(--ouro-claro);
-  --metal: var(--ouro);
-  --metal-escuro: var(--ouro-escuro);
-  --tinta: var(--branco);
-  --tinta-suave: var(--texto-sobre-escuro);
-  filter: drop-shadow(0 0 22px rgb(216 178 92 / 0.45)) drop-shadow(0 18px 28px rgb(0 0 0 / 0.5));
 }
 
 .cartinha__contorno {
@@ -89,70 +80,6 @@
   pointer-events: none;
 }
 
-/* Melhor da partida: listras azuis do time, faixa dourada na diagonal e um brilho que passa. */
-.cartinha--melhor .cartinha__miolo {
-  background:
-    linear-gradient(125deg, transparent 52%, rgb(240 213 142 / 0.85) 58%, rgb(216 178 92 / 0.25) 64%, transparent 70%),
-    linear-gradient(to bottom, rgb(6 14 34 / 0.1), rgb(6 14 34 / 0.92) 78%),
-    repeating-linear-gradient(90deg, var(--azul) 0 9cqw, var(--azul-escuro) 9cqw 18cqw);
-  background-color: var(--fundo-escuro);
-}
-
-.cartinha--melhor .cartinha__miolo::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.28) 50%, transparent 65%) no-repeat;
-  background-size: 250% 100%;
-  animation: brilho-da-cartinha 3.2s ease-in-out infinite;
-  pointer-events: none;
-}
-
-/* Raios dourados girando atrás da carta do melhor da partida. */
-.cartinha__raios {
-  position: absolute;
-  inset: -32%;
-  z-index: -1;
-  background:
-    repeating-conic-gradient(from 0deg, transparent 0 7deg, rgb(240 213 142 / 0.7) 9deg, transparent 11deg 20deg),
-    radial-gradient(closest-side, rgb(78 142 246 / 0.55), transparent);
-  mask: radial-gradient(closest-side, #000 30%, transparent 100%);
-  animation: raios-da-cartinha 14s linear infinite, pulso-dos-raios 2.4s ease-in-out infinite alternate;
-}
-
-@keyframes raios-da-cartinha {
-  to {
-    rotate: 360deg;
-  }
-}
-
-@keyframes pulso-dos-raios {
-  from {
-    opacity: 0.55;
-    scale: 0.94;
-  }
-  to {
-    opacity: 1;
-    scale: 1.04;
-  }
-}
-
-@keyframes brilho-da-cartinha {
-  from {
-    background-position: 150% 0;
-  }
-  to {
-    background-position: -50% 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cartinha__raios,
-  .cartinha--melhor .cartinha__miolo::after {
-    animation: none;
-  }
-}
-
 /* Nota, posição e escudo no alto à esquerda. */
 .cartinha__topo {
   position: absolute;
@@ -171,10 +98,6 @@
   font-weight: 800;
   line-height: 0.9;
   letter-spacing: -0.02em;
-}
-
-.cartinha--melhor .cartinha__geral {
-  color: var(--dourado-claro);
 }
 
 .cartinha__posicao {
@@ -216,10 +139,6 @@
   fill: rgb(42 23 9 / 0.2);
 }
 
-.cartinha--melhor .cartinha__silhueta {
-  fill: rgb(255 255 255 / 0.2);
-}
-
 /* Só o nome escolhido (apelido ou nome), centrado na mesma faixa de antes: os atributos não sobem. */
 .cartinha__nomes {
   position: relative;
@@ -247,7 +166,8 @@
 
 .cartinha__atributos {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
   margin: 2.5cqw 8cqw 0;
   padding-top: 2cqw;
   text-align: center;
@@ -265,10 +185,6 @@
   font-family: var(--fonte-titulo);
   font-size: 5.8cqw;
   font-weight: 800;
-}
-
-.cartinha--melhor .cartinha__atributos dd {
-  color: var(--dourado-claro);
 }
 
 /* Rodapé entre dois fios: "CARTINHA BRONZE · 0 PARTIDAS". */

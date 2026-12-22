@@ -32,6 +32,18 @@
   margin-left: -0.375rem;
 }
 
+.podio-de-cartas__lugar,
+.top-doze__cartas li {
+  display: grid;
+  justify-items: center;
+}
+
+.podio-de-cartas .medalha,
+.top-doze .medalha {
+  z-index: 1;
+  margin-top: -0.375rem;
+}
+
 .podio-de-cartas__lugar--vago {
   opacity: 0.3;
 }
@@ -355,19 +367,119 @@
   color: var(--dourado-claro);
 }
 
-/* ---------- Ranking do ano: o mensal, as partidas e a troca de ano ---------- */
-.ranking-do-ano__cabeca {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--espaco-2);
-}
-
-.ranking-do-ano__nome {
+/* ---------- Top 12 do mês ou do ano: no celular, uma fila que passa de lado ---------- */
+.top-doze {
+  display: grid;
+  gap: var(--espaco-3);
   min-width: 0;
 }
 
-.ranking-do-ano__nome h2 {
+.top-doze h2 {
+  font-size: 1.125rem;
+  text-align: center;
+  text-transform: none;
+  color: var(--dourado-claro);
+}
+
+.top-doze__cartas {
+  display: flex;
+  gap: var(--espaco-5);
+  margin: 0;
+  padding: var(--espaco-4) var(--espaco-4) var(--espaco-3);
+  overflow-x: auto;
+  scroll-padding-inline: var(--espaco-4);
+  scroll-snap-type: x proximity;
+  list-style: none;
+}
+
+.top-doze__cartas li {
+  flex: none;
+  scroll-snap-align: start;
+}
+
+.top-doze__cartas .cartinha {
+  --largura-da-cartinha: 10.5rem;
+}
+
+/* Doze clarões girando juntos cansam a vista e o aparelho: na fila ficam só os relâmpagos. */
+.top-doze__cartas .cartinha__raios {
+  display: none;
+}
+
+/* ---------- Bola Bucha: o título em dourado gasto e a carta ---------- */
+.bola-bucha {
+  display: grid;
+  justify-items: center;
+  gap: var(--espaco-3);
+  margin-inline: var(--espaco-2);
+  padding: var(--espaco-3) var(--espaco-3) var(--espaco-4);
+  overflow: clip;
+  background: radial-gradient(ellipse 60% 50% at 50% 70%, rgb(165 90 40 / 0.28), transparent), var(--superficie-escura);
+  border-radius: var(--raio);
+}
+
+.bola-bucha header {
+  text-align: center;
+}
+
+.bola-bucha__coroa {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-1, 0.25rem);
+  color: var(--ouro);
+}
+
+.bola-bucha__coroa .icone {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.bola-bucha__coroa .icone:nth-child(2) {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.bola-bucha h2 {
+  font-size: 1.5rem;
+  color: transparent;
+  background: linear-gradient(170deg, #f2dca6, #a5673a 55%, #ecd6a4);
+  background-clip: text;
+}
+
+.bola-bucha header p {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #ecd6a4;
+}
+
+.bola-bucha .cartinha {
+  --largura-da-cartinha: 11rem;
+}
+
+/* As cartas de prêmio ocupam o lugar da carta simples no pódio e no carrossel. */
+.podio-de-cartas .cartinha,
+.destaques-da-partida .cartinha {
+  --largura-da-cartinha: var(--largura-da-carta);
+  aspect-ratio: 5 / 7;
+}
+
+/* ---------- Ranking do mensal: o nome, ano ou mês e a troca de período ---------- */
+.ranking-do-mensal__cabeca {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+}
+
+.ranking-do-mensal__nome {
+  min-width: 0;
+}
+
+.ranking-do-mensal__nome h2 {
   overflow: hidden;
   font-size: 1.125rem;
   text-overflow: ellipsis;
@@ -375,24 +487,88 @@
   white-space: nowrap;
 }
 
-.ranking-do-ano__nome p {
+.ranking-do-mensal__nome p {
   min-height: 1.5em;
   margin: 0;
   font-size: 0.8125rem;
   color: var(--texto-suave);
 }
 
-.troca-de-ano {
+.tipo-de-periodo {
   display: flex;
   flex: none;
-  align-items: center;
+  padding: 0.1875rem;
+  background: var(--superficie-escura);
+  border: 1px solid var(--borda);
+  border-radius: 999px;
 }
 
-.troca-de-ano strong {
+.tipo-de-periodo a {
+  display: grid;
+  place-items: center;
+  min-width: 3.5rem;
+  min-height: 2.75rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--texto-sobre-escuro);
+  text-decoration: none;
+  border-radius: 999px;
+}
+
+.tipo-de-periodo a[aria-current] {
+  color: var(--preto);
+  background: var(--dourado);
+}
+
+.troca-de-periodo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-2);
+}
+
+.troca-de-periodo strong {
+  min-width: 11.5rem;
   font-family: var(--fonte-titulo);
-  font-size: 1.125rem;
+  font-size: 1.0625rem;
   font-weight: 800;
+  text-align: center;
   color: var(--dourado-claro);
+}
+
+.mes-em-jogo {
+  display: grid;
+  justify-items: center;
+  gap: var(--espaco-4);
+  margin: auto calc(var(--espaco-3) * -1);
+  padding: var(--espaco-4) var(--espaco-3) var(--espaco-3);
+  overflow: clip;
+  text-align: center;
+}
+
+.mes-em-jogo .cartinha {
+  --largura-da-cartinha: clamp(9rem, 28vh, 14rem);
+}
+
+.recado-do-ano {
+  margin: 0;
+  font-size: 0.8125rem;
+  text-align: center;
+  color: var(--texto-sobre-escuro);
+}
+
+/* O texto fica acima do clarão. */
+.mes-em-jogo > div {
+  position: relative;
+}
+
+.mes-em-jogo h2 {
+  font-size: 1.125rem;
+  text-transform: none;
+}
+
+.mes-em-jogo p {
+  margin: 0;
 }
 
 /* PC: o pódio (e o meu resultado) à esquerda, a classificação à direita. */
@@ -409,7 +585,7 @@
   .listas-do-ranking__corpo {
     position: relative;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
+    grid-template-rows: repeat(2, auto) 1fr;
     column-gap: var(--espaco-4);
     padding-top: var(--espaco-3);
   }
@@ -420,13 +596,29 @@
 
   .lista-do-ranking,
   .listas-do-ranking__vazio {
-    grid-row: 1 / span 2;
+    grid-row: 1 / span 3;
     grid-column: 2;
     padding-inline: 0;
   }
 
+  .top-doze {
+    grid-row: 4;
+    grid-column: 1 / -1;
+  }
+
+  .top-doze__cartas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, 10.5rem);
+    justify-content: center;
+    gap: var(--espaco-4) var(--espaco-5);
+  }
+
+  .bola-bucha {
+    grid-column: 1;
+    margin-inline: 0;
+  }
+
   .meu-resultado {
-    grid-row: 2;
     grid-column: 1;
     align-self: start;
     margin-inline: 0;

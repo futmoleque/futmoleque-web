@@ -1,13 +1,12 @@
 import { ATRIBUTOS, bonusDaPosicao, type Atributos, type ChaveDoAtributo } from '../cadastro/passos.ts'
 
-/** Categoria da cartinha: bronze, prata e ouro vêm das partidas (a API decide); "melhor" é a do melhor da partida. */
-export type Categoria = 'bronze' | 'prata' | 'ouro' | 'melhor'
+/** Categoria da carta base, pelas partidas (a API decide). As de prêmio estão em especiais.ts. */
+export type Categoria = 'bronze' | 'prata' | 'ouro'
 
 export const ROTULOS_DA_CATEGORIA: Record<Categoria, string> = {
   bronze: 'Bronze',
   prata: 'Prata',
   ouro: 'Ouro',
-  melhor: 'Melhor da partida',
 }
 
 /*

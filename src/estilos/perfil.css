@@ -190,6 +190,11 @@
   color: var(--dourado);
 }
 
+/* Os raios das cartas passam da borda. */
+.guia {
+  overflow-x: clip;
+}
+
 .guia__cores,
 .guia__cartinhas {
   display: flex;

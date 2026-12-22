@@ -1,0 +1,305 @@
+/* ---------- Cartas de prêmio (docs/referencia-cartas.webp e docs/referencia-carta-bola-bucha.webp) ----------
+   Usam o desenho da cartinha (cartinha.css) e trocam as cores e os enfeites. */
+.cartinha--mes,
+.cartinha--ano,
+.cartinha--inform-ouro {
+  --metal-claro: var(--ouro-claro);
+  --metal: var(--ouro);
+  --metal-escuro: var(--ouro-escuro);
+}
+
+.cartinha--inform-prata {
+  --metal-claro: var(--prata-claro);
+  --metal: var(--prata);
+  --metal-escuro: var(--prata-escuro);
+}
+
+.cartinha--mes,
+.cartinha--ano,
+.cartinha--inform,
+.cartinha--bucha {
+  --tinta: var(--branco);
+  --tinta-suave: var(--metal-claro);
+}
+
+.cartinha--mes,
+.cartinha--ano {
+  filter: drop-shadow(0 0 22px rgb(216 178 92 / 0.45)) drop-shadow(0 18px 28px rgb(0 0 0 / 0.5));
+}
+
+/* Moldura em duas linhas de metal, com um fio preto entre elas. */
+.cartinha--inform .cartinha__moldura,
+.cartinha--ano .cartinha__moldura,
+.cartinha--mes .cartinha__moldura,
+.cartinha--bucha .cartinha__moldura {
+  padding: 4cqw;
+}
+
+.cartinha--inform .cartinha__moldura::before,
+.cartinha--ano .cartinha__moldura::before,
+.cartinha--mes .cartinha__moldura::before,
+.cartinha--bucha .cartinha__moldura::before,
+.cartinha--inform .cartinha__moldura::after,
+.cartinha--ano .cartinha__moldura::after,
+.cartinha--mes .cartinha__moldura::after,
+.cartinha--bucha .cartinha__moldura::after {
+  content: '';
+  position: absolute;
+  inset: 1.3cqw;
+  clip-path: var(--recorte);
+  background: #08090d;
+}
+
+.cartinha--inform .cartinha__moldura::after,
+.cartinha--ano .cartinha__moldura::after,
+.cartinha--mes .cartinha__moldura::after,
+.cartinha--bucha .cartinha__moldura::after {
+  inset: 2.9cqw;
+  background: linear-gradient(200deg, var(--metal-claro), var(--metal-escuro) 40%, var(--metal) 75%, var(--metal-claro));
+}
+
+.cartinha--inform .cartinha__miolo,
+.cartinha--ano .cartinha__miolo,
+.cartinha--mes .cartinha__miolo,
+.cartinha--bucha .cartinha__miolo {
+  z-index: 1;
+}
+
+/* Inform e MVP: preta, com riscos do metal na diagonal. */
+.cartinha--inform .cartinha__miolo,
+.cartinha--ano .cartinha__miolo {
+  background:
+    linear-gradient(to bottom, transparent 45%, rgb(5 6 9 / 0.92) 66%),
+    linear-gradient(128deg, transparent 46%, color-mix(in srgb, var(--metal) 50%, transparent) 47%, transparent 52%),
+    linear-gradient(122deg, transparent 56%, color-mix(in srgb, var(--metal-claro) 34%, transparent) 57%, transparent 60%),
+    linear-gradient(133deg, transparent 64%, color-mix(in srgb, var(--metal) 40%, transparent) 66%, transparent 74%),
+    linear-gradient(125deg, transparent 22%, rgb(255 255 255 / 0.06) 23% 32%, transparent 33%),
+    radial-gradient(ellipse at 60% 30%, #2b2a2c, #0a0b0f 70%);
+}
+
+/* Melhor do mês: listras azuis do time e a faixa dourada na diagonal. */
+.cartinha--mes .cartinha__miolo {
+  background:
+    linear-gradient(to bottom, transparent 42%, rgb(6 14 34 / 0.94) 68%),
+    linear-gradient(125deg, transparent 52%, rgb(240 213 142 / 0.7) 57%, rgb(216 178 92 / 0.2) 63%, transparent 69%),
+    repeating-linear-gradient(90deg, var(--azul) 0 9cqw, var(--azul-escuro) 9cqw 18cqw);
+  background-color: var(--fundo-escuro);
+}
+
+/* Um brilho que passa pela carta. */
+.cartinha--mes .cartinha__miolo::after,
+.cartinha--ano .cartinha__miolo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.24) 50%, transparent 65%) no-repeat;
+  background-size: 250% 100%;
+  animation: brilho-da-cartinha 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.cartinha--mes :is(.cartinha__geral, .cartinha__atributos dd),
+.cartinha--ano :is(.cartinha__geral, .cartinha__nome-na-carta, .cartinha__atributos dd),
+.cartinha--inform :is(.cartinha__geral, .cartinha__nome-na-carta, .cartinha__posicao, .cartinha__atributos dd),
+.cartinha--bucha :is(.cartinha__geral, .cartinha__nome-na-carta, .cartinha__posicao, .cartinha__atributos dd) {
+  color: var(--metal-claro);
+}
+
+.cartinha:is(.cartinha--mes, .cartinha--ano, .cartinha--inform, .cartinha--bucha) .cartinha__silhueta {
+  fill: rgb(255 255 255 / 0.2);
+}
+
+/* "10,0" é mais largo que a geral de dois algarismos. */
+.cartinha:is(.cartinha--mes, .cartinha--ano, .cartinha--inform, .cartinha--bucha) .cartinha__geral {
+  font-size: 13cqw;
+}
+
+.cartinha:is(.cartinha--mes, .cartinha--ano, .cartinha--inform, .cartinha--bucha) .cartinha__atributos {
+  margin-inline: 14cqw;
+}
+
+/* Coroa no alto, no meio. */
+.cartinha__coroa {
+  position: absolute;
+  z-index: 3;
+  top: 5.5cqw;
+  left: 50%;
+  width: 10cqw;
+  height: 10cqw;
+  color: var(--metal);
+  fill: color-mix(in srgb, var(--metal-claro) 70%, transparent);
+  translate: -50% 0;
+}
+
+/* Clarão que gira atrás da carta. */
+.cartinha__raios {
+  position: absolute;
+  inset: -32%;
+  z-index: -1;
+  background:
+    repeating-conic-gradient(from 0deg, transparent 0 7deg, rgb(240 213 142 / 0.7) 9deg, transparent 11deg 20deg),
+    radial-gradient(closest-side, rgb(78 142 246 / 0.55), transparent);
+  mask: radial-gradient(closest-side, #000 30%, transparent 100%);
+  animation: raios-da-cartinha 14s linear infinite, pulso-dos-raios 2.4s ease-in-out infinite alternate;
+}
+
+.cartinha__relampagos {
+  position: absolute;
+  z-index: 3;
+  inset: -14%;
+  width: 128%;
+  height: 128%;
+  fill: none;
+  stroke-width: 1.3;
+  stroke-linejoin: bevel;
+  pointer-events: none;
+}
+
+.cartinha__relampagos-dourados {
+  stroke: #fff0b8;
+  filter: drop-shadow(0 0 2px var(--ouro)) drop-shadow(0 0 5px var(--ouro));
+  animation: relampago 2.9s steps(1) infinite;
+}
+
+.cartinha__relampagos-azuis {
+  stroke: #d5ecff;
+  filter: drop-shadow(0 0 2px #38a3ff) drop-shadow(0 0 5px #38a3ff);
+  animation: relampago 3.7s steps(1) 0.8s infinite;
+}
+
+/* ---------- Bola Bucha: ferrugem, trincas, fita adesiva e fumaça ---------- */
+.cartinha--bucha {
+  --metal-claro: #ecd6a4;
+  --metal: #a5673a;
+  --metal-escuro: #4b2c1a;
+}
+
+.cartinha--bucha .cartinha__miolo {
+  background:
+    linear-gradient(to bottom, transparent 45%, rgb(18 13 9 / 0.9) 70%),
+    radial-gradient(ellipse at 14% 6%, rgb(122 53 24 / 0.75), transparent 34%),
+    radial-gradient(ellipse at 92% 38%, rgb(122 53 24 / 0.7), transparent 30%),
+    radial-gradient(ellipse at 6% 74%, rgb(122 53 24 / 0.6), transparent 28%),
+    radial-gradient(ellipse at 55% 38%, rgb(178 128 48 / 0.75), transparent 48%),
+    linear-gradient(160deg, #4d4a42, #26231f 70%);
+}
+
+.cartinha__rachaduras {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: rgb(8 6 4 / 0.85);
+  stroke-width: 0.8;
+}
+
+.cartinha__remendos::before,
+.cartinha__remendos::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  bottom: 8%;
+  left: -20%;
+  width: 42%;
+  height: 62%;
+  background: radial-gradient(closest-side, rgb(200 200 205 / 0.34), transparent);
+  filter: blur(6px);
+  animation: fumaca-da-bucha 5s ease-in-out infinite alternate;
+}
+
+.cartinha__remendos::after {
+  right: -20%;
+  left: auto;
+  animation-delay: -2.5s;
+}
+
+.cartinha__remendos i {
+  position: absolute;
+  z-index: 3;
+  top: 7%;
+  right: 2%;
+  width: 19cqw;
+  height: 7.5cqw;
+  background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.1) 0 1px, transparent 1px 4px), #8d9096;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
+  opacity: 0.92;
+  rotate: -58deg;
+}
+
+.cartinha__remendos i:nth-child(2) {
+  top: 52%;
+  right: -6%;
+  rotate: -12deg;
+}
+
+.cartinha__remendos i:nth-child(3) {
+  top: 73%;
+  right: auto;
+  left: -5%;
+  rotate: -20deg;
+}
+
+/* Na carta pequena do pódio só cabem a nota, a foto e o nome, maiores. */
+@container (max-width: 10rem) {
+  .cartinha:is(.cartinha--mes, .cartinha--ano, .cartinha--inform) .cartinha__rodape {
+    visibility: hidden;
+  }
+}
+
+@keyframes raios-da-cartinha {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes pulso-dos-raios {
+  from {
+    opacity: 0.55;
+    scale: 0.94;
+  }
+  to {
+    opacity: 1;
+    scale: 1.04;
+  }
+}
+
+@keyframes brilho-da-cartinha {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+/* Fica aceso quase o tempo todo e falha de leve: nada de pisca-pisca. */
+@keyframes relampago {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  46% {
+    opacity: 0.55;
+  }
+  52% {
+    opacity: 0.9;
+  }
+}
+
+@keyframes fumaca-da-bucha {
+  to {
+    opacity: 0.45;
+    translate: 0 -12%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cartinha__raios,
+  .cartinha__relampagos g,
+  .cartinha__remendos::before,
+  .cartinha__remendos::after,
+  .cartinha:is(.cartinha--mes, .cartinha--ano) .cartinha__miolo::after {
+    animation: none;
+  }
+}
