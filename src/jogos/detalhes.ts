@@ -16,10 +16,10 @@ const numero = (valor: number | string | null) => (valor === null || valor === '
 /** "Sábado, 21/12 · 09:00 às 11:00" */
 export const quandoDoJogo = (jogo: Pick<Jogo, 'inicio' | 'fim'>) => `${dataEHora(jogo.inicio)} às ${partesDe(jogo.fim).hora}`
 
-/** "6x6 · Society" */
-export function formatoDoJogo(dados: Pick<DadosDoJogo, 'jogadoresPorLado' | 'piso'>) {
+/** "6x6 · Society" (na imagem de divulgação, com `vezes` = "×": "6×6 · Society") */
+export function formatoDoJogo(dados: Pick<DadosDoJogo, 'jogadoresPorLado' | 'piso'>, vezes = 'x') {
   const porLado = numero(dados.jogadoresPorLado)
-  return [porLado && `${porLado}x${porLado}`, dados.piso && PISOS[dados.piso]].filter(Boolean).join(' · ')
+  return [porLado && `${porLado}${vezes}${porLado}`, dados.piso && PISOS[dados.piso]].filter(Boolean).join(' · ')
 }
 
 /** 25 vira "R$ 25,00". */

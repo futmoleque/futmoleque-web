@@ -3,7 +3,9 @@ import { Link, useParams } from 'react-router'
 import Escudo from '../componentes/Escudo.tsx'
 import Icone from '../componentes/Icone.tsx'
 import { useMembros, useMensal, useNovoCodigoDoMensal, type JogoResumo, type Mensal } from '../jogos/api.ts'
+import CompartilharPelada from '../jogos/CompartilharPelada.tsx'
 import { emReais, formatoDoJogo } from '../jogos/detalhes.ts'
+import { divulgacaoDoProximoJogo, linkDoJogo } from '../jogos/divulgacao.ts'
 import { dataEHora, horario, rotuloDaDuracao, seloDaPresenca } from '../jogos/formato.ts'
 import { diasNoPlural, resumoDosHorarios } from '../jogos/horarios.ts'
 import LinkDeConvite from '../jogos/LinkDeConvite.tsx'
@@ -69,7 +71,7 @@ function ConteudoDoMensal({ mensal }: { mensal: Mensal }) {
             <h2 id="titulo-proximo-jogo">Próximo jogo{proximo && ` · ${proximo.confirmados} confirmados`}</h2>
           </header>
           {proximo ? (
-            <ProximoJogo jogo={proximo} />
+            <ProximoJogo jogo={proximo} mensal={mensal} />
           ) : (
             <p className="estado-da-lista">Nenhum jogo agendado nas próximas semanas.</p>
           )}
@@ -112,8 +114,8 @@ function ConteudoDoMensal({ mensal }: { mensal: Mensal }) {
   )
 }
 
-/** O próximo jogo em destaque: data, horário e local, o relógio no dia do jogo e a presença (até o início). */
-function ProximoJogo({ jogo }: { jogo: JogoResumo }) {
+/** O próximo jogo em destaque: data, horário e local, o relógio no dia do jogo, a presença (até o início) e compartilhar. */
+function ProximoJogo({ jogo, mensal }: { jogo: JogoResumo; mensal: Mensal }) {
   const relogio = useRelogioDoJogo(jogo)
   const selo = seloDaPresenca(jogo.minhaPresenca, jogo)
   const aberto = relogio.fase === 'marcado' || relogio.fase === 'comecaHoje'
@@ -130,6 +132,7 @@ function ProximoJogo({ jogo }: { jogo: JogoResumo }) {
       </div>
       <div className="proximo-jogo__acoes">
         {aberto && <PresencaRapida jogo={jogo} />}
+        {relogio.fase !== 'cancelado' && <CompartilharPelada divulgacao={divulgacaoDoProximoJogo(mensal, jogo)} link={linkDoJogo(jogo.id)} />}
         <Link to={`/jogos/${jogo.id}`} className="acao-dourada">
           Ver detalhes →
         </Link>

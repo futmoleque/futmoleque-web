@@ -697,6 +697,11 @@
     opacity: 0.5;
   }
 
+  /* As notificações sobem para não cobrir a barra de baixo. */
+  body:has(.barra-inferior) .notificacoes {
+    bottom: calc(4rem + var(--espaco-2) + env(safe-area-inset-bottom));
+  }
+
   .home {
     flex: 1 0 auto;
     min-height: 0;

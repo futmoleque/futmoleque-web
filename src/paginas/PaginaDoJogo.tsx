@@ -3,15 +3,20 @@ import { ErroDaApi } from '../api/cliente.ts'
 import Icone from '../componentes/Icone.tsx'
 import AcoesDoOrganizador from '../jogos/AcoesDoOrganizador.tsx'
 import { useJogo, type Jogo } from '../jogos/api.ts'
+import CompartilharPelada from '../jogos/CompartilharPelada.tsx'
 import ConviteDoJogo from '../jogos/ConviteDoJogo.tsx'
 import { fichaDoJogo, quandoDoJogo, separarJogadores } from '../jogos/detalhes.ts'
+import { divulgacaoDoJogo, linkDoJogo, textoDaLista } from '../jogos/divulgacao.ts'
 import { partesDe } from '../jogos/formato.ts'
 import ListasDoJogo from '../jogos/ListasDoJogo.tsx'
 import PresencaNoJogo from '../jogos/PresencaNoJogo.tsx'
 import { RelogioDoJogo } from '../jogos/RelogioDoJogo.tsx'
 import { useRelogioDoJogo } from '../jogos/useRelogioDoJogo.ts'
 
-/** /jogos/:id: os dados do jogo, o relógio (começa em, ao vivo, encerrado), a minha presença, as listas de jogadores e, para o organizador, as ações e o convite. */
+/**
+ * /jogos/:id: os dados do jogo, o relógio (começa em, ao vivo, encerrado), a minha presença, compartilhar (imagem e lista),
+ * as listas de jogadores e, para o organizador, as ações e o convite.
+ */
 export default function PaginaDoJogo() {
   const { id = '' } = useParams()
   const jogo = useJogo(id)
@@ -27,6 +32,7 @@ function DetalhesDoJogo({ jogo }: { jogo: Jogo }) {
   const aberto = relogio.fase === 'marcado' || relogio.fase === 'comecaHoje'
   const confirmados = separarJogadores(jogo.jogadores).confirmados.length
   // O link de convite é só do avulso solto; o avulso de um mensal usa o convite do mensal.
+  const link = linkDoJogo(jogo.id)
   const codigoDoConvite = aberto && jogo.souOrganizador && jogo.tipo === 'avulso' && !jogo.mensalId ? jogo.codigoConvite : null
 
   return (
@@ -70,6 +76,7 @@ function DetalhesDoJogo({ jogo }: { jogo: Jogo }) {
                 {jogo.souOrganizador && <AcoesDoOrganizador jogo={jogo} />}
               </>
             )}
+            {relogio.fase !== 'cancelado' && <CompartilharPelada divulgacao={divulgacaoDoJogo(jogo)} link={link} lista={textoDaLista(jogo, link)} />}
           </div>
         </section>
         <div className={codigoDoConvite ? 'pagina-do-jogo__corpo pagina-do-jogo__corpo--com-convite' : 'pagina-do-jogo__corpo'}>

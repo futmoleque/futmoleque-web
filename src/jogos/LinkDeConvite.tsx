@@ -16,7 +16,9 @@ export default function LinkDeConvite({ codigo, aoGerarNovo, gerando }: Props) {
 
   async function compartilhar() {
     try {
-      if ((await compartilharLink(link, 'Convite FutMoleque')) === 'copiado') setCopiado(true)
+      const como = await compartilharLink(link, 'Convite FutMoleque')
+      if (como === 'copiado') setCopiado(true)
+      if (como === 'naoCopiado') window.prompt('Copie o link do convite:', link)
     } catch (erro) {
       if (!desistiuDeCompartilhar(erro)) window.prompt('Copie o link do convite:', link)
     }

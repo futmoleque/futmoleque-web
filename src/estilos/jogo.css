@@ -411,3 +411,50 @@
     overflow: visible;
   }
 }
+
+/* ---------- Compartilhar a pelada (imagem de divulgação e lista): contorno dourado, ícone dourado ---------- */
+.compartilhar-pelada {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--espaco-2);
+}
+
+.compartilhar-pelada__botao,
+.compartilhar-pelada__botao:hover {
+  box-shadow: inset 0 0 0 1px var(--moldura-dourada);
+}
+
+.compartilhar-pelada__botao .icone {
+  width: 1.1em;
+  height: 1.1em;
+  color: var(--dourado);
+}
+
+@media (max-width: 52rem) {
+  .compartilhar-pelada {
+    justify-content: stretch;
+  }
+
+  .compartilhar-pelada > * {
+    flex: 1 1 auto;
+  }
+}
+
+/* Prévia da imagem de divulgação no guia de estilo (o canvas é 1080x1920, mostrado em 1/4). */
+.guia__divulgacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--espaco-4);
+}
+
+.guia__divulgacao canvas {
+  width: min(17rem, 100%);
+  height: auto;
+  aspect-ratio: 9 / 16;
+  background: var(--superficie-escura);
+  border: 1px solid var(--moldura-dourada);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+}
