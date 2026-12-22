@@ -9,7 +9,7 @@ type Props = {
   aoFechar: () => void
 }
 
-/** Folha do admin para corrigir os números de um jogador depois do jogo; cada toque já grava. */
+/** Folha para corrigir os números de um jogador depois do jogo (o admin, de qualquer um; o jogador, os dele); cada toque já grava. */
 export default function CorrigirEstatisticas({ linha, erro, lancar, aoFechar }: Props) {
   return (
     <Folha titulo={linha.nome} aoFechar={aoFechar}>

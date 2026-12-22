@@ -5,12 +5,13 @@ import { congelarRelogio, jogador, jogoCompleto, jogoDoMensal, logar, perfilComp
 import { formatarNota } from './avaliacao.ts'
 
 const rotaDoJogo = `/jogos/${jogoDoMensal.id}`
+const ABRIU = '2026-12-20T11:00:00-03:00'
 const TERMINA = '2026-12-21T11:00:00-03:00'
 
 const jogo = {
   ...jogoCompleto,
   situacao: 'finalizado',
-  avaliacao: { fase: 'aberta', terminaEm: TERMINA, publicadaEm: null },
+  avaliacao: { fase: 'aberta', votacaoAbreEm: ABRIU, terminaEm: TERMINA, publicadaEm: null },
   minhaPresenca: { resposta: 'vou', posicaoNaEspera: null },
   organizador: { id: 'u2', nome: 'Bruno', avaliacoes: 0 },
   jogadores: [jogador('u1', 'Ana'), jogador('u2', 'Bruno', { posicao: 'GOL', origem: 'organizador', administrador: true }), jogador('u3', 'Caio', { posicao: 'ATA', origem: 'convidado' })],
@@ -31,6 +32,8 @@ const avaliacao = {
     { usuarioId: 'u3', nome: 'Caio', posicao: 'ATA', avaliou: false, souEu: false },
   ],
   avaliacoes: 1,
+  avaliadores: 3,
+  podeEncerrar: false,
   quemNaoAvaliou: ['Ana', 'Caio'],
 }
 
@@ -68,13 +71,31 @@ describe('avaliação: ações dos admins', () => {
   const numeros = { [`GET ${rotaDoJogo}/estatisticas`]: { status: 200, corpo: [] } }
   const abrirFolha = async (nome: RegExp) => fireEvent.click(await screen.findByRole('button', { name: nome }))
 
-  it('encerrar avaliação explica na folha antes de chamar a API', async () => {
-    const pedidos = abrirJogo(jogoDoAdmin, { ...numeros, [`POST ${rotaDoJogo}/avaliacao/encerrar`]: { status: 200, corpo: { ...avaliacao, fase: 'encerrada' } } }, 'estatisticas')
+  const jaVotei = { ...avaliacao, jaAvaliei: true, avaliacoes: 2 }
+  const todosVotaram = { ...jaVotei, avaliacoes: 3, podeEncerrar: true, quemNaoAvaliou: [] }
+  const comVotos = (corpo: object) => ({ ...numeros, [`GET ${rotaDoJogo}/avaliacao`]: { status: 200, corpo } })
 
-    await abrirFolha(/Clique para encerrar o período de avaliações/)
-    expect(within(screen.getByRole('dialog', { name: 'Encerrar avaliação' })).getByText(/não poderá mais avaliar/)).toBeDefined()
+  it('enquanto falta alguém votar, o admin vê quantos votaram e não tem o botão de finalizar', async () => {
+    abrirJogo(jogoDoAdmin, comVotos(jaVotei), 'estatisticas')
+
+    expect(await screen.findByText('2 de 3 votaram · fecha em 23h30')).toBeDefined()
+    expect(screen.queryByRole('button', { name: 'Finalizar votação' })).toBeNull()
+  })
+
+  it('todos votaram: o jogador que não é admin não finaliza', async () => {
+    abrirJogo(jogo, comVotos({ ...todosVotaram, podeEncerrar: false }), 'estatisticas')
+
+    expect(await screen.findByText('Votação fecha em 23h30')).toBeDefined()
+    expect(screen.queryByRole('button', { name: 'Finalizar votação' })).toBeNull()
+  })
+
+  it('todos votaram: finalizar votação explica na folha antes de chamar a API', async () => {
+    const pedidos = abrirJogo(jogoDoAdmin, { ...comVotos(todosVotaram), [`POST ${rotaDoJogo}/avaliacao/encerrar`]: { status: 200, corpo: { ...todosVotaram, fase: 'encerrada', podeEncerrar: false } } }, 'estatisticas')
+
+    await abrirFolha(/^Finalizar votação$/)
+    expect(within(screen.getByRole('dialog', { name: 'Finalizar votação' })).getByText(/Todos já votaram/)).toBeDefined()
     expect(postsPara(pedidos, '/avaliacao/encerrar')).toHaveLength(0)
-    clicar('Encerrar período de avaliação')
+    clicar('Finalizar agora')
 
     await waitFor(() => expect(postsPara(pedidos, '/avaliacao/encerrar')).toHaveLength(1))
     expect(await screen.findByText('Agora é só aprovar e publicar o ranking.')).toBeDefined()
@@ -90,12 +111,12 @@ describe('avaliação: ações dos admins', () => {
     await abrirFolha(/Aprovar e publicar ranking/)
     clicar('Publicar ranking')
 
-    expect((await screen.findByRole('alert')).textContent).toBe('O jogo ainda não terminou ou o ranking já saiu.')
+    expect((await screen.findByRole('alert')).textContent).toBe('A votação ainda não fechou ou o ranking já saiu.')
     expect(postsPara(pedidos, '/ranking/publicar')).toHaveLength(1)
   })
 
   it('publicar chama a rota, avisa e abre os resultados', async () => {
-    const publicado = { ...jogoDoAdmin, avaliacao: { fase: 'publicada', terminaEm: TERMINA, publicadaEm: '2026-12-20T11:30:00-03:00' } }
+    const publicado = { ...jogoDoAdmin, avaliacao: { fase: 'publicada', votacaoAbreEm: ABRIU, terminaEm: TERMINA, publicadaEm: '2026-12-20T11:30:00-03:00' } }
     const pedidos = abrirJogo(encerrada, { ...numeros, [`POST ${rotaDoJogo}/ranking/publicar`]: { status: 200, corpo: resultado } }, 'estatisticas')
     await abrirFolha(/Aprovar e publicar ranking/)
 
@@ -135,7 +156,7 @@ describe('avaliação no cartão do início e em Próximas peladas', () => {
   const comAvaliacao = (fase: string, jaAvaliei: boolean) => ({
     ...jogoDoMensal,
     situacao: 'finalizado',
-    avaliacao: { fase, terminaEm: TERMINA, publicadaEm: fase === 'publicada' ? TERMINA : null },
+    avaliacao: { fase, votacaoAbreEm: ABRIU, terminaEm: TERMINA, publicadaEm: fase === 'publicada' ? TERMINA : null },
     jaAvaliei,
     souParticipante: true,
   })
@@ -163,7 +184,7 @@ describe('avaliação no cartão do início e em Próximas peladas', () => {
   it('início, já avaliei: só o estado, sem botão', async () => {
     abrirEm('/', comAvaliacao('aberta', true))
 
-    expect(await screen.findByText('Aguardando avaliações...')).toBeDefined()
+    expect(await screen.findByText('Aguardando os votos...')).toBeDefined()
     expect(screen.queryByRole('link', { name: 'Avaliar jogadores' })).toBeNull()
   })
 
@@ -171,6 +192,23 @@ describe('avaliação no cartão do início e em Próximas peladas', () => {
     abrirEm('/', { ...comAvaliacao('encerrada', true), souAdministrador: true })
 
     expect((await screen.findByRole('link', { name: 'Publicar ranking' })).getAttribute('href')).toBe(`${rotaDoJogo}?aba=estatisticas`)
+  })
+
+  it.each([
+    [true, 'Lançar estatísticas', 'Feche as estatísticas'],
+    [false, null, 'Aguardando a votação'],
+  ])('no lançamento, o cartão e a lista dizem o passo da vez (admin: %s)', async (souAdministrador, botao, selo) => {
+    const emLancamento = { ...comAvaliacao('lancamento', false), souAdministrador }
+    emLancamento.avaliacao = { ...emLancamento.avaliacao, votacaoAbreEm: '2026-12-20T12:30:00-03:00', terminaEm: null as unknown as string }
+    abrirEm('/', emLancamento)
+
+    expect(await screen.findByText('para a votação abrir')).toBeDefined()
+    expect(screen.getByText('1h00')).toBeDefined()
+    if (botao) expect(screen.getByRole('link', { name: botao }).getAttribute('href')).toBe(`${rotaDoJogo}?aba=estatisticas`)
+    else expect(screen.getByText('Aguardando a votação...')).toBeDefined()
+
+    abrirEm('/jogos', emLancamento)
+    expect(await screen.findByText(selo)).toBeDefined()
   })
 
   it('Próximas peladas: até quando avaliar e o botão', async () => {

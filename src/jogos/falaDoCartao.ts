@@ -30,10 +30,16 @@ export function falaDoCartao({ id, souAdministrador, confirmados }: Pick<JogoRes
       }
     case 'aoVivo':
       return { frase: 'tempo de jogo', botao: souAdministrador ? 'Abrir súmula' : 'Acompanhar', para: `${pagina}?aba=estatisticas` }
+    case 'lancamento':
+      return {
+        relogio: contagem(momento.falta),
+        frase: 'para a votação abrir',
+        ...(souAdministrador ? { botao: 'Lançar estatísticas', para: `${pagina}?aba=estatisticas` } : { botao: 'Aguardando a votação...' }),
+      }
     case 'avaliar':
       return { relogio: contagem(momento.falta), frase: 'para avaliar os jogadores', urgente: true, botao: 'Avaliar jogadores', para: `${pagina}/avaliar` }
     case 'aguardando':
-      return { relogio: contagem(momento.falta), frase: 'para sair o ranking', botao: 'Aguardando avaliações...' }
+      return { relogio: contagem(momento.falta), frase: 'para sair o ranking', botao: 'Aguardando os votos...' }
     case 'encerrada':
       return {
         relogio: contagem(momento.falta),
@@ -49,9 +55,9 @@ export function falaDoCartao({ id, souAdministrador, confirmados }: Pick<JogoRes
   }
 }
 
-/** Do mais urgente ao menos: rolando, avaliar, publicar (admin), resultados, aguardando e, por fim, os que ainda vão começar. */
+/** Do mais urgente ao menos: rolando, avaliar, lançar e publicar (admin), resultados, aguardando e, por fim, os que ainda vão começar. */
 function urgencia({ souAdministrador }: Pick<JogoResumo, 'souAdministrador'>, { tipo }: Momento) {
-  if (tipo === 'encerrada') return souAdministrador ? 2 : 4
+  if (tipo === 'encerrada' || tipo === 'lancamento') return souAdministrador ? 2 : 4
   return { aoVivo: 0, avaliar: 1, publicado: 3, aguardando: 4, convite: 5, antes: 5, terminado: 6, cancelado: 7 }[tipo]
 }
 

@@ -10,7 +10,7 @@ import { useRelogioDoJogo } from './useRelogioDoJogo.ts'
 
 type Props = { jogo: Jogo; momento: Momento; verEstatisticas: () => void }
 
-/** No alto da Info: o que acontece agora com o jogo, do "faltam" ao ranking, e o "Saiba mais" das 24 h. */
+/** No alto da Info: o que acontece agora com o jogo, do "faltam" ao ranking, e o "Saiba mais" dos prazos. */
 export default function CaixaDoMomento({ jogo, momento, verEstatisticas }: Props) {
   const [explicando, setExplicando] = useState(false)
   if (momento.tipo === 'cancelado')
@@ -45,6 +45,17 @@ function Agora({ jogo, momento, verEstatisticas }: Props) {
           </button>
         </>
       )
+    case 'lancamento':
+      return (
+        <>
+          <Contagem>{contagem(momento.falta)} para a votação abrir...</Contagem>
+          {jogo.souAdministrador && (
+            <button type="button" className="botao botao--grande botao--contorno-dourado" onClick={verEstatisticas}>
+              Lançar estatísticas
+            </button>
+          )}
+        </>
+      )
     case 'avaliar':
       return (
         <Link to={`/jogos/${jogo.id}/avaliar`} className="botao botao--grande botao--contorno-dourado">
@@ -73,7 +84,7 @@ function Agora({ jogo, momento, verEstatisticas }: Props) {
 
 const Contagem = ({ children }: { children: ReactNode }) => <p className="momento__contagem">{children}</p>
 
-/** Quem já avaliou pode mudar até a avaliação fechar. */
+/** Quem já avaliou pode mudar até a votação fechar. */
 function ReverAvaliacao({ jogoId }: { jogoId: string }) {
   if (!useAvaliacao(jogoId).data?.souParticipante) return null
   return (
@@ -92,11 +103,13 @@ function ComoFunciona({ aoFechar }: { aoFechar: () => void }) {
   return (
     <Folha titulo="Estatísticas e avaliação" aoFechar={aoFechar}>
       <h3>Durante o jogo</h3>
-      <p>Os admins marcam na súmula os gols, assistências, defesas e desarmes de cada jogador.</p>
+      <p>Os admins marcam os gols, assistências, defesas e desarmes de qualquer jogador. Cada jogador marca os dele.</p>
       <h3>Depois do jogo</h3>
-      <p>Quem jogou tem 24 horas para conferir as próprias estatísticas e dar de 1 a 5 estrelas aos outros. As notas são secretas.</p>
+      <p>Os admins têm até 1h30 para fechar as estatísticas. Quando fecham, ou no fim desse prazo, a votação abre.</p>
+      <h3>A votação</h3>
+      <p>Quem jogou tem 24 horas para conferir as próprias estatísticas e dar até 5 estrelas aos outros. As notas são secretas.</p>
       <h3>O ranking</h3>
-      <p>Um admin pode encerrar as avaliações antes e publicar o ranking. Se ninguém publicar, ele sai sozinho no fim das 24 horas.</p>
+      <p>Quando todos votarem, um admin pode finalizar a votação e publicar o ranking. Se ninguém publicar, ele sai sozinho no fim das 24 horas.</p>
     </Folha>
   )
 }

@@ -23,7 +23,7 @@ export default function EtapaDoFim({ faltam, terminaEm, erro, enviando, salvarAs
         <>
           <h2>É isso, fim de papo! Obrigado por avaliar.</h2>
           <p>
-            Um admin pode encerrar as avaliações e publicar o ranking a qualquer momento.
+            Quando todos votarem, um admin pode finalizar a votação e publicar o ranking.
             {terminaEm && ` Se ninguém publicar, ele sai sozinho às ${fechaAs(terminaEm)}.`}
           </p>
         </>

@@ -4,7 +4,7 @@ import { FolhaDeConfirmacao } from '../componentes/Folha.tsx'
 import { useNotificar } from '../componentes/notificacoes.ts'
 import { useEncerrarPartida } from './api.ts'
 
-/** "Encerrar partida" (só admin, com o jogo em andamento): a folha confirma, o jogo termina agora e a avaliação abre. */
+/** "Encerrar partida" (só admin, com o jogo em andamento): a folha confirma, o jogo termina agora e começa o lançamento das estatísticas. */
 export default function EncerrarPartida({ jogoId }: { jogoId: string }) {
   const [aberta, setAberta] = useState(false)
   const encerrar = useEncerrarPartida(jogoId)
@@ -22,10 +22,10 @@ export default function EncerrarPartida({ jogoId }: { jogoId: string }) {
           perigo
           executar={() => encerrar.mutateAsync()}
           mensagemDoErro={mensagemDoErro}
-          aoConcluir={() => notificar({ tipo: 'sucesso', titulo: 'Partida encerrada', mensagem: 'A avaliação abriu para os participantes.' })}
+          aoConcluir={() => notificar({ tipo: 'sucesso', titulo: 'Partida encerrada', mensagem: 'Confira os números e finalize as estatísticas para abrir a votação.' })}
           aoFechar={() => setAberta(false)}
         >
-          <p>O jogo termina neste momento e a avaliação abre por 24 horas. Os números da súmula ficam guardados.</p>
+          <p>O jogo termina neste momento. Os números da súmula ficam guardados, e você tem até 1h30 para acertá-los antes de a votação abrir.</p>
         </FolhaDeConfirmacao>
       )}
     </>

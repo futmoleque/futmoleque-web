@@ -4,11 +4,11 @@ import { useAtualizarJogos, useAvaliacao, type Jogo } from './api.ts'
 import { momentoDoJogo, type JogoNoMomento, type Momento } from './momento.ts'
 
 /**
- * O momento do jogo, andando sozinho. Quando o jogo acaba ou o prazo da avaliação vence com a tela aberta, busca tudo
+ * O momento do jogo, andando sozinho. Quando o jogo acaba ou o prazo do lançamento ou da votação vence com a tela aberta, busca tudo
  * de novo (e a cada minuto, até a API virar a fase).
  */
 export function useMomentoDoJogo(jogo: JogoNoMomento): Momento {
-  const agora = useAgora(jogo.inicio, jogo.fim, jogo.avaliacao.terminaEm)
+  const agora = useAgora(jogo.inicio, jogo.fim, jogo.avaliacao.votacaoAbreEm, jogo.avaliacao.terminaEm)
   const aoAbrir = useRef(agora)
   const momento = momentoDoJogo(jogo, agora)
   const venceu = momento.tipo === 'terminado' || ('falta' in momento && momento.falta === 0)

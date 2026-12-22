@@ -78,6 +78,7 @@ describe('súmula ao vivo', () => {
     expect(valorDe('Gols de Ana')).toBe('2')
     expect(valorDe('Defesas de Bruno')).toBe('30')
     expect(totais()).toEqual(['2', '1', '30', '0'])
+    expect([...screen.getByLabelText('Totais do jogo').querySelectorAll('dt')].map((nome) => nome.textContent)).toEqual(['Gols', 'Assist.', 'Def.', 'Des.'])
     // Na espera e "não vou" ficam fora da súmula.
     expect(screen.queryByRole('group', { name: 'Gols de Caio' })).toBeNull()
     expect(screen.queryByRole('group', { name: 'Gols de Edu' })).toBeNull()
@@ -142,9 +143,9 @@ describe('súmula ao vivo', () => {
 
   it.each([
     [501, /ainda não grava no servidor/],
-    [409, /A súmula está fechada/],
+    [409, /Os admins estão fechando as estatísticas/],
   ])('erro %i desfaz o toque e avisa no lugar', async (status, mensagem) => {
-    abrirSumula(jogo, { [`PUT ${rotaDoJogo}/estatisticas/u1`]: { status } })
+    abrirSumula(jogo, { [`PUT ${rotaDoJogo}/estatisticas/u1`]: { status, corpo: { detail: 'Os admins estão fechando as estatísticas.' } } })
     await screen.findByRole('group', { name: 'Gols de Ana' })
 
     fireEvent.click(botao('Gols de Ana', 'mais'))
@@ -171,7 +172,7 @@ describe('súmula ao vivo', () => {
 
   it('depois do fim, o admin corrige pela folha do jogador; sem cronômetro nem Encerrar partida', async () => {
     congelarRelogio('2026-12-20T11:30:00-03:00')
-    const pedidos = abrirSumula({ ...jogo, situacao: 'finalizado', avaliacao: { fase: 'aberta', terminaEm: '2026-12-21T11:00:00-03:00', publicadaEm: null } })
+    const pedidos = abrirSumula({ ...jogo, situacao: 'finalizado', avaliacao: { fase: 'aberta', votacaoAbreEm: '2026-12-20T11:00:00-03:00', terminaEm: '2026-12-21T11:00:00-03:00', publicadaEm: null } })
     ecoarSumula()
 
     fireEvent.click(await screen.findByRole('button', { name: 'Corrigir Ana' }))
@@ -194,6 +195,72 @@ describe('súmula ao vivo', () => {
     expect(await screen.findByRole('table')).toBeDefined()
     expect(screen.queryByRole('button', { name: /mais 1|Corrigir/ })).toBeNull()
     expect(screen.getByRole('link', { name: 'Ver ranking' }).getAttribute('href')).toBe(`${rotaDoJogo}/resultados`)
+  })
+})
+
+describe('o que o jogador marca e o lançamento', () => {
+  const eu = perfilCompleto.id
+  const JOGANDO = {
+    ...jogo,
+    souOrganizador: false,
+    souAdministrador: false,
+    jogadores: [...jogo.jogadores, jogador(eu, 'Eu')],
+  }
+  const comigo = { [`GET ${rotaDoJogo}/estatisticas`]: { status: 200, corpo: [...sumula, linha(eu, 'Eu', { gols: 1 })] } }
+  const depois = (fase: string) => ({
+    situacao: 'finalizado',
+    avaliacao: { fase, votacaoAbreEm: '2026-12-20T12:30:00-03:00', terminaEm: fase === 'lancamento' ? null : '2026-12-21T12:30:00-03:00', publicadaEm: null },
+  })
+
+  it('com o jogo rolando, o jogador marca só os próprios números', async () => {
+    congelarRelogio('2026-12-20T10:00:00-03:00')
+    const pedidos = abrirSumula(JOGANDO, comigo)
+
+    expect(await screen.findByRole('group', { name: 'Gols de Eu' })).toBeDefined()
+    expect(screen.queryByRole('group', { name: 'Gols de Ana' })).toBeNull()
+    fireEvent.click(botao('Gols de Eu', 'mais'))
+    await waitFor(() => expect(putsDa(pedidos)).toHaveLength(1))
+    expect(new URL(putsDa(pedidos)[0].url).pathname).toBe(`${rotaDoJogo}/estatisticas/${eu}`)
+    expect(await putsDa(pedidos)[0].json()).toEqual({ gols: 2, assistencias: 0, defesas: 0, desarmes: 0 })
+  })
+
+  it('no lançamento, o jogador só vê a tabela e quanto falta', async () => {
+    congelarRelogio('2026-12-20T11:20:00-03:00')
+    abrirSumula({ ...JOGANDO, ...depois('lancamento') }, comigo)
+
+    expect(await screen.findByText('Votação abre em até 1h10')).toBeDefined()
+    expect(await screen.findByRole('table')).toBeDefined()
+    expect(screen.queryByRole('button', { name: /mais 1|Corrigir|Finalizar/ })).toBeNull()
+  })
+
+  it('no lançamento, o admin segue com os contadores e finaliza com confirmação', async () => {
+    congelarRelogio('2026-12-20T11:20:00-03:00')
+    const pedidos = abrirSumula({ ...jogo, ...depois('lancamento') }, { [`POST ${rotaDoJogo}/estatisticas/finalizar`]: { status: 200, corpo: {} } })
+
+    expect(await screen.findByRole('group', { name: 'Gols de Bruno' })).toBeDefined()
+    expect(screen.getByText('1h10')).toBeDefined()
+    expect(screen.queryByRole('timer', { name: 'Tempo marcado' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Adicionar jogador' })).toBeNull()
+    clicar('Finalizar estatísticas')
+    expect(pedidos.some((pedido) => pedido.method === 'POST')).toBe(false)
+    clicar('Abrir a votação')
+
+    expect(await screen.findByText('Votação aberta')).toBeDefined()
+    expect(pedidos.filter((pedido) => pedido.method === 'POST').map((pedido) => new URL(pedido.url).pathname)).toEqual([`${rotaDoJogo}/estatisticas/finalizar`])
+  })
+
+  it.each([
+    ['aberta', true],
+    ['encerrada', false],
+  ])('depois de votar, o jogador corrige só o dele enquanto a votação está aberta (%s)', async (fase, corrige) => {
+    congelarRelogio('2026-12-20T13:00:00-03:00')
+    const minhaAvaliacao = { fase, souParticipante: true, jaAvaliei: true, avaliacoes: 1, avaliadores: 3, podeEncerrar: false, participantes: [], minhasNotas: [], quemNaoAvaliou: [], minhasEstatisticas: null }
+    abrirSumula({ ...JOGANDO, ...depois(fase) }, { ...comigo, [`GET ${rotaDoJogo}/avaliacao`]: { status: 200, corpo: minhaAvaliacao } })
+
+    expect(await screen.findByRole('table')).toBeDefined()
+    if (corrige) expect(await screen.findByRole('button', { name: 'Corrigir Eu' })).toBeDefined()
+    else expect(screen.queryByRole('button', { name: 'Corrigir Eu' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Corrigir Ana' })).toBeNull()
   })
 })
 
@@ -254,10 +321,10 @@ describe('encerrar partida', () => {
     situacao: 'finalizado',
     fim: '2026-12-20T10:00:00-03:00',
     encerradoEm: '2026-12-20T10:00:00-03:00',
-    avaliacao: { fase: 'aberta', terminaEm: '2026-12-21T10:00:00-03:00', publicadaEm: null },
+    avaliacao: { fase: 'lancamento', votacaoAbreEm: '2026-12-20T11:30:00-03:00', terminaEm: null, publicadaEm: null },
   }
 
-  it('com confirmação chama a rota; o jogo fica encerrado e a avaliação aberta', async () => {
+  it('com confirmação chama a rota; o jogo fica encerrado e começa o lançamento', async () => {
     congelarRelogio('2026-12-20T10:00:00-03:00')
     const pedidos = abrirSumula(jogo, { [`POST ${rotaDoJogo}/encerrar`]: { status: 200, corpo: encerrado } })
 
@@ -267,7 +334,8 @@ describe('encerrar partida', () => {
     clicar('Encerrar agora')
 
     expect(await screen.findByText('Partida encerrada')).toBeDefined()
-    expect(await screen.findByText('Clique para encerrar o período de avaliações.')).toBeDefined()
+    expect(await screen.findByRole('button', { name: 'Finalizar estatísticas' })).toBeDefined()
+    expect(screen.getByText('1h30')).toBeDefined()
     expect(new URL(pedidos.find((pedido) => pedido.method === 'POST')!.url).pathname).toBe(`${rotaDoJogo}/encerrar`)
     expect(screen.queryByRole('button', { name: 'Encerrar partida' })).toBeNull()
   })

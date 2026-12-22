@@ -40,7 +40,7 @@ export default function EtapasDaAvaliacao({ jogo, avaliacao, eu }: Props) {
     enviar.mutateAsync(corpo).then(
       () => {
         apagar()
-        notificar({ tipo: 'sucesso', titulo: 'Avaliação enviada', mensagem: faltam.length ? `Falta dar nota a ${jogadores(faltam.length)}.` : 'Dá para mudar até a avaliação fechar.' })
+        notificar({ tipo: 'sucesso', titulo: 'Avaliação enviada', mensagem: faltam.length ? `Falta dar nota a ${jogadores(faltam.length)}.` : 'Dá para mudar até a votação fechar.' })
         sairParaOJogo('?aba=estatisticas')
       },
       (erro: Error) => aoFalhar(erro, corpo),
