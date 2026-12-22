@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { ErroDaApi } from '../api/cliente.ts'
-import type { DadosDoJogo, DiaDaSemana, Mensal } from './api.ts'
-import { diaDaSemanaDe, DURACOES, rotuloDaDuracao } from './formato.ts'
+import type { DadosDoJogo, Mensal } from './api.ts'
+import { DURACOES, rotuloDaDuracao } from './formato.ts'
 import { horariosParaApi, type HorariosDoMensal } from './horarios.ts'
 
 /** Campos do formulário do jogo (mensal e avulso), como texto enquanto a pessoa edita. */
@@ -51,13 +51,6 @@ export function hoje(agora = new Date()) {
   return `${agora.getFullYear()}-${doisDigitos(agora.getMonth() + 1)}-${doisDigitos(agora.getDate())}`
 }
 
-/** Próxima data (de hoje em diante) que cai no dia da semana. */
-export function proximaData(dia: DiaDaSemana, agora = new Date()) {
-  const data = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate())
-  while (diaDaSemanaDe(hoje(data)) !== dia) data.setDate(data.getDate() + 1)
-  return hoje(data)
-}
-
 export const camposVazios = (): CamposDoJogo => ({
   nome: '',
   local: '',
@@ -84,14 +77,13 @@ export function mascaraDeReais(texto: string) {
 
 const precoEmTexto = (preco: number | string | null | undefined) => (preco == null || preco === '' ? '' : mascaraDeReais(Number(preco).toFixed(2)))
 
-/** Campos a partir do que a API devolve. Uma data que já passou (mensal antigo) vira a próxima do mesmo dia da semana. */
+/** Campos a partir do que a API devolve. */
 export function camposDe(dados: DadosDoJogo, precoMensal?: number | string | null): CamposDoJogo {
   const [hora = '20', minuto = '00'] = dados.horarioInicio.split(':')
-  const data = dados.data && dados.data < hoje() ? proximaData(diaDaSemanaDe(dados.data)) : (dados.data ?? '')
   return {
     nome: dados.nome,
     local: dados.local,
-    data,
+    data: dados.data ?? '',
     hora,
     minuto,
     duracaoMinutos: String(dados.duracaoMinutos ?? 60),
@@ -104,16 +96,15 @@ export function camposDe(dados: DadosDoJogo, precoMensal?: number | string | nul
   }
 }
 
-/** Campos do mensal (a data é o "Começa em"; o horário de cada jogo fica nos horários). */
+/** Campos do mensal: sem data, porque repete toda semana; o horário de cada jogo fica nos horários. */
 export function camposDoMensal(mensal: Mensal): CamposDoJogo {
-  const { horarios, dataInicio, ...dados } = mensal
-  return camposDe({ ...dados, data: dataInicio, horarioInicio: horarios[0]?.horarioInicio ?? '20:00' }, mensal.precoMensal)
+  const { horarios, ...dados } = mensal
+  return camposDe({ ...dados, data: null, horarioInicio: horarios[0]?.horarioInicio ?? '20:00' }, mensal.precoMensal)
 }
 
-/** Corpo do POST e do PUT /mensais: os campos validados, "Começa em" e os horários. */
-export function corpoDoMensal({ dados, precoMensal }: { dados: DadosDoJogo; precoMensal: number | null }, horarios: HorariosDoMensal) {
-  const { data, horarioInicio: _horario, ...resto } = dados
-  return { ...resto, dataInicio: data, precoMensal, horarios: horariosParaApi(horarios) }
+/** Corpo do POST e do PUT /mensais: os campos validados e os horários. */
+export function corpoDoMensal(dados: z.output<typeof esquemaDoMensal>, horarios: HorariosDoMensal) {
+  return { ...dados, horarios: horariosParaApi(horarios) }
 }
 
 const mensagemDoPreco = 'Use um valor de 0 a 9.999,99 (ex.: 25 ou 25,50).'
@@ -132,36 +123,41 @@ const preco = z
     return Math.round(valor * 100) / 100
   })
 
-/** Regras do jogo (as mesmas que a API confere, docs/contrato-jogos.md). Converte para o corpo da API. */
-export function esquemaDoJogo(agora = new Date()) {
-  return z
-    .object({
-      nome: z.string().trim().min(3, 'O nome precisa ter de 3 a 60 caracteres.').max(60, 'O nome precisa ter de 3 a 60 caracteres.'),
-      local: z.string().trim().min(2, 'O local precisa ter de 2 a 80 caracteres.').max(80, 'O local precisa ter de 2 a 80 caracteres.'),
+/** Regras comuns ao mensal e ao avulso (as mesmas que a API confere, docs/contrato-jogos.md). */
+const regrasComuns = z.object({
+  nome: z.string().trim().min(3, 'O nome precisa ter de 3 a 60 caracteres.').max(60, 'O nome precisa ter de 3 a 60 caracteres.'),
+  local: z.string().trim().min(2, 'O local precisa ter de 2 a 80 caracteres.').max(80, 'O local precisa ter de 2 a 80 caracteres.'),
+  duracaoMinutos: z.coerce.number(),
+  jogadoresPorLado: z.coerce.number(),
+  piso: z.enum(['society', 'salao', 'grama', 'areia', 'terra']),
+  vagas: z.coerce.number({ error: 'Informe de 2 a 60 vagas.' }).int('Informe de 2 a 60 vagas.').min(2, 'Informe de 2 a 60 vagas.').max(60, 'Informe de 2 a 60 vagas.'),
+  precoAvulso: preco,
+  intensidade: z.union([z.enum(['disputado', 'moderado', 'lazer']), z.literal('')]).transform((intensidade) => intensidade || null),
+})
+
+const esquemaDoMensal = regrasComuns.extend({ precoMensal: preco })
+
+const esquemaDoJogo = (agora: Date) =>
+  regrasComuns
+    .extend({
       data: z
         .string()
         .min(1, 'Escolha o dia.')
         .refine((data) => data >= hoje(agora), 'Escolha uma data de hoje em diante.'),
       hora: z.string(),
       minuto: z.string(),
-      duracaoMinutos: z.coerce.number(),
-      jogadoresPorLado: z.coerce.number(),
-      piso: z.enum(['society', 'salao', 'grama', 'areia', 'terra']),
-      vagas: z.coerce.number({ error: 'Informe de 2 a 60 vagas.' }).int('Informe de 2 a 60 vagas.').min(2, 'Informe de 2 a 60 vagas.').max(60, 'Informe de 2 a 60 vagas.'),
-      precoAvulso: preco,
-      precoMensal: preco,
-      intensidade: z.union([z.enum(['disputado', 'moderado', 'lazer']), z.literal('')]),
     })
-    .transform(({ hora, minuto, precoMensal, intensidade, ...resto }) => {
-      const dados: DadosDoJogo = { ...resto, horarioInicio: `${hora}:${minuto}`, intensidade: intensidade || null }
-      return { dados, precoMensal }
-    })
-}
+    .transform(({ hora, minuto, ...resto }): DadosDoJogo => ({ ...resto, horarioInicio: `${hora}:${minuto}` }))
 
-/** Valida os campos: devolve o corpo da API ou os erros por campo. */
-export function validarJogo(campos: CamposDoJogo, agora = new Date()) {
-  const resultado = esquemaDoJogo(agora).safeParse(campos)
-  if (resultado.success) return { ok: true as const, ...resultado.data }
+/** Valida os campos do avulso (ou de um jogo do mensal): devolve os dados do jogo para a API ou os erros por campo. */
+export const validarJogo = (campos: CamposDoJogo, agora = new Date()) => validar(esquemaDoJogo(agora), campos)
+
+/** Valida os campos do mensal, que não tem data; os horários têm a validação deles (validarHorarios). */
+export const validarMensal = (campos: CamposDoJogo) => validar(esquemaDoMensal, campos)
+
+function validar<Dados>(esquema: z.ZodType<Dados>, campos: CamposDoJogo) {
+  const resultado = esquema.safeParse(campos)
+  if (resultado.success) return { ok: true as const, dados: resultado.data }
   const erros: ErrosDoJogo = {}
   for (const problema of resultado.error.issues) {
     const campo = problema.path[0] as keyof ErrosDoJogo
@@ -172,7 +168,7 @@ export function validarJogo(campos: CamposDoJogo, agora = new Date()) {
 
 /**
  * Erros por campo do Problem Details ("Jogo.Nome", "Jogo.HorarioInicio", "PrecoMensal") para os campos da tela.
- * "DataInicio" (do mensal) vai para a data; os dos horários do mensal ficam com errosDosHorariosDaApi.
+ * Os dos horários do mensal ficam com errosDosHorariosDaApi.
  */
 export function errosDaApi(erro: unknown): ErrosDoJogo {
   if (!(erro instanceof ErroDaApi)) return {}
@@ -186,7 +182,7 @@ export function errosDaApi(erro: unknown): ErrosDoJogo {
   return erros
 }
 
-const CAMPO_NA_TELA: Record<string, keyof ErrosDoJogo> = { horarioInicio: 'hora', dataInicio: 'data' }
+const CAMPO_NA_TELA: Record<string, keyof ErrosDoJogo> = { horarioInicio: 'hora' }
 
 /** Erro que não é de um campo (ex.: 409 do conflito, 403, API fora do ar): vai para a notificação. */
 export const temErroDeCampo = (erros: ErrosDoJogo) => Object.keys(erros).length > 0

@@ -290,7 +290,6 @@ describe('botões de compartilhar', () => {
     const mensal = {
       id: jogoDoMensal.mensalId,
       ...dadosDoMensal,
-      dataInicio: '2026-12-20',
       precoMensal: 80,
       horarios: [{ id: 'h1', diaDaSemana: 'domingo', horarioInicio: '09:00' }],
       fuso: 'America/Sao_Paulo',

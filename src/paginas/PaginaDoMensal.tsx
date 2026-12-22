@@ -49,7 +49,7 @@ function ConteudoDoMensal({ mensal }: { mensal: Mensal }) {
             <Icone nome="local" className="icone icone--mini" /> {mensal.local}
           </li>
           <li>{formatoDoJogo(mensal)}</li>
-          <li>{mensal.vagas} vagas</li>
+          <li>{mensal.vagas} vagas por jogo</li>
           {mensal.precoMensal != null && <li>Mensal {emReais(Number(mensal.precoMensal))}</li>}
           {mensal.precoAvulso != null && <li>Avulso {emReais(Number(mensal.precoAvulso))}</li>}
         </ul>

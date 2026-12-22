@@ -64,7 +64,6 @@ export const mensalResumo = {
   id: 'bbbbbbbb-0000-0000-0000-000000000001',
   nome: 'Pelada de Domingo',
   local: 'Final 614',
-  dataInicio: '2026-12-20',
   horarios: [{ id: 'dddddddd-0000-0000-0000-000000000001', diaDaSemana: 'domingo', horarioInicio: '09:00' }],
   duracaoMinutos: 120,
   meuPapel: 'organizador',

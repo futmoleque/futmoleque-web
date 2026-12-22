@@ -38,6 +38,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/peladas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mensais e avulsos soltos pelo nome (3 letras ou mais) ou pelo código do convite. Até 10 de cada. */
+        get: operations["BuscarPeladas"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/contas/cadastro": {
         parameters: {
             query?: never;
@@ -707,6 +724,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/solicitacoes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** As pendentes das peladas que eu administro. Respondida por um admin, some para todos. */
+        get: operations["ListarSolicitacoes"];
+        put?: never;
+        /** Pede para entrar; os admins respondem. Pedir de novo não duplica. 409 para quem já está na pelada. */
+        post: operations["PedirParaEntrar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/solicitacoes/{id}/aceitar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Só admin. Entra como mensalista ou convidado do avulso. 409 se outro admin já respondeu. */
+        post: operations["AceitarSolicitacao"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/solicitacoes/{id}/recusar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Só admin. 409 se outro admin já respondeu. */
+        post: operations["RecusarSolicitacao"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1037,8 +1106,6 @@ export interface components {
         MensalRequisicao: {
             nome: string;
             local: string;
-            /** Format: date */
-            dataInicio: null | string;
             /** Format: int32 */
             duracaoMinutos: null | number | string;
             /** Format: int32 */
@@ -1058,8 +1125,6 @@ export interface components {
             id: string;
             nome: string;
             local: string;
-            /** Format: date */
-            dataInicio: string;
             /** Format: int32 */
             duracaoMinutos: number | string;
             /** Format: int32 */
@@ -1088,8 +1153,6 @@ export interface components {
             id: string;
             nome: string;
             local: string;
-            /** Format: date */
-            dataInicio: string;
             horarios: components["schemas"]["HorarioDoMensal"][];
             /** Format: int32 */
             duracaoMinutos: number | string;
@@ -1139,6 +1202,21 @@ export interface components {
         };
         /** @enum {unknown} */
         PeDominante: "direito" | "esquerdo" | "ambidestro" | null;
+        PeladaEncontrada: {
+            tipo: components["schemas"]["TipoDeJogo"];
+            /** Format: uuid */
+            id: string;
+            nome: string;
+            local: string;
+            organizador: string;
+            horarios: null | components["schemas"]["HorarioDoMensal"][];
+            /** Format: date-time */
+            inicio: null | string;
+            /** Format: int32 */
+            participantes: number | string;
+            participo: boolean;
+            jaPedi: boolean;
+        };
         PerfilResposta: {
             /** Format: uuid */
             id: string;
@@ -1205,6 +1283,23 @@ export interface components {
         };
         /** @enum {unknown} */
         SituacaoDoJogo: "agendado" | "cancelado" | "emAndamento" | "finalizado";
+        SolicitacaoRequisicao: {
+            tipo: null | components["schemas"]["TipoDeJogo"];
+            /** Format: uuid */
+            peladaId: null | string;
+        };
+        SolicitacaoResposta: {
+            /** Format: uuid */
+            id: string;
+            tipo: components["schemas"]["TipoDeJogo"];
+            /** Format: uuid */
+            peladaId: string;
+            nomeDaPelada: string;
+            /** Format: uuid */
+            jogadorId: string;
+            jogador: string;
+            posicao: null | components["schemas"]["Posicao"];
+        };
         /** Format: binary */
         Stream: string;
         /** @enum {unknown} */
@@ -1256,6 +1351,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JogadorEncontrado"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    BuscarPeladas: {
+        parameters: {
+            query?: {
+                busca?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PeladaEncontrada"][];
                 };
             };
             /** @description Unauthorized */
@@ -3449,6 +3575,187 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ResultadoResposta"];
                 };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListarSolicitacoes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SolicitacaoResposta"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    PedirParaEntrar: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SolicitacaoRequisicao"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AceitarSolicitacao: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    RecusarSolicitacao: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Unauthorized */
             401: {

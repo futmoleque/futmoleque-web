@@ -6,10 +6,10 @@ import { CabecaDoCartao } from '../componentes/Cartao.tsx'
 import { useNotificar } from '../componentes/notificacoes.ts'
 import TelaDeConta from '../componentes/TelaDeConta.tsx'
 import { useCriarMensal, useEditarMensal, useMembros, useMensal, useNovoCodigoDoMensal, type Mensal } from '../jogos/api.ts'
-import { camposDoMensal, camposVazios, corpoDoMensal, hoje, validarJogo } from '../jogos/campos.ts'
+import { camposDoMensal, camposVazios, corpoDoMensal, validarMensal } from '../jogos/campos.ts'
 import CamposDetalhes from '../jogos/CamposDetalhes.tsx'
 import { CampoJogosPorSemana, CamposDosHorarios } from '../jogos/CamposDosHorarios.tsx'
-import CamposGerais, { CampoDeData } from '../jogos/CamposGerais.tsx'
+import CamposGerais from '../jogos/CamposGerais.tsx'
 import { errosDosHorariosDaApi, horariosDe, horariosVazios, temErroNosHorarios, validarHorarios, type ErrosDosHorarios } from '../jogos/horarios.ts'
 import LinkDeConvite from '../jogos/LinkDeConvite.tsx'
 import ListaDeMembros from '../jogos/ListaDeMembros.tsx'
@@ -84,6 +84,7 @@ export function EditarMensal() {
   return <ComMensal consulta={mensal}>{(dados) => <PassoGeral mensal={dados} />}</ComMensal>
 }
 
+const VAGAS_POR_JOGO = { rotulo: 'Vagas por jogo', dica: 'Padrão dos jogos. Cada jogo pode mudar em Editar jogo.' }
 const SEM_ERROS: ErrosDosHorarios = { linhas: {} }
 
 /** Erro ao salvar o mensal: os dos horários vão para as linhas; os outros, como no jogo. */
@@ -98,7 +99,7 @@ function useErroDoMensal(setErros: Parameters<typeof tratarErroDoJogo>[1], setEr
 }
 
 function PassoGeral({ mensal }: { mensal?: Mensal }) {
-  const { campos, erros, setErros, mudar } = useCamposDoJogo(mensal ? camposDoMensal(mensal) : { ...camposVazios(), data: hoje() })
+  const { campos, erros, setErros, mudar } = useCamposDoJogo(mensal ? camposDoMensal(mensal) : camposVazios())
   const [horarios, setHorarios] = useState(() => (mensal ? horariosDe(mensal.horarios) : horariosVazios()))
   const [errosDosHorarios, setErrosDosHorarios] = useState(SEM_ERROS)
   const duracao = Number(campos.duracaoMinutos)
@@ -115,12 +116,12 @@ function PassoGeral({ mensal }: { mensal?: Mensal }) {
 
   function enviar(evento: FormEvent) {
     evento.preventDefault()
-    const validado = validarJogo(campos)
+    const validado = validarMensal(campos)
     const nosHorarios = validarHorarios(horarios, duracao)
     setErrosDosHorarios(nosHorarios)
     if (!validado.ok) return setErros(validado.erros)
     if (temErroNosHorarios(nosHorarios)) return
-    salvar.mutate(corpoDoMensal(validado, horarios), {
+    salvar.mutate(corpoDoMensal(validado.dados, horarios), {
       onSuccess: (salvo) => navegar(`/mensais/${salvo.id}/detalhes`, { state: { editando: Boolean(mensal) } }),
       onError: tratarErro,
     })
@@ -134,13 +135,9 @@ function PassoGeral({ mensal }: { mensal?: Mensal }) {
           campos={campos}
           erros={erros}
           mudar={mudar}
-          quando={
-            <>
-              <CampoDeData rotulo="Começa em" campos={campos} mudar={mudar} erro={erros.data} dica="O mensal vale a partir desta data." />
-              <CampoJogosPorSemana horarios={horarios} duracao={duracao} aoMudar={mudarHorarios} />
-            </>
-          }
+          quando={<CampoJogosPorSemana horarios={horarios} duracao={duracao} aoMudar={mudarHorarios} />}
           depois={<CamposDosHorarios horarios={horarios} erros={errosDosHorarios} duracao={duracao} aoMudar={mudarHorarios} />}
+          textosDasVagas={VAGAS_POR_JOGO}
         />
         <AcoesDoPasso voltar={mensal ? `/mensais/${mensal.id}` : '/'} rotuloDoVoltar={mensal ? 'Voltar ao mensal' : 'Cancelar'} enviando={salvar.isPending} />
       </form>
@@ -165,9 +162,9 @@ function PassoDetalhes({ mensal }: { mensal: Mensal }) {
 
   function enviar(evento: FormEvent) {
     evento.preventDefault()
-    const validado = validarJogo(campos)
+    const validado = validarMensal(campos)
     if (!validado.ok) return setErros(validado.erros)
-    salvar.mutate(corpoDoMensal(validado, horariosDe(mensal.horarios)), {
+    salvar.mutate(corpoDoMensal(validado.dados, horariosDe(mensal.horarios)), {
       onSuccess: () => {
         if (!editando) return navegar(`/mensais/${mensal.id}/convite`)
         notificar({ tipo: 'sucesso', titulo: 'Mensal atualizado', mensagem: 'Os próximos jogos agendados já seguem os dados novos.' })

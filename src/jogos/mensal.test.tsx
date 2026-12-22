@@ -2,23 +2,15 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { abrir, clicar, preencher, simularApi } from '../testes/apoio.tsx'
 import { congelarRelogio, dadosDoJogo, jogoDoMensal, logar, perfilCompleto } from '../testes/jogos.ts'
-import { camposDe, camposVazios, hoje, mascaraDeReais, proximaData, validarJogo, vagasSugeridas } from './campos.ts'
+import { camposVazios, mascaraDeReais, validarJogo, vagasSugeridas } from './campos.ts'
 
 const perfil = { 'GET /contas/perfil': { status: 200, corpo: perfilCompleto } }
 const id = jogoDoMensal.mensalId
-const daquiAUmaSemana = new Date(Date.now() + 7 * 86_400_000)
-const doisDigitos = (n: number) => String(n).padStart(2, '0')
-const dataFutura = {
-  texto: `${doisDigitos(daquiAUmaSemana.getDate())}/${doisDigitos(daquiAUmaSemana.getMonth() + 1)}/${daquiAUmaSemana.getFullYear()}`,
-  iso: `${daquiAUmaSemana.getFullYear()}-${doisDigitos(daquiAUmaSemana.getMonth() + 1)}-${doisDigitos(daquiAUmaSemana.getDate())}`,
-}
-
 const idDoHorario = 'dddddddd-0000-0000-0000-000000000001'
 const { data: _data, horarioInicio: _horario, ...dadosDoMensal } = dadosDoJogo
 const mensal = {
   id,
   ...dadosDoMensal,
-  dataInicio: dataFutura.iso,
   precoMensal: 80,
   horarios: [{ id: idDoHorario, diaDaSemana: 'domingo', horarioInicio: '09:00' }],
   fuso: 'America/Sao_Paulo',
@@ -40,8 +32,6 @@ describe('criar mensal', () => {
     expect(await screen.findByRole('heading', { name: 'Informações gerais' })).toBeDefined()
     preencher('Nome do jogo', 'Pelada de Domingo')
     preencher(/^Local/, 'Final 614')
-    expect((screen.getByLabelText(/^Começa em/) as HTMLInputElement).value).toBe(hoje().split('-').reverse().join('/'))
-    preencher(/^Começa em/, dataFutura.texto)
     fireEvent.click(screen.getByRole('radio', { name: 'Domingo' }))
     clicar('Avançar')
 
@@ -50,7 +40,6 @@ describe('criar mensal', () => {
     expect(await criacao.json()).toEqual({
       nome: 'Pelada de Domingo',
       local: 'Final 614',
-      dataInicio: dataFutura.iso,
       duracaoMinutos: 60,
       jogadoresPorLado: 6,
       piso: 'society',
@@ -60,6 +49,18 @@ describe('criar mensal', () => {
       intensidade: null,
       horarios: [{ id: null, diaDaSemana: 'domingo', horarioInicio: '20:00' }],
     })
+  })
+
+  it('passo 1: sem "Começa em" e com as vagas por jogo explicadas na dica', async () => {
+    logar()
+    simularApi(perfil)
+    abrir('/mensais/novo')
+
+    const vagas = await screen.findByLabelText('Vagas por jogo')
+    const dica = screen.getByText('Padrão dos jogos. Cada jogo pode mudar em Editar jogo.')
+    expect(vagas.getAttribute('aria-describedby')).toBe(dica.id)
+    expect(screen.queryByLabelText('Nº de vagas')).toBeNull()
+    expect(screen.queryByText('Começa em')).toBeNull()
   })
 
   it('3 jogos no sábado viram 3 horários no sábado, um depois do outro', async () => {
@@ -168,7 +169,8 @@ describe('criar mensal', () => {
 
     expect(await screen.findByRole('heading', { name: 'Convide seus mensalistas' })).toBeDefined()
     const corpo = await pedidos.find((pedido) => pedido.method === 'PUT')!.json()
-    expect(corpo).toMatchObject({ precoAvulso: 25.5, intensidade: 'disputado', precoMensal: 80, dataInicio: dataFutura.iso })
+    expect(corpo).toMatchObject({ precoAvulso: 25.5, intensidade: 'disputado', precoMensal: 80 })
+    expect(corpo).not.toHaveProperty('dataInicio')
     expect(corpo.horarios).toEqual([{ id: idDoHorario, diaDaSemana: 'domingo', horarioInicio: '09:00' }])
     expect(screen.getByText('PDA-7K3Q')).toBeDefined()
     expect(screen.getByRole('button', { name: 'Compartilhar link de convite' })).toBeDefined()
@@ -192,6 +194,7 @@ describe('página do mensal', () => {
     expect(await screen.findByRole('heading', { name: 'Pelada de Domingo', level: 1 })).toBeDefined()
     expect(screen.getByText('Organizador:').textContent).toBe('Organizador: Ana')
     expect(screen.getByText('Mensal · domingos')).toBeDefined()
+    expect(screen.getByText('14 vagas por jogo')).toBeDefined()
     expect(screen.getByText(/Domingo 09:00 · 2 h/)).toBeDefined()
     expect(screen.getByRole('link', { name: 'Editar' }).getAttribute('href')).toBe(`/mensais/${id}/editar`)
     expect(screen.getByRole('heading', { name: 'Próximo jogo · 14 confirmados' })).toBeDefined()
@@ -341,9 +344,5 @@ describe('regras do formulário do jogo', () => {
     expect(mascaraDeReais('')).toBe('')
     const resultado = validarJogo({ ...camposVazios(), nome: 'Pelada', local: 'Final 614', data: '2026-12-20', precoAvulso: '9.999,99' }, new Date(2026, 11, 19))
     expect(resultado.ok && resultado.dados.precoAvulso).toBe(9999.99)
-  })
-
-  it('mensal antigo vem com a próxima data do mesmo dia da semana', () => {
-    expect(camposDe({ ...dadosDoJogo, data: '2020-01-05' } as never).data).toBe(proximaData('domingo'))
   })
 })
