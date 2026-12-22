@@ -2,9 +2,16 @@ import { ErroDaApi } from '../api/cliente.ts'
 import type { ParticipanteDaAvaliacao } from './api.ts'
 import { partesDe } from './formato.ts'
 
-/** Estrelas de 1 a 5 (a nota vale estrelas x 2). */
-export const ESTRELAS = [1, 2, 3, 4, 5] as const
+/** Estrelas de meia a 5, de meia em meia (a nota vale estrelas x 2). */
+export const MEIA_ESTRELA = 0.5
 export const MAXIMO_DE_ESTRELAS = 5
+
+/** "3,5 estrelas", "1 estrela", "Meia estrela" ou, sem nota ainda (0), "Sem nota". */
+export function textoDasEstrelas(estrelas: number) {
+  if (!estrelas) return 'Sem nota'
+  if (estrelas === MEIA_ESTRELA) return 'Meia estrela'
+  return `${String(estrelas).replace('.', ',')} ${estrelas === 1 ? 'estrela' : 'estrelas'}`
+}
 
 /** Nota com uma casa e vírgula: 9 vira "9,0". */
 export const formatarNota = (valor: number | string) => Number(valor).toFixed(1).replace('.', ',')
