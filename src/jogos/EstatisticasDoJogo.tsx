@@ -1,71 +1,145 @@
+import { useState, type ReactNode } from 'react'
+import { Link } from 'react-router'
 import Icone from '../componentes/Icone.tsx'
-import { useEstatisticas, type Jogo } from './api.ts'
-import { rotuloDaPosicao } from './detalhes.ts'
+import { BarraFixa, EstadoNaBarra } from '../componentes/TelaCheia.tsx'
+import { useEstatisticas, useLancarEstatisticas, type Jogo } from './api.ts'
+import CorrigirEstatisticas from './CorrigirEstatisticas.tsx'
+import { separarJogadores } from './detalhes.ts'
+import { EncerrarAvaliacao, PublicarRanking } from './FecharAvaliacao.tsx'
 import EstadoDaLista from './EstadoDaLista.tsx'
-import type { EstadoDoRelogio } from './relogio.ts'
-import { ESTATISTICAS, valoresDe } from './sumula.ts'
+import { contagem, tempoQueFalta, type Momento } from './momento.ts'
+import { linhasDaSumula } from './sumula.ts'
 import SumulaAoVivo from './SumulaAoVivo.tsx'
-import TotaisDoJogo from './TotaisDoJogo.tsx'
+import TabelaDaSumula from './TabelaDaSumula.tsx'
 
-type Props = { jogo: Jogo; relogio: EstadoDoRelogio }
+type Props = { jogo: Jogo; momento: Momento }
 
-/**
- * Aba Estatísticas. Antes do início (ou cancelado), o vazio. Depois, para os admins até a publicação do ranking,
- * a súmula ao vivo com os contadores; para os outros (e depois da publicação), a súmula só para ler.
- */
-export default function EstatisticasDoJogo({ jogo, relogio }: Props) {
-  const comecou = relogio.fase === 'aoVivo' || relogio.fase === 'encerrado'
-  const estatisticas = useEstatisticas(jogo.id, comecou)
+/** Aba Estatísticas: a espera, a súmula ao vivo dos admins e, depois do jogo, a tabela com o passo da vez na barra. */
+export default function EstatisticasDoJogo({ jogo, momento }: Props) {
+  switch (momento.tipo) {
+    case 'cancelado':
+      return <Recado titulo="Jogo cancelado">Sem jogo, sem estatísticas.</Recado>
+    case 'convite':
+    case 'antes':
+      return <AntesDoJogo falta={momento.falta} />
+    case 'aoVivo':
+      return jogo.souAdministrador ? <SumulaAoVivo jogo={jogo} /> : <Acompanhar jogo={jogo} />
+    case 'avaliar':
+      return jogo.souAdministrador ? <DepoisDoJogo jogo={jogo} momento={momento} /> : <HoraDeAvaliar jogoId={jogo.id} />
+    default:
+      return <DepoisDoJogo jogo={jogo} momento={momento} />
+  }
+}
 
-  if (!comecou) return <AntesDoJogo />
-  if (jogo.souAdministrador && jogo.avaliacao?.fase !== 'publicada')
-    return <SumulaAoVivo jogo={jogo} aoVivo={relogio.fase === 'aoVivo'} consulta={estatisticas} />
-
-  const linhas = estatisticas.data ?? []
+function Recado({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
-    <section className="cartao estatisticas-do-jogo" aria-label="Estatísticas">
-      <EstadoDaLista consulta={estatisticas} vazia={!linhas.length} marca="bola" ajuda="Nenhuma estatística lançada ainda.">
-        <TotaisDoJogo linhas={linhas.map(valoresDe)} />
-        <div className="estatisticas-do-jogo__rolagem">
-          <table className="tabela">
-            <thead>
-              <tr>
-                <th scope="col">Jogador</th>
-                {ESTATISTICAS.map((coluna) => (
-                  <th key={coluna.chave} scope="col">
-                    <abbr title={coluna.titulo}>{coluna.curto}</abbr>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {linhas.map((linha) => (
-                <tr key={linha.usuarioId}>
-                  <th scope="row">
-                    <strong>{linha.nome}</strong>
-                    <small>{rotuloDaPosicao(linha.posicao)}</small>
-                  </th>
-                  {ESTATISTICAS.map((coluna) => (
-                    <td key={coluna.chave}>{linha[coluna.chave]}</td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </EstadoDaLista>
+    <section className="recado">
+      <h2>{titulo}</h2>
+      <p>{children}</p>
     </section>
   )
 }
 
-function AntesDoJogo() {
+function AntesDoJogo({ falta }: { falta: number }) {
   return (
-    <section className="cartao estatisticas-do-jogo" aria-label="Estatísticas">
-      <div className="estado-da-lista estado-da-lista--vazia">
-        <Icone nome="bola" className="estado-da-lista__marca" />
-        <p>As estatísticas aparecem quando a bola rolar: gols, assistências, defesas e desarmes de cada jogador.</p>
-        <span className="selo selo--escuro">Antes do jogo</span>
-      </div>
-    </section>
+    <>
+      <section className="recado">
+        <h2>Aguarde o início do jogo...</h2>
+        <h3>Durante o jogo</h3>
+        <p>Os admins marcam aqui os gols, assistências, defesas e desarmes de cada jogador, e todos acompanham.</p>
+        <h3>Depois do jogo</h3>
+        <p>Cada jogador confere os seus números e avalia os outros em até 24 horas. Depois sai o ranking da partida.</p>
+      </section>
+      <BarraFixa>
+        <EstadoNaBarra>{tempoQueFalta(falta)} para o início do jogo...</EstadoNaBarra>
+      </BarraFixa>
+    </>
   )
+}
+
+function HoraDeAvaliar({ jogoId }: { jogoId: string }) {
+  return (
+    <>
+      <Recado titulo="Período de avaliação...">Conte como foi o jogo, confira os seus números e avalie os outros jogadores. As notas são secretas.</Recado>
+      <BarraDeAvaliar jogoId={jogoId} />
+    </>
+  )
+}
+
+const BarraDeAvaliar = ({ jogoId }: { jogoId: string }) => (
+  <BarraFixa>
+    <Link to={`/jogos/${jogoId}/avaliar`} className="botao botao--grande botao--dourado">
+      Avaliar jogadores
+    </Link>
+  </BarraFixa>
+)
+
+function Acompanhar({ jogo }: { jogo: Jogo }) {
+  const consulta = useEstatisticas(jogo.id, true)
+  const linhas = linhasDaSumula(separarJogadores(jogo.jogadores).confirmados, consulta.data ?? [])
+  return (
+    <>
+      <p className="explicacao">Os admins marcam as estatísticas durante o jogo.</p>
+      <EstadoDaLista consulta={consulta} vazia={!linhas.length} marca="bola" ajuda="Nenhum jogador confirmado.">
+        <TabelaDaSumula linhas={linhas} />
+      </EstadoDaLista>
+      <BarraFixa>
+        <EstadoNaBarra>Jogo em andamento...</EstadoNaBarra>
+      </BarraFixa>
+    </>
+  )
+}
+
+/** Do fim do jogo em diante: a tabela (os admins corrigem até publicar) e, na barra, o passo da vez. */
+function DepoisDoJogo({ jogo, momento }: Props) {
+  const consulta = useEstatisticas(jogo.id, true)
+  const { pendentes, lancar, erro } = useLancarEstatisticas(jogo.id)
+  const [corrigindo, setCorrigindo] = useState<string | null>(null)
+  const linhas = linhasDaSumula(separarJogadores(jogo.jogadores).confirmados, consulta.data ?? [], pendentes)
+  const podeCorrigir = jogo.souAdministrador && momento.tipo !== 'publicado'
+  const linha = linhas.find(({ usuarioId }) => usuarioId === corrigindo)
+
+  return (
+    <>
+      <Explicacao jogo={jogo} momento={momento} />
+      <EstadoDaLista consulta={consulta} vazia={!linhas.length} marca="bola" ajuda="Ninguém jogou esta partida.">
+        <TabelaDaSumula linhas={linhas} comAvaliacao aoCorrigir={podeCorrigir ? setCorrigindo : undefined} />
+      </EstadoDaLista>
+      {podeCorrigir && linha && <CorrigirEstatisticas linha={linha} erro={erro} lancar={lancar} aoFechar={() => setCorrigindo(null)} />}
+      <BarraDoPosJogo jogo={jogo} momento={momento} />
+    </>
+  )
+}
+
+function Explicacao({ jogo, momento }: Props) {
+  if (momento.tipo === 'publicado') return <p className="explicacao">O período de edição já foi encerrado. Confira o ranking final!</p>
+  if (!jogo.souAdministrador) return <p className="explicacao">Os números que os jogadores e os admins já marcaram.</p>
+  if (momento.tipo === 'avaliar' || momento.tipo === 'aguardando') return <EncerrarAvaliacao jogoId={jogo.id} />
+  return <p className="explicacao">Toque no nome de um jogador para corrigir os números antes de publicar o ranking.</p>
+}
+
+function BarraDoPosJogo({ jogo, momento }: Props) {
+  switch (momento.tipo) {
+    case 'avaliar':
+      return <BarraDeAvaliar jogoId={jogo.id} />
+    case 'aguardando':
+      return (
+        <BarraFixa>
+          <EstadoNaBarra>{jogo.souAdministrador ? `${contagem(momento.falta)} para o fim das avaliações...` : 'Ranking aguardando publicação'}</EstadoNaBarra>
+        </BarraFixa>
+      )
+    case 'encerrada':
+      return <BarraFixa>{jogo.souAdministrador ? <PublicarRanking jogoId={jogo.id} /> : <EstadoNaBarra>Ranking aguardando publicação</EstadoNaBarra>}</BarraFixa>
+    case 'publicado':
+      return (
+        <BarraFixa>
+          <Link to={`/jogos/${jogo.id}/resultados`} className="botao botao--grande botao--dourado">
+            Ver ranking
+            <Icone nome="avancar" className="icone icone--mini" />
+          </Link>
+        </BarraFixa>
+      )
+    default:
+      return null
+  }
 }

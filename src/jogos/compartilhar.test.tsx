@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { abrir, simularApi } from '../testes/apoio.tsx'
-import { congelarRelogio, dadosDoJogo, jogoDoMensal, logar, perfilCompleto } from '../testes/jogos.ts'
+import { congelarRelogio, dadosDoJogo, jogador, jogoCompleto, jogoDoMensal, logar, perfilCompleto } from '../testes/jogos.ts'
 import { compartilharImagem, compartilharTexto, copiar } from './compartilhar.ts'
 
 // Sem canvas no jsdom: o PNG é falso; o desenho é conferido no /guia-de-estilo.
@@ -167,27 +167,15 @@ describe('botões de compartilhar', () => {
   const perfil = { 'GET /contas/perfil': { status: 200, corpo: perfilCompleto } }
   const rotaDoJogo = `/jogos/${jogoDoMensal.id}`
   const jogo = {
-    id: jogoDoMensal.id,
-    mensalId: jogoDoMensal.mensalId,
-    nomeDoMensal: 'Pelada de Domingo',
-    tipo: 'mensal',
-    dados: dadosDoJogo,
-    inicio: '2026-12-20T09:00:00-03:00',
-    fim: '2026-12-20T11:00:00-03:00',
-    situacao: 'agendado',
-    souOrganizador: false,
-    codigoConvite: null,
+    ...jogoCompleto,
     minhaPresenca: { resposta: 'vou', posicaoNaEspera: null },
-    jogadores: [
-      { id: 'u1', nome: 'Ana', posicao: 'MEI', origem: 'organizador', resposta: 'vou', posicaoNaEspera: null },
-      { id: 'u2', nome: 'Bruno', posicao: 'GOL', origem: 'mensalista', resposta: 'vou', posicaoNaEspera: 1 },
-    ],
+    jogadores: [jogador('u1', 'Ana', { origem: 'organizador' }), jogador('u2', 'Bruno', { posicaoNaEspera: 1 })],
   }
 
-  async function abrirJogo() {
+  async function abrirJogo(aba = '') {
     logar()
     simularApi({ ...perfil, [`GET ${rotaDoJogo}`]: { status: 200, corpo: jogo } })
-    abrir(rotaDoJogo)
+    abrir(`${rotaDoJogo}${aba}`)
     await screen.findByRole('heading', { name: 'Pelada de Domingo', level: 1 })
   }
 
@@ -231,7 +219,7 @@ describe('botões de compartilhar', () => {
 
   it('lista de jogadores: copia o texto com confirmados e espera e avisa', async () => {
     const { writeText } = simularNavegador()
-    await abrirJogo()
+    await abrirJogo('?aba=jogadores')
 
     fireEvent.click(screen.getByRole('button', { name: 'Compartilhar lista de jogadores' }))
 
@@ -243,7 +231,7 @@ describe('botões de compartilhar', () => {
 
   it('lista: o menu do aparelho falhou, copia e avisa "Lista copiada"', async () => {
     const { writeText } = simularNavegador({ share: recusa('NotSupportedError') })
-    await abrirJogo()
+    await abrirJogo('?aba=jogadores')
 
     fireEvent.click(screen.getByRole('button', { name: 'Compartilhar lista de jogadores' }))
 
@@ -254,7 +242,7 @@ describe('botões de compartilhar', () => {
 
   it('lista: Clipboard recusada, copia pelo plano B e avisa "Lista copiada"', async () => {
     simularNavegador({ writeText: recusa('NotAllowedError'), execCommand: vi.fn(() => true) })
-    await abrirJogo()
+    await abrirJogo('?aba=jogadores')
 
     fireEvent.click(screen.getByRole('button', { name: 'Compartilhar lista de jogadores' }))
 
@@ -263,7 +251,7 @@ describe('botões de compartilhar', () => {
 
   it('lista: fechar o menu não avisa nada', async () => {
     const { share, writeText } = simularNavegador({ share: recusa('AbortError') })
-    await abrirJogo()
+    await abrirJogo('?aba=jogadores')
 
     fireEvent.click(screen.getByRole('button', { name: 'Compartilhar lista de jogadores' }))
 
@@ -276,7 +264,7 @@ describe('botões de compartilhar', () => {
 
   it('lista: só avisa erro quando a cópia também falha', async () => {
     simularNavegador({ share: recusa('NotSupportedError'), writeText: recusa('NotAllowedError') })
-    await abrirJogo()
+    await abrirJogo('?aba=jogadores')
 
     fireEvent.click(screen.getByRole('button', { name: 'Compartilhar lista de jogadores' }))
 

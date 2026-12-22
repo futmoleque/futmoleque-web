@@ -1,16 +1,7 @@
-import { useRef, useState } from 'react'
-import Icone from '../componentes/Icone.tsx'
+import { useRef, useState, type ReactNode } from 'react'
 import { useNotificar, type Notificacao } from '../componentes/notificacoes.ts'
 import { compartilharImagem, compartilharTexto, desistiuDeCompartilhar, type ComoCompartilhouImagem } from './compartilhar.ts'
 import { nomeDoArquivo, textoDaDivulgacao, type Divulgacao } from './divulgacao.ts'
-
-type Props = {
-  divulgacao: Divulgacao
-  /** Link da página do jogo, que vai no texto junto com a imagem. */
-  link: string
-  /** Texto da lista de jogadores; sem ele, não mostra "Compartilhar lista de jogadores". */
-  lista?: string
-}
 
 const ERRO: Notificacao = { tipo: 'erro', titulo: 'Não deu para compartilhar', mensagem: 'Tente de novo em instantes.' }
 const LISTA_COPIADA: Notificacao = { tipo: 'sucesso', titulo: 'Lista copiada', mensagem: 'Cole no grupo da pelada.' }
@@ -22,16 +13,26 @@ function avisoDaImagem(como: Exclude<ComoCompartilhouImagem, 'compartilhado'>, l
   return { tipo: 'sucesso', titulo: 'Imagem baixada', mensagem }
 }
 
+type PropsDaImagem = {
+  divulgacao: Divulgacao
+  /** Link da página do jogo, que vai no texto junto com a imagem. */
+  link: string
+  className: string
+  /** Nome acessível, quando o botão é só um ícone. */
+  rotulo?: string
+  children: ReactNode
+}
+
 /**
  * "Compartilhar": a imagem de divulgação (PNG 1080x1920) com o texto e o link do jogo, pelo menu do aparelho
- * ou, sem ele, baixada com o texto copiado. "Compartilhar lista de jogadores": o texto da lista, do mesmo jeito.
+ * ou, sem ele, baixada com o texto copiado.
  */
-export default function CompartilharPelada({ divulgacao, link, lista }: Props) {
+export function BotaoCompartilhar({ divulgacao, link, className, rotulo = 'Compartilhar', children }: PropsDaImagem) {
   const notificar = useNotificar()
   const preparar = usePngDaDivulgacao(divulgacao)
   const [gerando, setGerando] = useState(false)
 
-  async function compartilharDivulgacao() {
+  async function compartilhar() {
     setGerando(true)
     try {
       const como = await compartilharImagem(await preparar(), nomeDoArquivo(divulgacao), divulgacao.nome, textoDaDivulgacao(divulgacao, link))
@@ -43,9 +44,29 @@ export default function CompartilharPelada({ divulgacao, link, lista }: Props) {
     }
   }
 
-  async function compartilharLista(texto: string) {
+  return (
+    <button
+      type="button"
+      className={className}
+      aria-label={rotulo}
+      aria-busy={gerando}
+      disabled={gerando}
+      onPointerEnter={() => void preparar()}
+      onFocus={() => void preparar()}
+      onClick={compartilhar}
+    >
+      {children}
+    </button>
+  )
+}
+
+/** "Compartilhar lista de jogadores": o texto da lista, pelo menu do aparelho ou copiado. */
+export function BotaoCompartilharLista({ titulo, lista }: { titulo: string; lista: string }) {
+  const notificar = useNotificar()
+
+  async function compartilhar() {
     try {
-      const como = await compartilharTexto(divulgacao.nome, texto)
+      const como = await compartilharTexto(titulo, lista)
       if (como === 'copiado') notificar(LISTA_COPIADA)
       if (como === 'naoCopiado') notificar(LISTA_NAO_COPIADA)
     } catch (erro) {
@@ -54,25 +75,9 @@ export default function CompartilharPelada({ divulgacao, link, lista }: Props) {
   }
 
   return (
-    <div className="compartilhar-pelada">
-      <button
-        type="button"
-        className="botao botao--contorno botao--pequeno compartilhar-pelada__botao"
-        disabled={gerando}
-        onPointerEnter={() => void preparar()}
-        onFocus={() => void preparar()}
-        onClick={compartilharDivulgacao}
-      >
-        <Icone nome="compartilhar" />
-        {gerando ? 'Gerando imagem...' : 'Compartilhar'}
-      </button>
-      {lista !== undefined && (
-        <button type="button" className="botao botao--contorno botao--pequeno compartilhar-pelada__botao" onClick={() => compartilharLista(lista)}>
-          <Icone nome="pessoas" />
-          Compartilhar lista de jogadores
-        </button>
-      )}
-    </div>
+    <button type="button" className="botao botao--grande botao--contorno-dourado" onClick={compartilhar}>
+      Compartilhar lista de jogadores
+    </button>
   )
 }
 

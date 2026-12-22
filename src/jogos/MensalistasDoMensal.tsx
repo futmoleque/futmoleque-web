@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Folha from '../componentes/Folha.tsx'
 import Icone from '../componentes/Icone.tsx'
 import { useNotificar } from '../componentes/notificacoes.ts'
 import { useAdicionarAoMensal, useAdminsDoMensal, useMembros, useNovoCodigoDoMensal, useRemoverDoMensal, type MembroDoMensal, type Mensal } from './api.ts'
@@ -58,9 +59,11 @@ export default function MensalistasDoMensal({ mensal }: { mensal: Mensal }) {
 function ConvidarNoMensal({ mensal, membros, aoFechar }: { mensal: Mensal; membros: MembroDoMensal[]; aoFechar: () => void }) {
   const adicionar = useAdicionarAoMensal(mensal.id)
   return (
-    <ConvidarJogadores destino="mensal" adicionar={adicionar} jaEstao={membros.map((membro) => membro.id)} aoFechar={aoFechar}>
-      <p className="painel-lateral__ajuda">Quem entra vira mensalista e vai para os jogos que ainda não começaram.</p>
-    </ConvidarJogadores>
+    <Folha titulo="Convidar" aoFechar={aoFechar}>
+      <ConvidarJogadores destino="mensal" adicionar={adicionar} jaEstao={membros.map((membro) => membro.id)}>
+        <p className="painel-lateral__ajuda">Quem entra vira mensalista e vai para os jogos que ainda não começaram.</p>
+      </ConvidarJogadores>
+    </Folha>
   )
 }
 
@@ -73,7 +76,11 @@ function AdminsDoMensal({ mensal, membros, aoFechar }: { mensal: Mensal; membros
     organizador: membro.papel === 'organizador',
     administrador: membro.papel !== 'mensalista',
   }))
-  return <EscolherAdmins candidatos={candidatos} salvar={salvar} ajuda="Valem para o mensal e todos os jogos dele." aoFechar={aoFechar} />
+  return (
+    <Folha titulo="Selecionar admins" aoFechar={aoFechar}>
+      <EscolherAdmins candidatos={candidatos} salvar={salvar} ajuda="Valem para o mensal e todos os jogos dele." aoFechar={aoFechar} />
+    </Folha>
+  )
 }
 
 /** O que o admin faz com cada mensalista (o organizador fica de fora): remover do mensal e, no menu ⋮, tornar ou tirar admin. */

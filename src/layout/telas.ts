@@ -10,6 +10,8 @@ type Tela = {
   passoAnterior?: string
   /** Formulário ou convite: já usado, não é destino do Voltar de outra tela. */
   dePassagem?: true
+  /** Tem o próprio X: no celular sai o topo do site e, em qualquer tamanho, a barra de baixo e o rodapé. */
+  cheia?: true
   /** Tela de quem não entrou. */
   conta?: true
 }
@@ -30,7 +32,10 @@ const TELAS: Tela[] = [
   { rota: '/mensais/:id/detalhes', titulo: 'Detalhes do mensal', pai: '/mensais/:id', passoAnterior: '/mensais/:id/editar', dePassagem: true },
   { rota: '/mensais/:id/convite', titulo: 'Convite do mensal', pai: '/mensais/:id', passoAnterior: '/mensais/:id/detalhes', dePassagem: true },
   { rota: '/avulsos/novo', titulo: 'Novo avulso', pai: '/', dePassagem: true },
-  { rota: '/jogos/:id', titulo: 'Jogo', pai: '/jogos' },
+  { rota: '/jogos/:id', titulo: 'Jogo', pai: '/jogos', cheia: true },
+  { rota: '/jogos/:id/convidar', titulo: 'Convidar jogadores', pai: '/jogos/:id', cheia: true, dePassagem: true },
+  { rota: '/jogos/:id/avaliar', titulo: 'Avaliação', pai: '/jogos/:id', cheia: true, dePassagem: true },
+  { rota: '/jogos/:id/resultados', titulo: 'Resultados', pai: '/jogos/:id', cheia: true },
   { rota: '/jogos/:id/editar', titulo: 'Editar jogo', pai: '/jogos/:id', dePassagem: true },
   { rota: '/jogos/:id/detalhes', titulo: 'Detalhes do jogo', pai: '/jogos/:id', passoAnterior: '/jogos/:id/editar', dePassagem: true },
   { rota: '/jogos/:id/convite', titulo: 'Convite do jogo', pai: '/jogos/:id', passoAnterior: '/jogos/:id/detalhes', dePassagem: true },
@@ -47,6 +52,8 @@ function acharTela(caminho: string) {
   const tela = TELAS.find(({ rota }) => matchPath(rota, caminho)) ?? OUTRA
   return { tela, id: matchPath(tela.rota, caminho)?.params.id ?? '' }
 }
+
+export const ehTelaCheia = (caminho: string) => Boolean(acharTela(caminho).tela.cheia)
 
 export const tituloDaTela = (caminho: string) => acharTela(caminho).tela.titulo
 

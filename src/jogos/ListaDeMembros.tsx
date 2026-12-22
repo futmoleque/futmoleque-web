@@ -14,7 +14,7 @@ type Props = {
   semTitulo?: boolean
 }
 
-const SELO_DO_MENSALISTA = { texto: 'Mensalista', tom: 'azul' }
+const PAPEIS = { organizador: 'Organizador', administrador: 'Admin', mensalista: undefined }
 
 /** Quem já entrou no mensal, na mesma linha de jogador da página do jogo: organizador com coroa, admins e mensalistas. */
 export default function ListaDeMembros({ consulta, total, gestao, semTitulo }: Props) {
@@ -30,11 +30,8 @@ export default function ListaDeMembros({ consulta, total, gestao, semTitulo }: P
           {consulta.data?.map((membro) => (
             <LinhaDoJogador
               key={membro.id}
-              nome={membro.nome}
-              posicao={membro.posicao}
-              organizador={membro.papel === 'organizador'}
-              administrador={membro.papel === 'administrador'}
-              selo={membro.papel === 'mensalista' ? SELO_DO_MENSALISTA : undefined}
+              jogador={membro}
+              papel={PAPEIS[membro.papel]}
               remover={gestao?.removerDe(membro)}
               acoes={gestao?.acoesDe(membro)}
             />

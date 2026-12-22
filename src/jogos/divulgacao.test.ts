@@ -88,7 +88,7 @@ describe('dados da imagem de divulgação', () => {
 })
 
 describe('texto da lista de jogadores', () => {
-  const jogador = (nome: string, resposta: JogadorNoJogo['resposta'], posicaoNaEspera: number | null = null): JogadorNoJogo => ({ id: nome, nome, posicao: null, origem: 'mensalista', resposta, posicaoNaEspera, administrador: false })
+  const jogador = (nome: string, resposta: JogadorNoJogo['resposta'], posicaoNaEspera: number | null = null): JogadorNoJogo => ({ id: nome, nome, nomeCompleto: nome, fotoAtualizadaEm: null, posicao: null, origem: 'mensalista', resposta, posicaoNaEspera, administrador: false, semConta: false, time: null })
   const jogo = {
     inicio: mensal.inicio,
     fim: mensal.fim,

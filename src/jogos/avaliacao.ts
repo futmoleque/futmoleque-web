@@ -1,5 +1,5 @@
 import { ErroDaApi } from '../api/cliente.ts'
-import type { Avaliacao, CorpoDaAvaliacao, FaseDaAvaliacao, JogoResumo, ParticipanteDaAvaliacao } from './api.ts'
+import type { Avaliacao, CorpoDaAvaliacao, JogoResumo, ParticipanteDaAvaliacao } from './api.ts'
 import { partesDe } from './formato.ts'
 import { horasEMinutos } from './relogio.ts'
 import { valoresDe, type Valores } from './sumula.ts'
@@ -14,13 +14,6 @@ const ZERADO: Valores = { gols: 0, assistencias: 0, defesas: 0, desarmes: 0 }
 
 /** Nota com uma casa e vírgula: 9 vira "9,0". */
 export const formatarNota = (valor: number | string) => Number(valor).toFixed(1).replace('.', ',')
-
-/** A aba do pós-jogo na página do jogo: Avaliação (aberta ou encerrada), Resultados (publicada) ou nenhuma. */
-export function abaDoPosJogo(fase: FaseDaAvaliacao | undefined): 'avaliacao' | 'resultados' | null {
-  if (fase === 'aberta' || fase === 'encerrada') return 'avaliacao'
-  if (fase === 'publicada') return 'resultados'
-  return null
-}
 
 /** O que o cartão do jogo na home mostra sobre a avaliação (back antigo, sem `avaliacao`: nada). */
 export function avaliacaoNoCartao(jogo: Pick<JogoResumo, 'avaliacao' | 'jaAvaliei'>): 'avaliar' | 'enviada' | 'resultados' | null {

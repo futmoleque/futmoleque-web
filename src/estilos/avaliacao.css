@@ -89,10 +89,6 @@
   min-height: 0;
 }
 
-.avaliacao-do-jogo__corpo:not(:has(.painel-da-avaliacao)):has(.avaliacao-sem-formulario) {
-  grid-template-columns: minmax(0, 1fr);
-}
-
 .formulario-da-avaliacao {
   display: contents;
 }
@@ -100,13 +96,6 @@
 .minhas-estatisticas {
   grid-column: 1;
   grid-row: 1;
-}
-
-.painel-da-avaliacao {
-  grid-column: 1;
-  grid-row: 2;
-  min-height: 0;
-  overflow-y: auto;
 }
 
 /* Admin que jogou, no PC largo: o andamento ganha a própria coluna à direita, com a altura toda. */
@@ -117,36 +106,13 @@
     .avaliar-jogadores {
       grid-column: 2;
     }
-
-    .painel-da-avaliacao {
-      grid-column: 3;
-      grid-row: 1 / -1;
-    }
   }
 }
 
 /* No PC estreito não cabem três colunas: o andamento fica inteiro embaixo das estatísticas e o corpo rola. */
 @media (min-width: 52.01rem) and (max-width: 75rem) {
   .avaliacao-do-jogo__corpo--admin:has(.formulario-da-avaliacao) {
-    grid-template-rows: max-content max-content;
-    overflow-y: auto;
-
-    .painel-da-avaliacao,
-    .painel-da-avaliacao__andamento {
-      overflow: visible;
-    }
   }
-}
-
-/* Só o andamento rola: em telas baixas os botões Encerrar e Publicar seguem à vista embaixo
-   (com a confirmação aberta, o andamento some e o painel todo rola). */
-.painel-da-avaliacao__andamento {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: inherit;
-  min-height: 0;
-  overflow-y: auto;
 }
 
 .avaliar-jogadores,
@@ -171,8 +137,7 @@
   margin: 0;
 }
 
-.minhas-estatisticas__ajuda,
-.painel-da-avaliacao__ajuda {
+.minhas-estatisticas__ajuda {
   margin: 0;
   font-size: 0.8125rem;
   color: var(--texto-suave);
@@ -366,63 +331,6 @@
 .avaliar-jogadores__rodape .aviso {
   flex: 1 1 16rem;
   margin: 0;
-}
-
-/* Painel dos admins: contagem, quem falta em pílulas e as duas ações. */
-.painel-da-avaliacao__contagem {
-  margin: 0;
-}
-
-.painel-da-avaliacao__contagem strong {
-  font-family: var(--fonte-titulo);
-  font-size: 1.25rem;
-  font-weight: 900;
-  color: var(--dourado-claro);
-}
-
-.painel-da-avaliacao__faltam h3 {
-  margin: 0 0 0.375rem;
-  font-size: 0.6875rem;
-  font-weight: 800;
-  letter-spacing: var(--tracking-rotulo);
-  text-transform: uppercase;
-  color: var(--dourado);
-}
-
-.painel-da-avaliacao__faltam ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.375rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.painel-da-avaliacao__faltam li {
-  padding: 0.15rem 0.6rem;
-  font-size: 0.8125rem;
-  color: var(--texto);
-  background: var(--superficie-baixa);
-  border: 1px solid var(--borda);
-  border-radius: 999px;
-}
-
-.painel-da-avaliacao__faltam p {
-  margin: 0;
-  font-size: 0.875rem;
-  color: var(--verde-texto);
-}
-
-.painel-da-avaliacao__acoes {
-  display: grid;
-  flex: none;
-  gap: var(--espaco-2);
-}
-
-/* Aviso da aba Info: o botão Avaliar agora embaixo do prazo. */
-.aviso-da-avaliacao .botao {
-  justify-self: start;
-  margin-top: 0.375rem;
 }
 
 /* ---------- Resultados ---------- */
@@ -822,21 +730,6 @@
 
 /* Celular: tudo em coluna e a página rola; abas que não cabem rolam de lado; estrelas grandes para tocar. */
 @media (max-width: 52rem) {
-  .abas-da-pagina {
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-
-  .abas-da-pagina__aba {
-    flex: 1 0 auto;
-  }
-
-  /* As cinco listas do ranking não cabem numa linha: quebram em duas. */
-  .ranking-da-partida .abas-da-pagina {
-    flex-wrap: wrap;
-    border-radius: var(--raio);
-  }
-
   /* Sem largura para os rótulos ao lado da nota, as estatísticas descem. */
   .meu-resultado__corpo {
     flex-wrap: wrap;
@@ -857,14 +750,12 @@
   }
 
   .minhas-estatisticas,
-  .painel-da-avaliacao,
   .avaliar-jogadores,
   .avaliacao-sem-formulario {
     grid-column: auto;
     grid-row: auto;
   }
 
-  .painel-da-avaliacao,
   .avaliar-jogadores__lista,
   .resultados-do-jogo__lado,
   .ranking-da-partida__lista {
@@ -904,26 +795,4 @@
 }
 
 /* Celular estreito: as quatro abas do jogo cabem numa linha (letra menor, sem a contagem). */
-@media (max-width: 30rem) {
-  .topo-do-jogo .abas-da-pagina__aba {
-    padding-inline: 0.375rem;
-    font-size: 0.6875rem;
-    letter-spacing: 0;
-  }
-
-  .topo-do-jogo .abas-da-pagina__contagem {
-    display: none;
-  }
-}
-
 /* 360 px ou menos: as abas ainda mais compactas, para nenhuma ficar cortada. */
-@media (max-width: 23rem) {
-  .topo-do-jogo .abas-da-pagina {
-    gap: 0.125rem;
-  }
-
-  .topo-do-jogo .abas-da-pagina__aba {
-    padding-inline: 0.2rem;
-    font-size: 0.625rem;
-  }
-}

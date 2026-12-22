@@ -202,33 +202,6 @@
   }
 }
 
-/* Remover jogador: botão redondo em âmbar, sempre à vista para os admins. */
-.jogador-no-jogo__remover {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  padding: 0;
-  color: var(--ambar-texto);
-  cursor: pointer;
-  background: none;
-  border: 1px solid var(--borda);
-  border-radius: 50%;
-}
-
-.jogador-no-jogo__remover:hover,
-.jogador-no-jogo__remover:focus-visible {
-  color: var(--preto);
-  background: var(--ambar-texto);
-  outline: none;
-}
-
-.jogador-no-jogo__remover .icone {
-  width: 1.125rem;
-  height: 1.125rem;
-}
-
 /* Celular: a página rola inteira, os botões descem e dividem a largura. */
 @media (max-width: 52rem) {
   .busca-de-peladas__painel {

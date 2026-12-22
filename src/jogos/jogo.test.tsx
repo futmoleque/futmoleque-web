@@ -1,34 +1,20 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { abrir, clicar, preencher, simularApi } from '../testes/apoio.tsx'
-import { congelarRelogio, dadosDoJogo, jogoDoMensal, logar, perfilCompleto } from '../testes/jogos.ts'
+import { congelarRelogio, dadosDoJogo, jogador, jogoCompleto, jogoDoMensal, logar, perfilCompleto } from '../testes/jogos.ts'
 import { fichaDoJogo, formatoDoJogo } from './detalhes.ts'
 
 const perfil = { 'GET /contas/perfil': { status: 200, corpo: perfilCompleto } }
 const rotaDoJogo = `/jogos/${jogoDoMensal.id}`
 
 const jogo = {
-  id: jogoDoMensal.id,
-  mensalId: jogoDoMensal.mensalId,
-  nomeDoMensal: 'Pelada de Domingo',
-  tipo: 'mensal',
-  dados: dadosDoJogo,
-  inicio: '2026-12-20T09:00:00-03:00',
-  fim: '2026-12-20T11:00:00-03:00',
-  situacao: 'agendado',
-  souOrganizador: false,
-  souAdministrador: false,
-  encerradoEm: null,
-  avaliacao: { fase: 'aguardando', terminaEm: null, publicadaEm: null },
-  codigoConvite: null,
-  minhaPresenca: { resposta: 'pendente', posicaoNaEspera: null },
+  ...jogoCompleto,
   jogadores: [
-    { id: 'u1', nome: 'Ana', posicao: 'MEI', origem: 'organizador', resposta: 'vou', posicaoNaEspera: null, administrador: true },
-    { id: 'u2', nome: 'Bruno', posicao: 'GOL', origem: 'mensalista', resposta: 'vou', posicaoNaEspera: null, administrador: false },
-    { id: 'u3', nome: 'Caio', posicao: 'ATA', origem: 'convidado', resposta: 'vou', posicaoNaEspera: 2, administrador: false },
-    { id: 'u4', nome: 'Duda', posicao: null, origem: 'mensalista', resposta: 'vou', posicaoNaEspera: 1, administrador: false },
-    { id: 'u5', nome: 'Edu', posicao: 'ZAG', origem: 'mensalista', resposta: 'naoVou', posicaoNaEspera: null, administrador: false },
-    { id: 'u6', nome: 'Fábio', posicao: 'ALA', origem: 'convidado', resposta: 'pendente', posicaoNaEspera: null, administrador: false },
+    ...jogoCompleto.jogadores,
+    jogador('u3', 'Caio', { posicao: 'ATA', origem: 'convidado', posicaoNaEspera: 2 }),
+    jogador('u4', 'Duda', { posicao: null, posicaoNaEspera: 1 }),
+    jogador('u5', 'Edu', { posicao: 'ZAG', resposta: 'naoVou' }),
+    jogador('u6', 'Fábio', { posicao: 'ALA', origem: 'convidado', resposta: 'pendente' }),
   ],
 }
 
@@ -43,7 +29,12 @@ const abrirJogo = (corpo: object, extras = {}, aba = '') => {
 }
 
 const lista = (nome: string) => screen.getByRole('region', { name: nome })
-const minhaChave = () => screen.getByRole('switch', { name: 'Vou jogar' })
+const minhaPresenca = (rotulo: string) => screen.findByRole('button', { name: `Sua presença: ${rotulo}` })
+/** Abre a folha da minha presença e toca na opção. */
+const responder = async (atual: string, opcao: RegExp) => {
+  fireEvent.click(await minhaPresenca(atual))
+  fireEvent.click(within(screen.getByRole('dialog', { name: 'Sua presença' })).getByRole('button', { name: opcao }))
+}
 const chave = (nome: string) => screen.getByRole('switch', { name: `Presença de ${nome}` })
 const pedidoPara = (pedidos: Request[], metodo: string, fim: string) => pedidos.find((pedido) => pedido.method === metodo && new URL(pedido.url).pathname.endsWith(fim))
 /** Espera o botão aparecer e devolve o nome dele, para o clicar(). */
@@ -53,33 +44,57 @@ describe('página do jogo', () => {
   // Véspera do jogo de exemplo (20/12 às 09:00): presença aberta.
   beforeEach(() => congelarRelogio())
 
-  it('Info mostra os dados do jogo; Jogadores, as listas sem controles para quem não é admin', async () => {
+  it('Info mostra o jogo, a lotação, o organizador e a ficha; Jogadores, as listas sem controles para quem não é admin', async () => {
     abrirJogo(jogo)
 
     expect(await screen.findByRole('heading', { name: 'Pelada de Domingo', level: 1 })).toBeDefined()
     expect(screen.getByRole('tab', { name: 'Info' }).getAttribute('aria-selected')).toBe('true')
-    expect(screen.getByText('Domingo, 20/12 · 09:00 às 11:00')).toBeDefined()
-    expect(screen.getByText('6x6 · Society')).toBeDefined()
+    expect(screen.getByText('Domingo, 20 de dez.')).toBeDefined()
+    expect(screen.getByText('09:00 às 11:00')).toBeDefined()
+    expect(screen.getByText('21h00 para marcar estatísticas...')).toBeDefined()
+    expect(screen.getByText('6x6')).toBeDefined()
+    expect(screen.getByText('Society')).toBeDefined()
     expect(screen.getByText(/R\$\s25,00/)).toBeDefined()
-    expect(screen.getByRole('link', { name: 'Pelada de Domingo' }).getAttribute('href')).toBe(`/mensais/${jogo.mensalId}`)
-    expect(screen.getByText('Você ainda não respondeu')).toBeDefined()
-    expect(screen.getByText('2 de 14 vagas preenchidas')).toBeDefined()
-    expect(screen.queryByRole('button', { name: 'Cancelar jogo' })).toBeNull()
+    expect(screen.getByRole('link', { name: 'Grupo mensal' }).getAttribute('href')).toBe(`/mensais/${jogo.mensalId}`)
+    expect(screen.getByText('2 confirmados')).toBeDefined()
+    expect(screen.getByText('12 vagas restantes')).toBeDefined()
+    expect(screen.getByText('Nenhuma avaliação sobre este organizador')).toBeDefined()
+    expect(screen.queryByRole('button', { name: /Mais ações/ })).toBeNull()
 
-    fireEvent.click(screen.getByRole('tab', { name: /Jogadores/ }))
+    clicar('Ver jogadores confirmados')
 
-    expect(within(lista('Confirmados')).getByText('2 de 14 vagas')).toBeDefined()
-    expect(within(lista('Confirmados')).getByText('Organizador')).toBeDefined()
-    expect(within(lista('Confirmados')).getByText('Goleiro')).toBeDefined()
-    const espera = within(lista('Na espera')).getAllByRole('listitem')
+    expect(screen.getByRole('tab', { name: 'Jogadores' }).getAttribute('aria-selected')).toBe('true')
+    expect(within(lista('Dentro')).getByRole('heading', { name: '2 Dentro' })).toBeDefined()
+    expect(within(lista('Dentro')).getByText(/Organizador/)).toBeDefined()
+    expect(within(lista('Dentro')).getByText('GOL')).toBeDefined()
+    const espera = within(lista('Lista de espera')).getAllByRole('listitem')
     expect(espera.map((item) => item.querySelector('strong')?.textContent)).toEqual(['1º · Duda', '2º · Caio'])
-    expect(within(lista('Não vão')).getByText('Edu')).toBeDefined()
-    expect(within(lista('Sem resposta')).getByText('Fábio')).toBeDefined()
+    expect(within(lista('Fora')).getByText('Edu')).toBeDefined()
+    expect(within(lista('Convidado')).getByText('Fábio')).toBeDefined()
 
     expect(screen.queryByRole('switch')).toBeNull()
     expect(screen.queryByRole('button', { name: /Mais ações|Remover/ })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Convidar' })).toBeNull()
-    expect(screen.queryByRole('switch', { name: 'Vou jogar' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Convidar jogadores' })).toBeNull()
+  })
+
+  it('"Saiba mais" explica o pós-jogo numa folha que fecha no X', async () => {
+    abrirJogo(jogo)
+    clicar(await nomeDoBotao('Saiba mais'))
+
+    expect(within(screen.getByRole('dialog', { name: 'Estatísticas e avaliação' })).getByText(/tem 24 horas/)).toBeDefined()
+    clicar('Fechar: Estatísticas e avaliação')
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('as avaliações do organizador abrem numa folha, sem o nome de quem escreveu', async () => {
+    const opinioes = { positivas: 2, negativas: 1, comentarios: [{ positiva: true, comentario: 'Bem organizado.', jogo: 'Pelada de Domingo', data: '2026-12-13' }] }
+    abrirJogo({ ...jogo, organizador: { ...jogo.organizador, avaliacoes: 3 } }, { [`GET ${rotaDoJogo}/organizador/avaliacoes`]: { status: 200, corpo: opinioes } })
+
+    clicar(await nomeDoBotao('Ver 3 avaliações sobre este organizador'))
+
+    expect(await screen.findByText('Bem organizado.')).toBeDefined()
+    expect(screen.getByText('Pelada de Domingo · 13/12/2026')).toBeDefined()
+    expect(within(screen.getByRole('list', { name: 'Resumo' })).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['2 positivas', '1 negativa'])
   })
 
   it('abas pelo teclado (setas, Home e End) e a aba vinda da URL', async () => {
@@ -94,7 +109,7 @@ describe('página do jogo', () => {
     expect(document.activeElement).toBe(screen.getByRole('tab', { name: 'Info' }))
     fireEvent.keyDown(document.activeElement!, { key: 'ArrowRight' })
     expect(screen.getByRole('tab', { name: /Jogadores/ }).getAttribute('aria-selected')).toBe('true')
-    expect(lista('Confirmados')).toBeDefined()
+    expect(lista('Dentro')).toBeDefined()
     fireEvent.keyDown(document.activeElement!, { key: 'Home' })
     expect(screen.getByRole('tab', { name: 'Info' }).getAttribute('aria-selected')).toBe('true')
     fireEvent.keyDown(document.activeElement!, { key: 'End' })
@@ -102,46 +117,39 @@ describe('página do jogo', () => {
     expect(screen.getByRole('tab', { name: 'Info' }).tabIndex).toBe(-1)
   })
 
-  it('sem resposta: chave desligada; ligar manda Vou para a API', async () => {
+  it('sem resposta: "Responder" abre a folha e Dentro manda Vou para a API', async () => {
     const pedidos = abrirJogo(jogo, { [`PUT ${rotaDoJogo}/presenca`]: { status: 200, corpo: jogo } })
 
-    expect(await screen.findByRole('button', { name: 'Avisar que não vou' })).toBeDefined()
-    expect(minhaChave().getAttribute('aria-checked')).toBe('false')
-    fireEvent.click(minhaChave())
+    await responder('Responder', /^Dentro/)
 
     await waitFor(() => expect(pedidoPara(pedidos, 'PUT', '/presenca')).toBeDefined())
     expect(new URL(pedidoPara(pedidos, 'PUT', '/presenca')!.url).pathname).toBe(`${rotaDoJogo}/presenca`)
     expect(await pedidoPara(pedidos, 'PUT', '/presenca')!.json()).toEqual({ resposta: 'vou' })
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   })
 
-  it('dentro do jogo a chave fica ligada, sem botões; desligar manda Não vou', async () => {
+  it('dentro do jogo: a opção atual vem marcada; Fora manda Não vou', async () => {
     const pedidos = abrirJogo({ ...jogo, minhaPresenca: { resposta: 'vou', posicaoNaEspera: null } }, { [`PUT ${rotaDoJogo}/presenca`]: { status: 200, corpo: jogo } })
 
-    expect(await screen.findByText('Você está dentro')).toBeDefined()
-    expect(minhaChave().getAttribute('aria-checked')).toBe('true')
-    expect(screen.queryByRole('button', { name: /vou/i })).toBeNull()
-    fireEvent.click(minhaChave())
+    fireEvent.click(await minhaPresenca('Dentro'))
+    expect(screen.getByRole('button', { name: /^Dentro/, pressed: true })).toBeDefined()
+    fireEvent.click(screen.getByRole('button', { name: /^Fora/, pressed: false }))
     await waitFor(() => expect(pedidoPara(pedidos, 'PUT', '/presenca')).toBeDefined())
     expect(await pedidoPara(pedidos, 'PUT', '/presenca')!.json()).toEqual({ resposta: 'naoVou' })
   })
 
-  it('fora do jogo mostra "Você não vai" e a chave desligada', async () => {
-    abrirJogo({ ...jogo, minhaPresenca: { resposta: 'naoVou', posicaoNaEspera: null } })
-    expect(await screen.findByText('Você não vai')).toBeDefined()
-    expect(minhaChave().getAttribute('aria-checked')).toBe('false')
-    expect(screen.queryByRole('button', { name: /não vou/i })).toBeNull()
-  })
-
-  it('na espera mostra a posição e a chave ligada', async () => {
-    abrirJogo({ ...jogo, minhaPresenca: { resposta: 'vou', posicaoNaEspera: 2 } })
-    expect(await screen.findByText('Você está na espera (2º)')).toBeDefined()
-    expect(minhaChave().getAttribute('aria-checked')).toBe('true')
+  it.each([
+    ['Fora', { resposta: 'naoVou', posicaoNaEspera: null }],
+    ['Espera (2º)', { resposta: 'vou', posicaoNaEspera: 2 }],
+  ])('a barra mostra o meu estado: %s', async (rotulo, presenca) => {
+    abrirJogo({ ...jogo, minhaPresenca: presenca })
+    expect(await minhaPresenca(rotulo)).toBeDefined()
   })
 
   it('com o jogo já começado (409), mostra a mensagem da API', async () => {
     abrirJogo(jogo, { [`PUT ${rotaDoJogo}/presenca`]: { status: 409, corpo: { title: 'Conflict', detail: 'O jogo já começou.' } } })
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Avisar que não vou' }))
+    await responder('Responder', /^Fora/)
 
     expect((await screen.findByRole('alert')).textContent).toContain('O jogo já começou.')
   })
@@ -160,7 +168,6 @@ describe('página do jogo', () => {
     expect(chave('Caio').getAttribute('aria-checked')).toBe('true')
     expect(chave('Edu').getAttribute('aria-checked')).toBe('false')
     expect(chave('Fábio').getAttribute('aria-checked')).toBe('false')
-    expect(within(lista('Confirmados')).queryByRole('button', { name: /vai$/ })).toBeNull()
 
     fireEvent.click(chave('Bruno'))
     await waitFor(() => expect(pedidoPara(pedidos, 'PUT', '/jogadores/u2/presenca')).toBeDefined())
@@ -172,12 +179,12 @@ describe('página do jogo', () => {
     expect(await pedidoPara(pedidos, 'PUT', '/jogadores/u6/presenca')!.json()).toEqual({ resposta: 'vou' })
   })
 
-  it('admin: o botão de remover fica à vista e pede confirmação; o organizador não sai', async () => {
+  it('admin: Remover fica no menu ⋮ e pede confirmação; o organizador não tem menu', async () => {
     const pedidos = abrirJogo(comoAdmin, { [`DELETE ${rotaDoJogo}/jogadores/u2`]: { status: 204 } }, 'jogadores')
 
-    clicar(await nomeDoBotao('Remover do jogo: Bruno'))
+    clicar(await nomeDoBotao('Mais ações para Bruno'))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Remover do jogo' }))
     expect(screen.queryByRole('button', { name: 'Mais ações para Ana' })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Remover do jogo: Ana' })).toBeNull()
     expect(screen.getByText('Remover Bruno do jogo?')).toBeDefined()
     expect(pedidoPara(pedidos, 'DELETE', '/jogadores/u2')).toBeUndefined()
     clicar('Sim, remover')
@@ -186,13 +193,15 @@ describe('página do jogo', () => {
     expect(await screen.findByText('Jogador removido')).toBeDefined()
   })
 
-  it('jogo do mensal: os admins são do mensal (menu e barra levam ao mensal)', async () => {
+  it('jogo do mensal: os admins são do mensal (os dois menus levam ao mensal)', async () => {
     abrirJogo(comoAdmin, {}, 'jogadores')
 
     clicar(await nomeDoBotao('Mais ações para Bruno'))
     expect(screen.getByRole('menuitem', { name: 'Admins do mensal' }).getAttribute('href')).toBe(`/mensais/${jogo.mensalId}`)
-    expect(screen.getByRole('link', { name: 'Admins do mensal' }).getAttribute('href')).toBe(`/mensais/${jogo.mensalId}`)
-    expect(screen.queryByRole('button', { name: 'Selecionar admins' })).toBeNull()
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
+    clicar('Mais ações para Pelada de Domingo')
+    expect(screen.getByRole('menuitem', { name: 'Admins do mensal' }).getAttribute('href')).toBe(`/mensais/${jogo.mensalId}`)
+    expect(screen.queryByRole('menuitem', { name: 'Selecionar admins' })).toBeNull()
   })
 
   it('avulso solto: Tornar admin pelo menu e Selecionar admins com o organizador travado', async () => {
@@ -203,7 +212,8 @@ describe('página do jogo', () => {
     await waitFor(() => expect(pedidoPara(pedidos, 'PUT', '/administradores')).toBeDefined())
     expect(await pedidoPara(pedidos, 'PUT', '/administradores')!.json()).toEqual({ usuarioIds: ['u2'] })
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Selecionar admins' }))
+    clicar(await nomeDoBotao('Mais ações para Pelada de Domingo'))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Selecionar admins' }))
     const ana = screen.getByRole('checkbox', { name: /Ana/ }) as HTMLInputElement
     expect(ana.checked && ana.disabled).toBe(true)
     fireEvent.click(screen.getByRole('checkbox', { name: /Edu/ }))
@@ -227,7 +237,8 @@ describe('página do jogo', () => {
       'jogadores',
     )
 
-    clicar(await nomeDoBotao('Convidar'))
+    fireEvent.click(await screen.findByRole('link', { name: 'Convidar jogadores' }))
+    expect(await screen.findByRole('heading', { name: 'Convidar jogadores', level: 1 })).toBeDefined()
     expect(screen.getByText('O link de convite do mensal fica na página do mensal.')).toBeDefined()
     preencher('Buscar por apelido ou nome', 'Ca')
     expect(screen.getByText('A busca começa com 3 letras.')).toBeDefined()
@@ -249,8 +260,8 @@ describe('página do jogo', () => {
     vi.stubGlobal('navigator', { ...navigator, share: undefined, clipboard: { writeText: copiar } })
     const pedidos = abrirJogo(avulsoSolto, { [`POST ${rotaDoJogo}/convite`]: { status: 200, corpo: { codigo: 'NOV-0001' } } }, 'jogadores')
 
-    clicar(await nomeDoBotao('Convidar'))
-    expect(screen.getByText('PDA-7K3Q')).toBeDefined()
+    fireEvent.click(await screen.findByRole('link', { name: 'Convidar jogadores' }))
+    expect(await screen.findByText('PDA-7K3Q')).toBeDefined()
     expect(screen.getByText(/o link anterior deixa de valer/)).toBeDefined()
     clicar('Compartilhar link de convite')
     await waitFor(() => expect(copiar).toHaveBeenCalledWith(`${window.location.origin}/convite/PDA-7K3Q`))
@@ -261,13 +272,14 @@ describe('página do jogo', () => {
     expect(pedidos.some((pedido) => pedido.method === 'POST' && pedido.url.endsWith('/convite'))).toBe(true)
   })
 
-  it('admin edita e cancela com confirmação na aba Info', async () => {
+  it('admin edita e cancela pelo menu ⋮; a folha confirma e mostra o erro', async () => {
     const pedidos = abrirJogo(comoAdmin, { [`POST ${rotaDoJogo}/cancelar`]: { status: 409, corpo: { title: 'Conflict', detail: 'O jogo já foi cancelado.' } } })
 
-    expect((await screen.findByRole('link', { name: 'Editar' })).getAttribute('href')).toBe(`${rotaDoJogo}/editar`)
-    clicar('Cancelar jogo')
+    clicar(await nomeDoBotao('Mais ações para Pelada de Domingo'))
+    expect(screen.getByRole('menuitem', { name: 'Editar jogo' }).getAttribute('href')).toBe(`${rotaDoJogo}/editar`)
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Cancelar jogo' }))
     expect(pedidos.some((pedido) => pedido.url.endsWith('/cancelar'))).toBe(false)
-    clicar('Sim, cancelar')
+    clicar('Cancelar o jogo')
 
     expect((await screen.findByRole('alert')).textContent).toContain('O jogo já foi cancelado.')
   })
@@ -275,24 +287,25 @@ describe('página do jogo', () => {
   it('cancelar dá certo: as ações saem da tela e o aviso aparece mesmo assim', async () => {
     const cancelado = { ...comoAdmin, situacao: 'cancelado' }
     abrirJogo(comoAdmin, { [`POST ${rotaDoJogo}/cancelar`]: { status: 200, corpo: cancelado } })
-    fireEvent.click(await screen.findByRole('button', { name: 'Cancelar jogo' }))
+    clicar(await nomeDoBotao('Mais ações para Pelada de Domingo'))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Cancelar jogo' }))
 
     // Depois de cancelar, a API devolve o jogo cancelado.
     const anterior = globalThis.fetch
     globalThis.fetch = (async (pedido: Request) =>
       pedido.method === 'GET' && new URL(pedido.url).pathname === rotaDoJogo ? Response.json(cancelado) : anterior(pedido)) as typeof fetch
-    clicar('Sim, cancelar')
+    clicar('Cancelar o jogo')
 
     expect(await screen.findByText('Os jogadores já veem o jogo como cancelado.')).toBeDefined()
-    expect(screen.queryByRole('button', { name: 'Cancelar jogo' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Mais ações/ })).toBeNull()
   })
 
-  it('no dia do jogo mostra "Começa em" e ainda deixa responder', async () => {
+  it('no dia do jogo conta as horas até o início e ainda deixa responder', async () => {
     congelarRelogio('2026-12-20T06:50:00-03:00')
     abrirJogo(jogo)
 
-    expect(await screen.findByText('Começa em 2 h 10 min')).toBeDefined()
-    expect(minhaChave()).toBeDefined()
+    expect(await screen.findByText('2h10 para marcar estatísticas...')).toBeDefined()
+    expect(await minhaPresenca('Responder')).toBeDefined()
   })
 
   it('em andamento: AO VIVO sem a minha presença; o admin ainda ajusta a lista', async () => {
@@ -304,12 +317,13 @@ describe('página do jogo', () => {
     expect(relogio.textContent).toContain('95:30')
     expect(relogio.textContent).toContain('faltam 25 min · fim às 11:00')
     expect(screen.getByRole('progressbar', { name: 'Andamento do jogo' })).toBeDefined()
-    expect(screen.queryByRole('switch', { name: 'Vou jogar' })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Cancelar jogo' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Sua presença|Mais ações/ })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Marcar estatísticas' })).toBeDefined()
 
     fireEvent.click(screen.getByRole('tab', { name: /Jogadores/ }))
     expect(chave('Bruno')).toBeDefined()
-    clicar('Convidar')
+    fireEvent.click(screen.getByRole('link', { name: 'Convidar jogadores' }))
+    expect(await screen.findByLabelText('Buscar por apelido ou nome')).toBeDefined()
     expect(screen.queryByText('PDA-7K3Q')).toBeNull()
   })
 
@@ -317,28 +331,29 @@ describe('página do jogo', () => {
     congelarRelogio('2026-12-20T11:00:00-03:00')
     abrirJogo(comoAdmin)
 
-    expect(await screen.findByText('Encerrado')).toBeDefined()
-    expect(screen.getByText('Terminou às 11:00')).toBeDefined()
-    expect(screen.queryByRole('switch', { name: 'Vou jogar' })).toBeNull()
+    expect(await screen.findByText('Jogo encerrado')).toBeDefined()
+    expect(screen.queryByRole('button', { name: /Sua presença/ })).toBeNull()
     fireEvent.click(screen.getByRole('tab', { name: /Jogadores/ }))
     expect(screen.queryByRole('switch')).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Convidar' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Convidar jogadores' })).toBeNull()
   })
 
-  it('Estatísticas antes do jogo: o vazio, sem chamar a API', async () => {
+  it('Estatísticas antes do jogo: explica e conta o tempo na barra, sem chamar a API', async () => {
     const pedidos = abrirJogo(jogo, {}, 'estatisticas')
-    expect(await screen.findByText(/As estatísticas aparecem quando a bola rolar/)).toBeDefined()
+    expect(await screen.findByText('Aguarde o início do jogo...')).toBeDefined()
+    expect(screen.getByText('21h00 para o início do jogo...')).toBeDefined()
     expect(pedidos.some((pedido) => pedido.url.endsWith('/estatisticas'))).toBe(false)
   })
 
   it('Estatísticas durante o jogo: a súmula só para ler', async () => {
     congelarRelogio('2026-12-20T10:00:00-03:00')
-    const sumula = [{ usuarioId: 'u2', nome: 'Bruno', posicao: 'GOL', gols: 0, assistencias: 1, defesas: 7, desarmes: 2, avaliou: false }]
+    const sumula = [{ usuarioId: 'u2', nome: 'Bruno', nomeCompleto: 'Bruno Silva', fotoAtualizadaEm: null, posicao: 'GOL', gols: 0, assistencias: 1, defesas: 7, desarmes: 2, avaliou: false }]
     abrirJogo(jogo, { [`GET ${rotaDoJogo}/estatisticas`]: { status: 200, corpo: sumula } }, 'estatisticas')
 
     const linha = (await screen.findByText('Bruno')).closest('tr')!
     expect([...linha.querySelectorAll('td')].map((celula) => celula.textContent)).toEqual(['0', '1', '7', '2'])
-    expect(screen.getByRole('columnheader', { name: 'DEF' })).toBeDefined()
+    expect(screen.getByRole('columnheader', { name: 'Def.' })).toBeDefined()
+    expect(screen.getByText('Jogo em andamento...')).toBeDefined()
     expect(screen.queryByRole('spinbutton')).toBeNull()
   })
 
@@ -347,8 +362,8 @@ describe('página do jogo', () => {
 
     expect(await screen.findByText('Jogo cancelado')).toBeDefined()
     const info = screen.getByRole('tabpanel')
-    expect(within(info).queryByRole('button', { name: /Vou|Cancelar|Compartilhar/ })).toBeNull()
-    expect(screen.queryByRole('link', { name: 'Editar' })).toBeNull()
+    expect(within(info).queryByRole('button', { name: /Sua presença|Compartilhar/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Mais ações/ })).toBeNull()
     fireEvent.click(screen.getByRole('tab', { name: /Jogadores/ }))
     expect(screen.queryByRole('switch')).toBeNull()
   })
@@ -441,7 +456,9 @@ describe('convite', () => {
 describe('detalhes do jogo', () => {
   it('monta o formato e a ficha só com o que foi preenchido', () => {
     expect(formatoDoJogo(dadosDoJogo as never)).toBe('6x6 · Society')
-    const semExtras = { ...dadosDoJogo, precoAvulso: null, intensidade: null }
-    expect(fichaDoJogo(semExtras as never).map(([rotulo]) => rotulo)).toEqual(['Formato', 'Duração', 'Vagas'])
+    const semExtras = { ...jogoCompleto, dados: { ...dadosDoJogo, precoAvulso: null, intensidade: null } }
+    expect(fichaDoJogo(semExtras as never).map(([rotulo]) => rotulo)).toEqual(['Tipo da quadra', 'Configuração', 'Duração'])
+    const completo = fichaDoJogo({ ...jogoCompleto, precoMensal: 80 } as never)
+    expect(completo.map(([rotulo]) => rotulo)).toEqual(expect.arrayContaining(['Preço mensalista', 'Intensidade']))
   })
 })

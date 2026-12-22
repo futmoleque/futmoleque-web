@@ -1,6 +1,21 @@
 /** Ícones de linha (24x24, traço da cor do texto). Decorativos: quem usa põe o nome no botão ou link. */
 const desenhos = {
   voltar: <path d="m15 5-7 7 7 7" />,
+  avancar: <path d="m9 5 7 7-7 7" />,
+  fechar: <path d="m5.5 5.5 13 13m0-13-13 13" />,
+  visto: <path d="m5 12.5 4.5 4.5L19 7.5" />,
+  estrela: <path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8L12 3.5Z" />,
+  gols: (
+    <>
+      <path d="M2 19h3V6h14v13h3" />
+      <circle cx="12" cy="16.5" r="2.5" />
+    </>
+  ),
+  assistencias: <path d="m4 5 5 2.5 3 5 6.5 1.5c1.6.4 2.5 1.5 2.5 3H8.5L3 11l1-6Zm6 12v2.5m4-2.5v2.5m4-2.5v2.5" />,
+  defesas: <path d="M7.5 21v-3.5L4 12.8a1.4 1.4 0 0 1 2.3-1.6L8 13V5.8a1.3 1.3 0 0 1 2.6 0V10 4.3a1.3 1.3 0 0 1 2.6 0V10 5.3a1.3 1.3 0 0 1 2.6 0V11 7.8a1.3 1.3 0 0 1 2.6 0V16L17 18v3H7.5Z" />,
+  desarmes: <path d="M12 3 4 6v5c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10V6l-8-3ZM9 9l6 6m0-6-6 6" />,
+  positiva: <path d="M7 11v9H4v-9h3Zm0 0 4-8c1.7 0 2.5 1 2.3 2.6L12.8 9H18c1.5 0 2.3 1.2 2 2.5l-1.6 7c-.3 1-1 1.5-2 1.5H7" />,
+  negativa: <path d="M17 13V4h3v9h-3Zm0 0-4 8c-1.7 0-2.5-1-2.3-2.6l.5-3.4H6c-1.5 0-2.3-1.2-2-2.5l1.6-7c.3-1 1-1.5 2-1.5H17" />,
   inicio: <path d="M3 11 12 4l9 7v9h-6v-6H9v6H3v-9Z" />,
   explorar: (
     <>

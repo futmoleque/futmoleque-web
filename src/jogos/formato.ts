@@ -40,6 +40,16 @@ export function dataEHora(iso: string) {
   return `${DIAS_DA_SEMANA[diaDaSemana]}, ${dia} · ${hora}`
 }
 
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
+
+/** "Terça-feira, 22 de dez." */
+export function dataPorExtenso(iso: string) {
+  const { data, diaDaSemana } = partesDe(iso)
+  const [, mes, dia] = data.split('-').map(Number)
+  const fimDeSemana = diaDaSemana === 'sabado' || diaDaSemana === 'domingo'
+  return `${DIAS_DA_SEMANA[diaDaSemana]}${fimDeSemana ? '' : '-feira'}, ${dia} de ${MESES[mes - 1]}.`
+}
+
 /** "09:00 às 11:00" */
 export const horario = (inicio: string, fim: string) => `${partesDe(inicio).hora} às ${partesDe(fim).hora}`
 

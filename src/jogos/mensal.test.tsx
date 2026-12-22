@@ -157,7 +157,7 @@ describe('criar mensal', () => {
       ...perfil,
       [`GET /mensais/${id}`]: { status: 200, corpo: mensal },
       [`PUT /mensais/${id}`]: { status: 200, corpo: mensal },
-      [`GET /mensais/${id}/membros`]: { status: 200, corpo: [{ id: perfilCompleto.id, nome: 'Ana', posicao: 'MEI', papel: 'organizador' }] },
+      [`GET /mensais/${id}/membros`]: { status: 200, corpo: [{ id: perfilCompleto.id, nome: 'Ana', nomeCompleto: 'Ana Souza', posicao: 'MEI', papel: 'organizador' }] },
     })
     abrir(`/mensais/${id}/detalhes`)
 
@@ -174,7 +174,7 @@ describe('criar mensal', () => {
     expect(corpo.horarios).toEqual([{ id: idDoHorario, diaDaSemana: 'domingo', horarioInicio: '09:00' }])
     expect(screen.getByText('PDA-7K3Q')).toBeDefined()
     expect(screen.getByRole('button', { name: 'Compartilhar link de convite' })).toBeDefined()
-    expect(await screen.findByText('Organizador')).toBeDefined()
+    expect(await screen.findByText(/Organizador/)).toBeDefined()
     expect(screen.getByRole('link', { name: 'Concluir' }).getAttribute('href')).toBe(`/mensais/${id}`)
   })
 })
@@ -219,7 +219,7 @@ describe('página do mensal', () => {
 
     fireEvent.click(await screen.findByRole('link', { name: 'Ver detalhes →' }))
     expect(await screen.findByRole('heading', { name: 'Jogo não encontrado' })).toBeDefined()
-    clicar('Voltar para a tela anterior')
+    clicar('Fechar')
     expect(await screen.findByRole('heading', { name: 'Pelada de Domingo', level: 1 })).toBeDefined()
   })
 
@@ -240,9 +240,9 @@ describe('página do mensal', () => {
   })
 
   const membros = [
-    { id: perfilCompleto.id, nome: 'Ana', posicao: 'MEI', papel: 'organizador' },
-    { id: 'u2', nome: 'Bruno', posicao: 'GOL', papel: 'administrador' },
-    { id: 'u3', nome: 'Caio', posicao: 'ATA', papel: 'mensalista' },
+    { id: perfilCompleto.id, nome: 'Ana', nomeCompleto: 'Ana Souza', posicao: 'MEI', papel: 'organizador' },
+    { id: 'u2', nome: 'Bruno', nomeCompleto: 'Bruno Silva', posicao: 'GOL', papel: 'administrador' },
+    { id: 'u3', nome: 'Caio', nomeCompleto: 'Caio Lima', posicao: 'ATA', papel: 'mensalista' },
   ]
 
   const abrirMensal = (corpo: object, extras = {}) => {
@@ -254,7 +254,7 @@ describe('página do mensal', () => {
 
   const pedidoPara = (pedidos: Request[], metodo: string, fim: string) => pedidos.find((pedido) => pedido.method === metodo && pedido.url.endsWith(fim))
 
-  it('admin: a lista já aberta com o botão de remover (com confirmação) e Tornar admin no menu ⋮; o organizador não sai', async () => {
+  it('admin: no menu ⋮ de cada um, Remover (com confirmação) e Tornar admin; o organizador não sai', async () => {
     const pedidos = abrirMensal(mensal, {
       [`DELETE /mensais/${id}/membros/u3`]: { status: 204 },
       [`PUT /mensais/${id}/administradores`]: { status: 200, corpo: membros },
@@ -264,10 +264,10 @@ describe('página do mensal', () => {
     // A lista aberta não repete o título "Mensalistas" do cartão.
     expect(screen.getAllByRole('heading', { name: /^Mensalistas/ })).toHaveLength(1)
     expect(screen.queryByRole('button', { name: 'Mais ações para Ana' })).toBeNull()
-    expect(screen.getByText('Admin')).toBeDefined()
-    expect(screen.queryByRole('button', { name: 'Remover do mensal: Ana' })).toBeNull()
+    expect(screen.getByText(/^Admin ·/)).toBeDefined()
 
-    clicar('Remover do mensal: Caio')
+    clicar('Mais ações para Caio')
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Remover do mensal' }))
     expect(pedidoPara(pedidos, 'DELETE', '/membros/u3')).toBeUndefined()
     clicar('Sim, remover')
     await waitFor(() => expect(pedidoPara(pedidos, 'DELETE', '/membros/u3')).toBeDefined())

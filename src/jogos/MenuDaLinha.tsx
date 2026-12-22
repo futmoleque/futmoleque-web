@@ -8,7 +8,7 @@ export type AcaoDoMenu = { rotulo: string; executar?: () => void; para?: string 
 
 type Props = { nome: string; acoes: AcaoDoMenu[] }
 
-/** Menu ⋮ da linha do jogador: abre com clique, fecha com Esc, clique fora ou ao escolher; setas andam entre as opções. */
+/** Menu ⋮ de um jogador ou do jogo: abre com clique, fecha com Esc, clique fora ou ao escolher; setas andam entre as opções. */
 export default function MenuDaLinha({ nome, acoes }: Props) {
   const [aberto, setAberto] = useState(false)
   const caixa = useRef<HTMLDivElement>(null)
