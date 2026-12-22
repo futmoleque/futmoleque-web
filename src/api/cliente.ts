@@ -19,7 +19,7 @@ export const api = createClient<paths>({
 })
 
 /** Rota consultada sozinha de tempos em tempos: não renova o token, senão quem deixa a tela aberta nunca sairia. */
-const ehConsultaAutomatica = (pedido: Request) => pedido.method === 'GET' && new URL(pedido.url).pathname.endsWith('/solicitacoes')
+const ehConsultaAutomatica = (pedido: Request) => pedido.method === 'GET' && new URL(pedido.url).pathname.match(/\/(solicitacoes|avaliacao)$/) !== null
 
 const avisosDeFimDaSessao = new Set<() => void>()
 

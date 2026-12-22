@@ -406,8 +406,25 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Próximas peladas de quem está logado (agendadas ou em andamento), as que joguei ou administro em avaliação (aberta ou encerrada) e, por último, os rankings das últimas 24 h. */
+        /** Próximas peladas de quem está logado (agendadas ou em andamento), as que joguei ou administro em lançamento ou avaliação (aberta ou encerrada) e, por último, os rankings das últimas 24 h. */
         get: operations["ListarProximosJogos"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jogos/minha-carta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A carta da tela inicial: a base, a inform com os prêmios da última partida, a Bola Bucha ou a de melhor do mês. Vale 7 dias ou até o próximo jogo. */
+        get: operations["ObterMinhaCarta"];
         put?: never;
         post?: never;
         delete?: never;
@@ -732,9 +749,26 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Só admin, do início do jogo até a publicação do ranking. Cada estatística de 0 a 30. Devolve a súmula. */
+        /** Admin, para qualquer um, do início do jogo até o ranking sair; o jogador, só para si, com o jogo rolando e na votação. De 0 a 30. */
         put: operations["LancarEstatisticas"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/jogos/{id}/estatisticas/finalizar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Só admin, depois do fim do jogo: fecha o lançamento e abre a votação. Sem isso, ela abre sozinha 1 h 30 min depois do fim. */
+        post: operations["FinalizarEstatisticas"];
         delete?: never;
         options?: never;
         head?: never;
@@ -750,7 +784,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Só admin, com o jogo em andamento. O fim passa a ser agora e a avaliação abre. 409 se não está em andamento. */
+        /** Só admin, com o jogo em andamento. O fim passa a ser agora e o lançamento das estatísticas começa. 409 se não está em andamento. */
         post: operations["EncerrarPartida"];
         delete?: never;
         options?: never;
@@ -767,7 +801,7 @@ export interface paths {
         };
         /** Fase, prazo, participantes e quem avaliou. Só as notas que eu dei; nunca as dos outros, nem para admin. */
         get: operations["ObterAvaliacao"];
-        /** Só participante, com a avaliação aberta: as próprias estatísticas e notas de 1 a 5 estrelas aos outros. Pode reenviar. */
+        /** Só participante, com a avaliação aberta: as próprias estatísticas e notas de meia a 5 estrelas (de meia em meia) aos outros. Pode reenviar. */
         put: operations["Avaliar"];
         post?: never;
         delete?: never;
@@ -819,7 +853,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Só admin, com a avaliação aberta. Ninguém mais manda notas; os admins seguem editando as estatísticas. */
+        /** Só admin, com a votação aberta e todos os que têm conta votando (409 antes). Ninguém mais manda notas; os admins seguem editando as estatísticas. */
         post: operations["EncerrarAvaliacao"];
         delete?: never;
         options?: never;
@@ -836,7 +870,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Só admin, depois do fim do jogo. Fecha a avaliação e trava notas e estatísticas. 409 antes do fim ou já publicado. */
+        /** Só admin, com a votação encerrada ou com todos votando. Trava notas e estatísticas. 409 antes disso ou já publicado. */
         post: operations["PublicarRanking"];
         delete?: never;
         options?: never;
@@ -851,7 +885,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Rankings, destaques e números da partida. 409 enquanto o ranking não saiu (sai sozinho 24 h depois do fim). */
+        /** Rankings, destaques e números da partida. 409 enquanto o ranking não saiu (sai sozinho 24 h depois do início da votação). */
         get: operations["ObterResultado"];
         put?: never;
         post?: never;
@@ -941,6 +975,8 @@ export interface components {
         AvaliacaoDoJogo: {
             fase: components["schemas"]["FaseDaAvaliacao"];
             /** Format: date-time */
+            votacaoAbreEm: null | string;
+            /** Format: date-time */
             terminaEm: null | string;
             /** Format: date-time */
             publicadaEm: null | string;
@@ -952,6 +988,8 @@ export interface components {
         };
         AvaliacaoResposta: {
             fase: components["schemas"]["FaseDaAvaliacao"];
+            /** Format: date-time */
+            votacaoAbreEm: null | string;
             /** Format: date-time */
             terminaEm: null | string;
             /** Format: date-time */
@@ -967,6 +1005,7 @@ export interface components {
             minhaExperiencia: null | components["schemas"]["MinhaExperiencia"];
             /** Format: int32 */
             avaliadores: number | string;
+            podeEncerrar: boolean;
         };
         AvaliacoesDoOrganizador: {
             nome: string;
@@ -984,6 +1023,15 @@ export interface components {
         CadastroRequisicao: {
             email: string;
             senha: string;
+        };
+        CartaDoInicio: {
+            tipo: components["schemas"]["TipoDaCartaDoInicio"];
+            premios: components["schemas"]["PremioDoJogador"][];
+            /** Format: double */
+            nota: null | number | string;
+            estatisticas: null | components["schemas"]["Estatisticas"];
+            /** Format: date-time */
+            valeAte: null | string;
         };
         Cartinha: {
             categoria: components["schemas"]["CategoriaDaCartinha"];
@@ -1155,7 +1203,7 @@ export interface components {
             comentario?: null | string;
         };
         /** @enum {unknown} */
-        FaseDaAvaliacao: "aguardando" | "aberta" | "encerrada" | "publicada";
+        FaseDaAvaliacao: "aguardando" | "lancamento" | "aberta" | "encerrada" | "publicada";
         HorarioDoMensal: {
             /** Format: uuid */
             id: string;
@@ -1377,7 +1425,7 @@ export interface components {
         MinhaNota: {
             /** Format: uuid */
             usuarioId: string;
-            /** Format: int32 */
+            /** Format: double */
             estrelas: number | string;
         };
         MinhaPresenca: {
@@ -1390,7 +1438,7 @@ export interface components {
         NotaRequisicao: {
             /** Format: uuid */
             usuarioId: null | string;
-            /** Format: int32 */
+            /** Format: double */
             estrelas: null | number | string;
         };
         OrganizadorDoJogo: {
@@ -1454,6 +1502,14 @@ export interface components {
         Posicoes: {
             principal: null | components["schemas"]["Posicao"];
             secundaria: null | components["schemas"]["Posicao"];
+        };
+        /** @enum {unknown} */
+        Premio: "melhorDoMes" | "melhorDaPartida" | "artilheiro" | "garcom" | "paredao" | "xerife" | "bolaBucha";
+        PremioDoJogador: {
+            premio: components["schemas"]["Premio"];
+            origem: string;
+            /** Format: double */
+            valor: number | string;
         };
         PresencaRequisicao: {
             resposta: null | components["schemas"]["RespostaDePresenca"];
@@ -1550,6 +1606,8 @@ export interface components {
         TimesSorteados: {
             times: components["schemas"]["TimeSorteado"][];
         };
+        /** @enum {unknown} */
+        TipoDaCartaDoInicio: "base" | "inform" | "mes" | "bolaBucha";
         /** @enum {unknown} */
         TipoDeJogo: "mensal" | "avulso";
     };
@@ -2679,6 +2737,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JogoResumo"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ObterMinhaCarta: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartaDoInicio"];
                 };
             };
             /** @description Unauthorized */
@@ -3915,6 +4002,64 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    FinalizarEstatisticas: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvaliacaoResposta"];
                 };
             };
             /** @description Unauthorized */

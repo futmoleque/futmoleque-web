@@ -42,6 +42,49 @@
   color: var(--branco);
 }
 
+/* Depois do jogo: quanto falta para a votação abrir sozinha. */
+.prazo-do-lancamento {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  font-size: 0.8125rem;
+  color: var(--texto-suave);
+  background: var(--superficie-escura);
+  border: 1px solid var(--moldura-dourada);
+  border-radius: var(--raio);
+}
+
+.prazo-do-lancamento strong {
+  flex: none;
+  font-family: var(--fonte-titulo);
+  font-size: 1.5rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: var(--dourado-claro);
+}
+
+/* O jogador que não é admin marca só os dele, com o jogo rolando. */
+.meus-numeros {
+  display: grid;
+  gap: var(--espaco-3);
+  margin-block-start: var(--espaco-3);
+  padding: 0.75rem;
+  background: var(--superficie-escura);
+  border: 1px solid var(--moldura-dourada);
+  border-radius: var(--raio);
+}
+
+.meus-numeros h2 {
+  font-size: 0.9375rem;
+}
+
+.meus-numeros__contadores {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-3) var(--espaco-2);
+}
+
 .sumula__linhas {
   display: grid;
   gap: var(--espaco-2);
@@ -70,6 +113,10 @@
 }
 
 @media (min-width: 52.01rem) {
+  .meus-numeros__contadores {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
   .sumula-do-jogo__topo {
     grid-template-columns: minmax(0, 1fr) auto;
   }

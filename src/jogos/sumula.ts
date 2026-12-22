@@ -65,9 +65,7 @@ export function totaisDaSumula(linhas: Valores[]): Valores {
 /** Mensagem no lugar quando um lançamento não grava (o número volta ao que estava). */
 export function mensagemDaSumula(erro: Error) {
   if (!(erro instanceof ErroDaApi)) return 'A API está fora do ar. O número voltou ao que estava; tente de novo.'
-  if (erro.status === 409) return 'A súmula está fechada: o jogo ainda não começou, foi cancelado ou o ranking já saiu.'
-  if (erro.status === 403) return 'Só os admins lançam a súmula.'
   if (erro.status === 501) return 'A súmula ainda não grava no servidor (em implementação). O número voltou ao que estava.'
-  // 400 (fora de 0 a 30, jogador que não está confirmado) e o resto: a mensagem da API.
+  // 400 (fora de 0 a 30), 403 (o número é de outro), 409 (fora da hora de marcar) e o resto: a mensagem da API diz o motivo.
   return erro.message
 }

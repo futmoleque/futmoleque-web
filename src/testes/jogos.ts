@@ -46,7 +46,7 @@ export const jogador = (id: string, nome: string, mudancas: object = {}) => ({
   ...mudancas,
 })
 
-const semAvaliacao = { fase: 'aguardando', terminaEm: null, publicadaEm: null }
+const semAvaliacao = { fase: 'aguardando', votacaoAbreEm: null, terminaEm: null, publicadaEm: null }
 
 export const jogoDoMensal = {
   id: 'aaaaaaaa-0000-0000-0000-000000000001',

@@ -256,6 +256,8 @@ export function useLancarEstatisticas(id: string) {
         try {
           const sumula = await chamar(api.PUT('/jogos/{id}/estatisticas/{usuarioId}', { params: { path: { id, usuarioId } }, body: valores }))
           cliente.setQueryData(chaves.estatisticas(id), sumula)
+          // Os meus números também estão na avaliação: sem isto, revê-la mandaria os de antes.
+          void cliente.invalidateQueries({ queryKey: chaves.avaliacao(id) })
         } catch (falha) {
           fila.current.delete(usuarioId)
           setErro(falha as Error)
@@ -298,6 +300,13 @@ export function useEncerrarPartida(id: string) {
   })
 }
 
+/** Finalizar as estatísticas (só admin, no lançamento): a votação abre agora, por 24 h. */
+export const useFinalizarEstatisticas = (id: string) =>
+  useMudancaNosJogos(() => chamar(api.POST('/jogos/{id}/estatisticas/finalizar', { params: { path: { id } } })))
+
+/** De quanto em quanto tempo o admin vê quantos já votaram, com a tela aberta. */
+const INTERVALO_DOS_VOTOS = 30_000
+
 export type Avaliacao = Esquemas['AvaliacaoResposta']
 export type CorpoDaAvaliacao = Esquemas['AvaliacaoRequisicao']
 export type ParticipanteDaAvaliacao = Esquemas['ParticipanteDaAvaliacao']
@@ -305,9 +314,14 @@ export type Resultado = Esquemas['ResultadoResposta']
 export type RankingDoAno = Esquemas['RankingDoAno']
 export type FaseDaAvaliacao = Esquemas['FaseDaAvaliacao']
 
-/** A avaliação do jogo: fase, prazo, participantes e o que eu já mandei (só as notas que eu dei). */
-export const useAvaliacao = (id: string, ligada = true) =>
-  useQuery({ queryKey: chaves.avaliacao(id), queryFn: () => chamar(api.GET('/jogos/{id}/avaliacao', { params: { path: { id } } })), enabled: ligada })
+/** A avaliação do jogo: fase, prazo, participantes e o que eu já mandei (só as notas que eu dei). `acompanhar` busca de novo sozinha, para o admin ver os votos chegando. */
+export const useAvaliacao = (id: string, ligada = true, acompanhar = false) =>
+  useQuery({
+    queryKey: chaves.avaliacao(id),
+    queryFn: () => chamar(api.GET('/jogos/{id}/avaliacao', { params: { path: { id } } })),
+    enabled: ligada,
+    refetchInterval: acompanhar && INTERVALO_DOS_VOTOS,
+  })
 
 /** O que acharam dos jogos de quem organiza este (comentários anônimos). */
 export const useAvaliacoesDoOrganizador = (id: string) =>
@@ -332,8 +346,8 @@ export const useEnviarAvaliacao = (id: string) =>
 export const useNaoFui = (id: string) =>
   useMudancaConcorrente(() => chamar(api.POST('/jogos/{id}/avaliacao/nao-fui', { params: { path: { id } } })))
 
-/** Encerrar a avaliação antes das 24 h (só admin, com ela aberta). */
-export const useEncerrarAvaliacao = (id: string) =>
+/** Finalizar a votação antes das 24 h (só admin, quando todos os que têm conta votaram). */
+export const useFinalizarVotacao = (id: string) =>
   useMudancaNosJogos(() => chamar(api.POST('/jogos/{id}/avaliacao/encerrar', { params: { path: { id } } })))
 
 /** Aprovar e publicar o ranking (só admin, depois do fim): fecha a avaliação e trava estatísticas e notas. */

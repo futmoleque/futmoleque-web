@@ -133,7 +133,7 @@ describe('avaliar em etapas', () => {
     expect(sessionStorage.getItem(RASCUNHO)).toBeNull()
     expect((await screen.findByRole('tab', { name: 'Estatísticas' })).getAttribute('aria-selected')).toBe('true')
     fireEvent.click(screen.getByRole('tab', { name: 'Info' }))
-    expect(await screen.findByText('Aguardando avaliações...')).toBeDefined()
+    expect(await screen.findByText('Aguardando os votos...')).toBeDefined()
   })
 
   it('embaixo da carta, os números de quem está sendo avaliado, que mudam ao passar de carta', async () => {
@@ -347,14 +347,15 @@ describe('avaliar: não fui, recusas e quem não avalia', () => {
     clicar('Finalizar e salvar')
 
     expect(await screen.findByText('Avaliação não enviada')).toBeDefined()
-    expect(await screen.findByRole('heading', { name: 'A avaliação fechou' })).toBeDefined()
+    expect(await screen.findByRole('heading', { name: 'A votação fechou' })).toBeDefined()
     expect(screen.queryByRole('button', { name: 'Finalizar e salvar' })).toBeNull()
   })
 
   it.each([
     ['quem não jogou', 'aberta', false, 'Você não jogou esta partida', 'Voltar ao jogo'],
-    ['antes do fim', 'aguardando', true, 'A avaliação ainda não abriu', 'Voltar ao jogo'],
-    ['encerrada', 'encerrada', true, 'A avaliação fechou', 'Voltar ao jogo'],
+    ['antes do fim', 'aguardando', true, 'A votação ainda não abriu', 'Voltar ao jogo'],
+    ['no lançamento', 'lancamento', true, 'A votação ainda não abriu', 'Voltar ao jogo'],
+    ['encerrada', 'encerrada', true, 'A votação fechou', 'Voltar ao jogo'],
     ['publicada', 'publicada', true, 'O ranking já saiu', 'Ver ranking'],
   ])('%s: explica e não mostra as etapas', async (_, fase, jogou, titulo, saida) => {
     abrirAvaliacao({ daAvaliacao: { ...avaliacao, fase, souParticipante: jogou, participantes: jogou ? [ANA, BRUNO] : [BRUNO, CAIO] } })
@@ -391,7 +392,7 @@ describe('caminhos até a avaliação', () => {
     cleanup()
 
     abrirPagina(rotaDoJogo, jogo, { ...avaliacao, souParticipante: false })
-    expect(await screen.findByText('Aguardando avaliações...')).toBeDefined()
+    expect(await screen.findByText('Aguardando os votos...')).toBeDefined()
     expect(screen.queryByRole('link', { name: 'Rever minha avaliação' })).toBeNull()
   })
 

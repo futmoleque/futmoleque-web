@@ -8,12 +8,13 @@ type Props = {
   linhas: LinhaDaSumula[]
   /** Depois do jogo: a coluna de quem já avaliou. */
   comAvaliacao?: boolean
-  /** Só para admin, até publicar: tocar no nome abre a correção. */
+  /** De quem dá para corrigir os números (todos, para os admins; o próprio, para o jogador): tocar no nome abre a correção. */
+  podeCorrigir?: (usuarioId: string) => boolean
   aoCorrigir?: (usuarioId: string) => void
 }
 
 /** Os números de cada jogador na partida, por time quando há times. */
-export default function TabelaDaSumula({ linhas, comAvaliacao = false, aoCorrigir }: Props) {
+export default function TabelaDaSumula({ linhas, comAvaliacao = false, podeCorrigir = () => false, aoCorrigir }: Props) {
   const colunas = ESTATISTICAS.length + (comAvaliacao ? 2 : 1)
   return (
     <table className="tabela-da-sumula">
@@ -44,8 +45,8 @@ export default function TabelaDaSumula({ linhas, comAvaliacao = false, aoCorrigi
           {grupo.itens.map((linha) => (
             <tr key={linha.usuarioId}>
               <th scope="row">
-                {aoCorrigir ? (
-                  <button type="button" className="tabela-da-sumula__jogador" aria-label={`Corrigir ${linha.nome}`} onClick={() => aoCorrigir(linha.usuarioId)}>
+                {podeCorrigir(linha.usuarioId) ? (
+                  <button type="button" className="tabela-da-sumula__jogador" aria-label={`Corrigir ${linha.nome}`} onClick={() => aoCorrigir?.(linha.usuarioId)}>
                     <Jogador linha={linha} />
                   </button>
                 ) : (

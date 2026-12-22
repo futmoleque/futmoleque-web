@@ -31,8 +31,14 @@ export default function BarraDaInfo({ jogo, momento, verEstatisticas }: Props) {
       return (
         <BarraFixa>
           <button type="button" className="botao botao--grande botao--dourado" onClick={verEstatisticas}>
-            {jogo.souAdministrador ? 'Marcar estatísticas' : 'Ver estatísticas'}
+            {jogo.souAdministrador || jogo.minhaPresenca?.resposta === 'vou' ? 'Marcar estatísticas' : 'Ver estatísticas'}
           </button>
+        </BarraFixa>
+      )
+    case 'lancamento':
+      return (
+        <BarraFixa>
+          <EstadoNaBarra>{jogo.souAdministrador ? 'Falta fechar as estatísticas' : 'Aguardando a votação...'}</EstadoNaBarra>
         </BarraFixa>
       )
     case 'avaliar':
@@ -44,7 +50,7 @@ export default function BarraDaInfo({ jogo, momento, verEstatisticas }: Props) {
     case 'aguardando':
       return (
         <BarraFixa>
-          <EstadoNaBarra>Aguardando avaliações...</EstadoNaBarra>
+          <EstadoNaBarra>Aguardando os votos...</EstadoNaBarra>
         </BarraFixa>
       )
     case 'encerrada':

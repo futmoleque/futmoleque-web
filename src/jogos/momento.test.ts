@@ -5,7 +5,7 @@ import { contagem, momentoDoJogo, tempoQueFalta, type JogoNoMomento } from './mo
 const as = (hora: string, dia = 20) => Date.parse(`2026-12-${dia}T${hora}:00-03:00`)
 const jogo = (mudancas: object = {}) => ({ ...jogoDoMensal, ...mudancas }) as JogoNoMomento
 const comAvaliacao = (fase: string, mudancas: object = {}) =>
-  jogo({ situacao: 'finalizado', souParticipante: true, avaliacao: { fase, terminaEm: '2026-12-21T11:00:00-03:00', publicadaEm: null }, ...mudancas })
+  jogo({ situacao: 'finalizado', souParticipante: true, avaliacao: { fase, votacaoAbreEm: '2026-12-20T12:30:00-03:00', terminaEm: '2026-12-21T11:00:00-03:00', publicadaEm: null }, ...mudancas })
 const MIN = 60_000
 
 describe('momento do jogo', () => {
@@ -16,6 +16,7 @@ describe('momento do jogo', () => {
     ['aoVivo', jogo(), as('10:59')],
     ['terminado', jogo(), as('11:00')],
     ['cancelado', jogo({ situacao: 'cancelado' }), as('08:00')],
+    ['lancamento', comAvaliacao('lancamento'), as('12:00')],
     ['avaliar', comAvaliacao('aberta'), as('12:00')],
     ['aguardando', comAvaliacao('aberta', { jaAvaliei: true }), as('12:00')],
     ['aguardando', comAvaliacao('aberta', { souParticipante: false }), as('12:00')],
@@ -28,6 +29,8 @@ describe('momento do jogo', () => {
   it('falta: até o início e, depois do jogo, até o ranking sair (nunca negativo)', () => {
     expect(momentoDoJogo(jogo(), as('08:50'))).toEqual({ tipo: 'antes', falta: 10 * MIN })
     expect(momentoDoJogo(comAvaliacao('aberta'), as('12:00'))).toEqual({ tipo: 'avaliar', falta: 23 * 60 * MIN })
+    expect(momentoDoJogo(comAvaliacao('lancamento'), as('12:00'))).toEqual({ tipo: 'lancamento', falta: 30 * MIN })
+    expect(momentoDoJogo(comAvaliacao('lancamento'), as('12:30'))).toEqual({ tipo: 'lancamento', falta: 0 })
     expect(momentoDoJogo(comAvaliacao('aberta'), as('12:00', 21))).toEqual({ tipo: 'avaliar', falta: 0 })
   })
 })

@@ -9,7 +9,7 @@ export const MAXIMO_DE_ESTRELAS = 5
 /** Nota com uma casa e vírgula: 9 vira "9,0". */
 export const formatarNota = (valor: number | string) => Number(valor).toFixed(1).replace('.', ',')
 
-/** "11:00 · 21/12": quando a avaliação fecha (fim do jogo + 24 h), no fuso do jogo. */
+/** "11:00 · 21/12": quando a votação fecha (24 h depois de abrir), no fuso do jogo. */
 export function fechaAs(terminaEm: string) {
   const { hora, dia } = partesDe(terminaEm)
   return `${hora} · ${dia}`
@@ -30,5 +30,5 @@ export function mensagemDoErro(erro: Error, mensagens: Mensagens) {
 
 export const ERROS_DO_ENVIO: Mensagens = {
   403: 'Você não jogou esta partida: só os participantes avaliam.',
-  409: 'A avaliação não está aberta: ela já fechou ou o ranking já saiu.',
+  409: 'A votação não está aberta: ela já fechou ou o ranking já saiu.',
 }

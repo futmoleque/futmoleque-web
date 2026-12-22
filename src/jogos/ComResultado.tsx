@@ -37,7 +37,7 @@ export default function ComResultado({ children }: { children: (jogo: Jogo, resu
 const AindaNaoSaiu = ({ jogoId }: { jogoId: string }) => (
   <section className="cartao cartao-de-aviso">
     <h2>O ranking ainda não saiu</h2>
-    <p>Ele sai quando um admin publicar, ou sozinho 24 h depois do fim do jogo.</p>
+    <p>Ele sai quando um admin publicar, ou sozinho no fim da votação.</p>
     <Link to={`/jogos/${jogoId}`} className="botao">
       Ver o jogo
     </Link>

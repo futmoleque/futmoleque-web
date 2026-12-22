@@ -4,11 +4,12 @@ import type { JogoResumo } from './api.ts'
 export type JogoNoMomento = Pick<JogoResumo, 'inicio' | 'fim' | 'situacao' | 'avaliacao' | 'minhaPresenca' | 'jaAvaliei' | 'souParticipante'>
 
 /**
- * Do convite aos resultados. `falta` (ms) é o tempo até o início (convite e antes) ou até o ranking sair sozinho
- * (avaliar, aguardando e encerrada). `terminado` é o jogo que acabou sem avaliação aberta.
+ * Do convite aos resultados. `falta` (ms) é o tempo até o início (convite e antes), até a votação abrir sozinha (lancamento:
+ * os admins fecham as estatísticas) ou até o ranking sair sozinho (avaliar, aguardando e encerrada). `terminado` é o jogo que
+ * acabou e a API ainda não virou a fase.
  */
 export type Momento =
-  | { tipo: 'convite' | 'antes' | 'avaliar' | 'aguardando' | 'encerrada'; falta: number }
+  | { tipo: 'convite' | 'antes' | 'lancamento' | 'avaliar' | 'aguardando' | 'encerrada'; falta: number }
   | { tipo: 'cancelado' | 'aoVivo' | 'terminado' | 'publicado' }
 
 export function momentoDoJogo(jogo: JogoNoMomento, agora: number): Momento {
@@ -20,8 +21,11 @@ export function momentoDoJogo(jogo: JogoNoMomento, agora: number): Momento {
 }
 
 function momentoDaAvaliacao({ avaliacao, jaAvaliei, souParticipante }: JogoNoMomento, agora: number): Momento {
-  const falta = avaliacao.terminaEm ? Math.max(0, Date.parse(avaliacao.terminaEm) - agora) : 0
+  const ate = (instante: string | null) => (instante ? Math.max(0, Date.parse(instante) - agora) : 0)
+  const falta = ate(avaliacao.terminaEm)
   switch (avaliacao.fase) {
+    case 'lancamento':
+      return { tipo: 'lancamento', falta: ate(avaliacao.votacaoAbreEm) }
     case 'aberta':
       return { tipo: souParticipante && !jaAvaliei ? 'avaliar' : 'aguardando', falta }
     case 'encerrada':

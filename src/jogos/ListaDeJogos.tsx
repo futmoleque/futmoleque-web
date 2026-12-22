@@ -12,7 +12,7 @@ import { useRelogioDoJogo } from './useRelogioDoJogo.ts'
 
 /**
  * Próximas peladas, uma por linha: escudo e nome, data e horário em destaque (com o relógio no dia do jogo), local e um selo.
- * O selo é a presença antes do jogo e, depois dele, a avaliação ("Avalie até 11:00 · 21/12", que fecha no dia seguinte).
+ * O selo é a presença antes do jogo e, depois dele, a avaliação ("Avalie até 11:00 · 21/12", que fecha 24 h depois de abrir).
  * O botão leva à ação do pós-jogo, quando há uma; senão, aos detalhes.
  */
 export default function ListaDeJogos({ jogos }: { jogos: JogoResumo[] }) {
@@ -30,6 +30,8 @@ function seloDoMomento(jogo: JogoResumo, { tipo }: Momento): SeloDaPresenca {
     case 'convite':
     case 'antes':
       return seloDaPresenca(jogo.minhaPresenca, jogo)
+    case 'lancamento':
+      return { texto: jogo.souAdministrador ? 'Feche as estatísticas' : 'Aguardando a votação', tom: jogo.souAdministrador ? 'ambar' : 'escuro' }
     case 'avaliar':
       return { texto: `Avalie até ${fechaAs(jogo.avaliacao.terminaEm ?? jogo.fim)}`, tom: 'ambar' }
     case 'aguardando':
@@ -46,7 +48,7 @@ function seloDoMomento(jogo: JogoResumo, { tipo }: Momento): SeloDaPresenca {
 }
 
 const ESTADOS: Partial<Record<Momento['tipo'], string>> = { cancelado: ' linha-do-jogo--cancelado', aoVivo: ' linha-do-jogo--ao-vivo' }
-const POS_JOGO: Momento['tipo'][] = ['avaliar', 'encerrada', 'publicado']
+const POS_JOGO: Momento['tipo'][] = ['lancamento', 'avaliar', 'encerrada', 'publicado']
 
 function LinhaDoJogo({ jogo }: { jogo: JogoResumo }) {
   const relogio = useRelogioDoJogo(jogo)
