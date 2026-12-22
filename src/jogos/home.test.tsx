@@ -1,7 +1,8 @@
 import { screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { notaGeral } from '../cartinha/notas.ts'
 import { abrir, simularApi } from '../testes/apoio.tsx'
-import { avulso, congelarRelogio, jogoDoMensal, logar, mensalResumo, perfilCompleto } from '../testes/jogos.ts'
+import { avulso, congelarRelogio, jogoDoMensal, logar, mensalResumo, numerosDe, perfilCompleto } from '../testes/jogos.ts'
 import { dataEHora, rotuloDaDuracao, seloDaPresenca, todoDia } from './formato.ts'
 
 const perfil = { 'GET /contas/perfil': { status: 200, corpo: perfilCompleto } }
@@ -29,6 +30,7 @@ describe('home do jogador', () => {
     simularApi({ ...perfil, 'GET /mensais': { status: 200, corpo: [] }, 'GET /jogos/proximos': { status: 200, corpo: [] }, 'GET /jogos/minha-carta': { status: 200, corpo: minhaCarta } })
     abrir('/')
   }
+  const geral = String(notaGeral(perfilCompleto.atributos, 'MEI'))
   const premiosEscritos = async () => within(await screen.findByRole('list', { name: 'O que você ganhou' })).getAllByRole('listitem').map((item) => item.textContent)
   const parteDaCarta = (nome: string, parte: string) => screen.getByRole('figure', { name: nome }).querySelector(`.cartinha__${parte}`)!.textContent
 
@@ -36,16 +38,18 @@ describe('home do jogador', () => {
     abrirComCarta(carta('inform', [['melhorDaPartida', 8.5], ['artilheiro', 3]]))
 
     expect(await premiosEscritos()).toEqual(['Melhor da partida', 'Artilheiro'])
-    expect(parteDaCarta('Inform bronze: Ana', 'geral')).toBe('8,5')
+    expect(parteDaCarta('Inform bronze: Ana', 'geral')).toBe(geral)
+    expect(parteDaCarta('Inform bronze: Ana', 'nota')).toBe('8,5 Nota')
     expect(parteDaCarta('Inform bronze: Ana', 'atributos')).toBe('GOL3AST1DEF0DES2')
     expect(screen.queryByRole('figure', { name: /^Cartinha/ })).toBeNull()
   })
 
-  it('prêmio só de estatística e sem nota: o número que deu o prêmio vai no alto', async () => {
+  it('prêmio só de estatística e sem nota: a carta fica com o geral, sem o selo da nota', async () => {
     abrirComCarta(carta('inform', [['garcom', 4]], { nota: null }))
 
     expect(await premiosEscritos()).toEqual(['Garçom'])
-    expect(parteDaCarta('Inform bronze: Ana', 'geral')).toBe('4')
+    expect(parteDaCarta('Inform bronze: Ana', 'geral')).toBe(geral)
+    expect(screen.getByRole('figure', { name: 'Inform bronze: Ana' }).querySelector('.cartinha__nota')).toBeNull()
     expect(parteDaCarta('Inform bronze: Ana', 'rodape')).toBe('Garçom')
   })
 
@@ -76,6 +80,28 @@ describe('home do jogador', () => {
     expect(screen.queryByRole('list', { name: 'O que você ganhou' })).toBeNull()
   })
 
+  it.each([
+    [3, 'Seus números · 3 jogos'],
+    [1, 'Seus números · 1 jogo'],
+    [0, 'Seus números · nenhum jogo ainda'],
+  ])('mostra a soma de todos os jogos (%i) sem tirar os atributos', async (partidas, titulo) => {
+    logar()
+    const pedidos = simularApi({ ...perfil, 'GET /jogos/meus-totais': { status: 200, corpo: { partidas, estatisticas: { gols: 7, assistencias: 4, defesas: 0, desarmes: 12 } } } })
+    abrir('/')
+
+    expect(await screen.findByRole('heading', { name: titulo })).toBeDefined()
+    expect(numerosDe('Seus números em todos os jogos')).toEqual(['Gols7', 'Assist.4', 'Def.0', 'Des.12'])
+    expect(within(screen.getByRole('list', { name: 'Atributos' })).getAllByRole('listitem')).toHaveLength(5)
+    expect(new URL(pedidos.find(({ url }) => url.includes('meus-totais'))!.url).search).toBe('')
+  })
+
+  it('sem resposta dos totais, um traço em cada número', async () => {
+    abrirHome([], [])
+
+    await screen.findByText(/A pelada fixa da semana/)
+    expect(numerosDe('Seus números em todos os jogos')).toEqual(['Gols–', 'Assist.–', 'Def.–', 'Des.–'])
+  })
+
   const secao = (name: string) => screen.findByRole('region', { name })
 
   it('sem mensal nem avulso, explica cada um e deixa criar', async () => {
@@ -83,7 +109,7 @@ describe('home do jogador', () => {
 
     expect(await screen.findByText(/A pelada fixa da semana/)).toBeDefined()
     expect(await screen.findByText(/Um jogo numa data só/)).toBeDefined()
-    expect(titulosDasSecoes()).toEqual(['Mensais', 'Avulsos'])
+    expect(titulosDasSecoes()).toEqual(['Seus números ', 'Mensais', 'Avulsos'])
     expect(screen.getByRole('link', { name: 'Novo mensal' }).getAttribute('href')).toBe('/mensais/novo')
     expect(screen.getByRole('link', { name: 'Novo avulso' }).getAttribute('href')).toBe('/avulsos/novo')
     expect(screen.getByRole('link', { name: 'Ver perfil completo' }).getAttribute('href')).toBe('/perfil')

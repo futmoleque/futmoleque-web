@@ -433,6 +433,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/jogos/meus-totais": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Quantos jogos já joguei e a soma dos meus números neles; com mensalId, só os daquele mensal, com os extras. */
+        get: operations["ObterMeusTotais"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/jogos/{id}": {
         parameters: {
             query?: never;
@@ -1610,6 +1627,11 @@ export interface components {
         TipoDaCartaDoInicio: "base" | "inform" | "mes" | "bolaBucha";
         /** @enum {unknown} */
         TipoDeJogo: "mensal" | "avulso";
+        TotaisDoJogador: {
+            /** Format: int32 */
+            partidas: number | string;
+            estatisticas: components["schemas"]["Estatisticas"];
+        };
     };
     responses: never;
     parameters: never;
@@ -2766,6 +2788,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CartaDoInicio"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ObterMeusTotais: {
+        parameters: {
+            query?: {
+                mensalId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TotaisDoJogador"];
                 };
             };
             /** @description Unauthorized */

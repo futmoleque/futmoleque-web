@@ -475,6 +475,10 @@ button.tabela-da-sumula__jogador:hover {
     break-inside: avoid;
   }
 
+  .info-do-jogo .sua-carta {
+    column-span: all;
+  }
+
   .jogadores-do-jogo__acoes {
     grid-auto-columns: minmax(0, 1fr);
     grid-auto-flow: column;

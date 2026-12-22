@@ -53,8 +53,8 @@ const DESTAQUES: { chave: ChaveDoDestaque; titulo: string; ranking: ChaveDoRanki
 type Premio = CartaDoInicio['premios'][number]['premio']
 
 /** Título e ícone de um prêmio da carta da home. */
-export function rotuloDoPremio(premio: Premio): { titulo: string; icone: NomeDoIcone; ranking: ChaveDoRanking } {
-  if (premio === 'melhorDoMes') return { titulo: 'Melhor do mês', icone: 'coroa', ranking: 'nota' }
+export function rotuloDoPremio(premio: Premio): { titulo: string; icone: NomeDoIcone } {
+  if (premio === 'melhorDoMes') return { titulo: 'Melhor do mês', icone: 'coroa' }
   return DESTAQUES.find(({ chave }) => chave === premio)!
 }
 

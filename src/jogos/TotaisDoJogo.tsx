@@ -1,16 +1,22 @@
-import { ESTATISTICAS, totaisDaSumula, type Valores } from './sumula.ts'
+import { ESTATISTICAS, type Valores } from './sumula.ts'
 
-/** Faixa com o total do jogo em cada estatística (gols, assistências, defesas e desarmes). */
-export default function TotaisDoJogo({ linhas }: { linhas: Valores[] }) {
-  const totais = totaisDaSumula(linhas)
+type Props = {
+  /** Nome acessível ("Totais do jogo"). */
+  rotulo: string
+  /** Sem valores (carregando ou com erro), um traço no lugar de cada um. */
+  valores?: Record<keyof Valores, number | string>
+}
+
+/** Os quatro totais (gols, assistências, defesas e desarmes) em boxes do mesmo tamanho. */
+export default function TotaisDoJogo({ rotulo, valores }: Props) {
   return (
-    <dl className="totais-do-jogo" aria-label="Totais do jogo">
-      {ESTATISTICAS.map((estatistica) => (
-        <div key={estatistica.chave}>
+    <dl className="totais-do-jogo" aria-label={rotulo}>
+      {ESTATISTICAS.map(({ chave, titulo, curto }) => (
+        <div key={chave}>
           <dt>
-            <abbr title={estatistica.titulo}>{estatistica.curto}</abbr>
+            <abbr title={titulo}>{curto}</abbr>
           </dt>
-          <dd>{totais[estatistica.chave]}</dd>
+          <dd>{valores ? Number(valores[chave]) : '–'}</dd>
         </div>
       ))}
     </dl>

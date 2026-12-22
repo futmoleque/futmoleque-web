@@ -32,6 +32,7 @@ const chaves = {
   membros: (id: string) => ['jogos', 'mensal', id, 'membros'] as const,
   proximos: ['jogos', 'proximos'] as const,
   minhaCarta: ['jogos', 'minha-carta'] as const,
+  totais: ['jogos', 'meus-totais'] as const,
   jogo: (id: string) => ['jogos', 'jogo', id] as const,
   estatisticas: (id: string) => ['jogos', 'jogo', id, 'estatisticas'] as const,
   semConta: (id: string) => ['jogos', 'jogo', id, 'semConta'] as const,
@@ -67,6 +68,14 @@ export const useMinhaCarta = () =>
     queryKey: chaves.minhaCarta,
     queryFn: () => chamar(api.GET('/jogos/minha-carta')),
     refetchInterval: ({ state }) => (state.data?.valeAte ? Math.max(MINUTO, Date.parse(state.data.valeAte) - Date.now()) : false),
+  })
+
+/** Quantos jogos já joguei e a soma dos meus números: em todos ou só nos de um mensal (com os extras dele). */
+export const useMeusTotais = (mensalId?: string, ligada = true) =>
+  useQuery({
+    queryKey: [...chaves.totais, mensalId ?? 'todos'],
+    queryFn: () => chamar(api.GET('/jogos/meus-totais', { params: { query: { mensalId } } })),
+    enabled: ligada,
   })
 
 export const useProximosJogos = () => useQuery({ queryKey: chaves.proximos, queryFn: () => listaOuVazia(api.GET('/jogos/proximos')) })
@@ -271,6 +280,7 @@ export function useLancarEstatisticas(id: string) {
           cliente.setQueryData(chaves.estatisticas(id), sumula)
           // Os meus números também estão na avaliação: sem isto, revê-la mandaria os de antes.
           void cliente.invalidateQueries({ queryKey: chaves.avaliacao(id) })
+          void cliente.invalidateQueries({ queryKey: chaves.totais })
         } catch (falha) {
           fila.current.delete(usuarioId)
           setErro(falha as Error)

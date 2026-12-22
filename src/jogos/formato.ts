@@ -71,6 +71,13 @@ export function rotuloDaDuracao(minutos: number) {
 
 export type SeloDaPresenca = { texto: string; tom: 'verde' | 'ambar' | 'escuro' | 'azul' }
 
+/** "nenhum jogo ainda", "1 jogo", "3 jogos". */
+export function contarJogos(partidas: number | string) {
+  const quantos = Number(partidas)
+  if (!quantos) return 'nenhum jogo ainda'
+  return quantos === 1 ? '1 jogo' : `${quantos} jogos`
+}
+
 /** Selo do jogo na lista: confirmado (com a lotação), na espera, não vou ou responda. */
 export function seloDaPresenca(presenca: MinhaPresenca | null, jogo: Pick<JogoResumo, 'confirmados' | 'vagas'>): SeloDaPresenca {
   const lotacao = `${jogo.confirmados}/${jogo.vagas} jogadores`
