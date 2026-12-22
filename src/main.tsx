@@ -6,6 +6,7 @@ import '@fontsource-variable/inter'
 import '@fontsource-variable/montserrat'
 import App from './App.tsx'
 import AcordandoServidor from './componentes/AcordandoServidor.tsx'
+import { recuperarEstilo } from './recuperarEstilo.ts'
 import './estilos/variaveis.css'
 import './estilos/global.css'
 import './estilos/telas-cheias.css'
@@ -25,6 +26,8 @@ import './estilos/relogio.css'
 import './estilos/sumula.css'
 import './estilos/topo.css'
 import './estilos/busca.css'
+
+recuperarEstilo()
 
 const consultas = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } } })
 
