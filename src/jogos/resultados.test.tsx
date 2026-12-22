@@ -319,7 +319,8 @@ describe('ranking do mensal', () => {
     expect(anos()).toEqual(['?ano=2026'])
   })
 
-  it('com o ano em andamento, a lista fica aberta e o top 12 ainda não sai', async () => {
+  it('até o último segundo do ano, a lista fica aberta e o top 12 ainda não sai', async () => {
+    congelarRelogio('2026-12-31T23:59:59-03:00')
     abrirRanking({ status: 200, corpo: { ano: 2026, partidas: 12, rankings } })
 
     expect(await screen.findByText('O top 12 do ano sai em 1º de janeiro de 2027.')).toBeDefined()
