@@ -270,6 +270,8 @@ describe('avaliação: ações dos admins', () => {
 
     expect(await screen.findByRole('tab', { name: 'Resultados' })).toBeDefined()
     expect(await screen.findByRole('list', { name: 'Destaques da partida' })).toBeDefined()
+    // O painel sai da tela com a troca de aba, mas o aviso aparece mesmo assim.
+    expect(await screen.findByText('Ranking publicado')).toBeDefined()
     expect(postsPara(pedidos, '/ranking/publicar')).toHaveLength(1)
   })
 

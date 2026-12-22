@@ -73,7 +73,7 @@ export default function PainelDoAdminDaAvaliacao({ jogoId, avaliacao }: Props) {
   )
 }
 
-type Acao = { mutate: (entrada: undefined, opcoes: { onSuccess: () => void }) => void; isPending: boolean; isError: boolean; error: Error | null }
+type Acao = { mutateAsync: (entrada: undefined) => Promise<unknown>; isPending: boolean; isError: boolean; error: Error | null }
 
 type PropsDaAcao = {
   rotulo: string
@@ -96,13 +96,16 @@ function AcaoComConfirmacao({ rotulo, pergunta, confirmar, acao, erros, aoConclu
       </button>
     )
 
+  // Pela promessa, e não pelo onSuccess do mutate: publicar troca a aba e tira o painel da tela, e o onSuccess
+  // não roda depois disso. O erro já aparece embaixo da pergunta.
   const executar = () =>
-    acao.mutate(undefined, {
-      onSuccess: () => {
+    acao.mutateAsync(undefined).then(
+      () => {
         setConfirmando(false)
         aoConcluir()
       },
-    })
+      () => {},
+    )
 
   return (
     // Em telas baixas o painel rola por dentro: a pergunta aparece inteira, com os botões.
