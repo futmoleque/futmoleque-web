@@ -7,6 +7,7 @@ import CadastroDados from './paginas/CadastroDados.tsx'
 import CadastroPe from './paginas/CadastroPe.tsx'
 import CadastroPosicoes from './paginas/CadastroPosicoes.tsx'
 import ConfirmarEmail from './paginas/ConfirmarEmail.tsx'
+import Convite from './paginas/Convite.tsx'
 import Entrar from './paginas/Entrar.tsx'
 import GuiaDeEstilo from './paginas/GuiaDeEstilo.tsx'
 import Inicio from './paginas/Inicio.tsx'
@@ -16,6 +17,7 @@ import NaoEncontrada from './paginas/NaoEncontrada.tsx'
 import { ConviteDoAvulso, DetalhesDoJogo, EditarJogo, NovoAvulso } from './paginas/PassosDoAvulso.tsx'
 import PaginaDoMensal from './paginas/PaginaDoMensal.tsx'
 import { ConviteDoMensal, DetalhesDoMensal, EditarMensal, NovoMensal } from './paginas/PassosDoMensal.tsx'
+import PaginaDoJogo from './paginas/PaginaDoJogo.tsx'
 import Perfil from './paginas/Perfil.tsx'
 import RecuperarSenha from './paginas/RecuperarSenha.tsx'
 import RedefinirSenha from './paginas/RedefinirSenha.tsx'
@@ -48,6 +50,8 @@ export default function App() {
             <Route path="jogos/:id/editar" element={<EditarJogo />} />
             <Route path="jogos/:id/detalhes" element={<DetalhesDoJogo />} />
             <Route path="jogos/:id/convite" element={<ConviteDoAvulso />} />
+            <Route path="jogos/:id" element={<PaginaDoJogo />} />
+            <Route path="convite/:codigo" element={<Convite />} />
             <Route path="cadastro/dados" element={<CadastroDados />} />
             <Route path="cadastro/pe" element={<CadastroPe />} />
             <Route path="cadastro/posicoes" element={<CadastroPosicoes />} />

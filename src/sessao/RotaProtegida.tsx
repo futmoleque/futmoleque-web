@@ -1,5 +1,7 @@
+import { useEffect } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { passoPendente, podeAbrir } from '../cadastro/passos.ts'
+import { guardarConvitePendente } from '../jogos/convitePendente.ts'
 import { usePerfil } from './sessao.ts'
 
 /**
@@ -9,6 +11,12 @@ import { usePerfil } from './sessao.ts'
 export default function RotaProtegida() {
   const perfil = usePerfil()
   const local = useLocation()
+  const barrado = !perfil.isPending && (!perfil.data || !podeAbrir(perfil.data, local.pathname))
+
+  // Convite aberto por quem ainda vai entrar ou se cadastrar: o início leva de volta a ele depois (Inicio).
+  useEffect(() => {
+    if (barrado) guardarConvitePendente(local.pathname)
+  }, [barrado, local.pathname])
 
   if (perfil.isPending) return <p className="carregando">Carregando...</p>
   if (!perfil.data) return <Navigate to="/entrar" replace state={{ de: local.pathname }} />
