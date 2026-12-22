@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useId, type CSSProperties } from 'react'
 import Contorno from '../cartinha/Contorno.tsx'
 import { useFotoDoJogador } from '../cartinha/foto.ts'
 import Escudo from '../componentes/Escudo.tsx'
@@ -25,7 +25,7 @@ export default function CartaDaPartida({ nome, posicao, jogador }: Props) {
             {foto ? <img src={foto} alt="" draggable={false} /> : <span className="carta__iniciais">{iniciais(nome)}</span>}
           </div>
           {posicao && <span className="carta__posicao">{posicao}</span>}
-          <figcaption className="carta__nome">{nome}</figcaption>
+          <figcaption className="carta__nome" style={{ '--letras': nome.length } as CSSProperties}>{nome}</figcaption>
           <Escudo className="carta__escudo" />
         </div>
       </div>

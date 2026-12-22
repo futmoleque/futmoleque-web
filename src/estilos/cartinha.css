@@ -157,7 +157,8 @@
   max-width: 88%;
   overflow: hidden;
   font-family: var(--fonte-titulo);
-  font-size: 7.4cqw;
+  /* O nome comprido diminui até caber. */
+  font-size: min(7.4cqw, calc(112cqw / var(--letras, 1)));
   font-weight: 800;
   text-overflow: ellipsis;
   text-transform: uppercase;

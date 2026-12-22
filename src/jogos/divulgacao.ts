@@ -21,9 +21,11 @@ export type Divulgacao = {
   local: string
   /** Formato, Duração, Vagas e Preço avulso, só com o que foi preenchido. */
   pilulas: Pilula[]
+  /** O que o texto junto da imagem chama para fazer: confirmar presença ou, com o jogo encerrado, ver como foi. */
+  chamada: string
 }
 
-type JogoParaDivulgar = Pick<Jogo, 'tipo' | 'nomeDoMensal' | 'inicio' | 'fim'> & {
+type JogoParaDivulgar = Pick<Jogo, 'tipo' | 'nomeDoMensal' | 'inicio' | 'fim' | 'situacao'> & {
   dados: Pick<DadosDoJogo, 'nome' | 'local' | 'jogadoresPorLado' | 'piso' | 'vagas' | 'precoAvulso'>
 }
 
@@ -63,6 +65,7 @@ export function divulgacaoDoJogo(jogo: JogoParaDivulgar): Divulgacao {
     quando: quandoDoJogo(jogo),
     local: dados.local,
     pilulas: pilulas.filter((pilula): pilula is Pilula => Boolean(pilula?.valor)),
+    chamada: jogo.situacao === 'finalizado' ? 'Veja como foi no FutMoleque' : 'Confirme sua presença no FutMoleque',
   }
 }
 
@@ -74,6 +77,7 @@ export function divulgacaoDoProximoJogo(mensal: Mensal, jogo: JogoResumo): Divul
     nomeDoMensal: mensal.nome,
     inicio: jogo.inicio,
     fim: jogo.fim,
+    situacao: jogo.situacao,
     dados: { nome: jogo.nome, local: jogo.local, jogadoresPorLado, piso, vagas: jogo.vagas, precoAvulso },
   })
 }
@@ -96,7 +100,7 @@ export function nomeDoArquivo(divulgacao: Pick<Divulgacao, 'nome' | 'quando'>) {
 
 /** Texto que vai junto com a imagem. */
 export function textoDaDivulgacao(divulgacao: Divulgacao, link: string) {
-  return [`⚽ ${divulgacao.nome}`, divulgacao.quando, divulgacao.local, '', `Confirme sua presença no FutMoleque: ${link}`].join('\n')
+  return [`⚽ ${divulgacao.nome}`, divulgacao.quando, divulgacao.local, '', `${divulgacao.chamada}: ${link}`].join('\n')
 }
 
 /** Lista para o grupo da pelada: confirmados numerados e, se tiver, a espera na ordem. */

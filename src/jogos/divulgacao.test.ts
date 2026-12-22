@@ -17,6 +17,7 @@ const LINK = 'https://futmoleque.pages.dev/jogos/aaaa'
 
 const mensal = {
   tipo: 'mensal',
+  situacao: 'agendado',
   nomeDoMensal: 'Pelada de Sábado',
   inicio: '2026-12-26T08:30:00-03:00',
   fim: '2026-12-26T10:30:00-03:00',
@@ -84,6 +85,12 @@ describe('dados da imagem de divulgação', () => {
     expect(textoDaDivulgacao(divulgacaoDoJogo(mensal), LINK)).toBe(
       ['⚽ Pelada de Sábado', 'Sábado, 26/12 · 08:30 às 10:30', 'Arena Final 614', '', `Confirme sua presença no FutMoleque: ${LINK}`].join('\n'),
     )
+  })
+
+  it('com o jogo encerrado, o texto não pede para confirmar presença', () => {
+    const texto = textoDaDivulgacao(divulgacaoDoJogo({ ...mensal, situacao: 'finalizado' }), LINK)
+    expect(texto).toContain(`Veja como foi no FutMoleque: ${LINK}`)
+    expect(texto).not.toContain('Confirme')
   })
 })
 

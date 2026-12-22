@@ -301,13 +301,39 @@
     grid-column: auto;
   }
 
+  /* Local e dia na linha toda: em meia tela a data e o nome da quadra não cabem. */
+  .campos-do-jogo > :has(> #local),
+  .campos-do-jogo > :has(> .campo-data) {
+    grid-column: 1 / -1;
+  }
+
   .campo-tipo__colunas {
     gap: var(--espaco-2);
+  }
+
+  .acoes-do-passo .botao,
+  .link-de-convite .botao {
+    min-height: 2.75rem;
+  }
+
+  /* O link inteiro embaixo do código. */
+  .link-de-convite__codigo {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .link-de-convite__codigo code {
+    grid-column: 1 / -1;
+    overflow-wrap: anywhere;
+    white-space: normal;
   }
 }
 
 /* Celular bem estreito: o nome do jogo em cima, hora e minuto embaixo na largura toda. */
 @media (max-width: 22rem) {
+  .campos-do-jogo > .campo-horario {
+    grid-column: 1 / -1;
+  }
+
   .linha-de-horario {
     grid-template-columns: minmax(0, 1fr);
   }

@@ -144,7 +144,7 @@ function useMensalEscolhido(inicial: string) {
 /** Avulso solto ou de um mensal em que sou admin (só os admins criam avulso do mensal). */
 function EscolhaDoMensal({ valor, aoEscolher }: { valor: string; aoEscolher: (mensalId: string) => void }) {
   const meus = (useMensais().data ?? []).filter((mensal) => mensal.meuPapel !== 'mensalista')
-  const opcoes = [{ valor: '', rotulo: 'Nenhum (avulso solto)' }, ...meus.map((mensal) => ({ valor: mensal.id, rotulo: mensal.nome }))]
+  const opcoes = [{ valor: '', rotulo: 'Nenhum (solto)' }, ...meus.map((mensal) => ({ valor: mensal.id, rotulo: mensal.nome }))]
   return (
     <CampoDoForm rotulo="Do mensal" nome="mensalId" dica={valor ? 'Os mensalistas são convidados.' : 'Solto: você chama pelo link.'}>
       {(atributos) => <Combobox {...atributos} opcoes={opcoes} valor={valor} aoEscolher={aoEscolher} placeholder="Do mensal" />}
