@@ -4,11 +4,12 @@ import { adminsEscolhidos, avisoDeErro, avulsoSolto, separarJogadores } from './
 import InserirSemConta from './InserirSemConta.tsx'
 import LinhaDoJogador from './LinhaDoJogador.tsx'
 import type { AcaoDoMenu } from './MenuDaLinha.tsx'
+import PorTime from './PorTime.tsx'
 
 type Props = { jogo: Jogo; podeGerir: boolean }
 
 /**
- * Dentro, Lista de espera, Fora e Convidados (sem resposta). Para admin, até o fim do jogo, cada linha tem a chave da
+ * Dentro (por time, depois de separados), Lista de espera, Fora e Convidados (sem resposta). Para admin, até o fim do jogo, cada linha tem a chave da
  * presença (ligada = confirmado; a espera fica ligada, na sua lista) e o menu ⋮ com remover e tornar ou tirar admin.
  */
 export default function ListasDoJogo({ jogo, podeGerir }: Props) {
@@ -34,8 +35,8 @@ export default function ListasDoJogo({ jogo, podeGerir }: Props) {
                 <span>Jogadores</span>
                 {podeGerir && <span>Presença</span>}
               </p>
-              <ul className="lista-do-jogo__itens">
-                {jogadores.map((jogador) => (
+              <PorTime itens={jogadores} className="lista-do-jogo__itens">
+                {(jogador) => (
                   <LinhaDoJogador
                     key={jogador.id}
                     jogador={jogador}
@@ -45,8 +46,8 @@ export default function ListasDoJogo({ jogo, podeGerir }: Props) {
                     remover={podeGerir ? gestao.removerDe(jogador) : undefined}
                     acoes={podeGerir ? gestao.acoesDe(jogador) : undefined}
                   />
-                ))}
-              </ul>
+                )}
+              </PorTime>
             </>
           )}
           {podeGerir && comInserir && <InserirSemConta jogoId={jogo.id} />}

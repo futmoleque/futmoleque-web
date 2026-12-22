@@ -9,6 +9,7 @@ import { separarJogadores } from './detalhes.ts'
 import EncerrarPartida from './EncerrarPartida.tsx'
 import EstadoDaLista from './EstadoDaLista.tsx'
 import NomeDoJogador from './NomeDoJogador.tsx'
+import PorTime from './PorTime.tsx'
 import { linhasDaSumula, mensagemDaSumula } from './sumula.ts'
 import TotaisDoJogo from './TotaisDoJogo.tsx'
 
@@ -36,8 +37,8 @@ export default function SumulaAoVivo({ jogo }: { jogo: Jogo }) {
             </p>
           )}
           <EstadoDaLista consulta={consulta} vazia={!linhas.length} marca="bola" ajuda="Nenhum jogador confirmado. Adicione quem está jogando.">
-            <ul className="sumula__linhas">
-              {linhas.map((linha) => (
+            <PorTime itens={linhas} className="sumula__linhas">
+              {(linha) => (
                 <li key={linha.usuarioId} className="sumula__linha">
                   <div className="sumula__jogador">
                     <Avatar usuarioId={linha.usuarioId} nome={linha.nome} foto={linha.fotoAtualizadaEm} posicao={linha.posicao} />
@@ -45,8 +46,8 @@ export default function SumulaAoVivo({ jogo }: { jogo: Jogo }) {
                   </div>
                   <ContadoresDaSumula linha={linha} lancar={lancar} />
                 </li>
-              ))}
-            </ul>
+              )}
+            </PorTime>
           </EstadoDaLista>
         </section>
       </div>

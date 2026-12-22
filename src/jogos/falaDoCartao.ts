@@ -1,6 +1,7 @@
 import type { NomeDoIcone } from '../componentes/Icone.tsx'
 import type { JogoResumo, MensalResumo } from './api.ts'
 import { contagem, momentoDoJogo, type JogoNoMomento, type Momento } from './momento.ts'
+import { MINIMO_DE_TIMES } from './times.ts'
 
 /** O que o cartão diz agora. Sem `relogio`, o jogo está rolando (o cronômetro corre no cartão); sem `para`, o botão é só um estado. */
 export type FalaDoCartao = {
@@ -14,7 +15,7 @@ export type FalaDoCartao = {
 }
 
 /** O relógio, a frase e o botão da ação da vez de cada momento do jogo. */
-export function falaDoCartao({ id, souAdministrador }: Pick<JogoResumo, 'id' | 'souAdministrador'>, momento: Momento): FalaDoCartao {
+export function falaDoCartao({ id, souAdministrador, confirmados }: Pick<JogoResumo, 'id' | 'souAdministrador' | 'confirmados'>, momento: Momento): FalaDoCartao {
   const pagina = `/jogos/${id}`
   switch (momento.tipo) {
     case 'convite':
@@ -23,8 +24,9 @@ export function falaDoCartao({ id, souAdministrador }: Pick<JogoResumo, 'id' | '
       return {
         relogio: contagem(momento.falta),
         frase: 'para o início do jogo',
-        botao: souAdministrador ? 'Organizar jogadores' : 'Ver jogadores',
-        para: `${pagina}?aba=jogadores`,
+        ...(souAdministrador && Number(confirmados) >= MINIMO_DE_TIMES
+          ? { botao: 'Sortear times', para: `${pagina}/times` }
+          : { botao: 'Ver jogadores', para: `${pagina}?aba=jogadores` }),
       }
     case 'aoVivo':
       return { frase: 'tempo de jogo', botao: souAdministrador ? 'Abrir súmula' : 'Acompanhar', para: `${pagina}?aba=estatisticas` }
