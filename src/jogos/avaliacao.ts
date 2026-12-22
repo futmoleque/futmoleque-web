@@ -1,16 +1,10 @@
 import { ErroDaApi } from '../api/cliente.ts'
-import type { Avaliacao, CorpoDaAvaliacao, ParticipanteDaAvaliacao } from './api.ts'
+import type { ParticipanteDaAvaliacao } from './api.ts'
 import { partesDe } from './formato.ts'
-import { horasEMinutos } from './relogio.ts'
-import { valoresDe, type Valores } from './sumula.ts'
 
 /** Estrelas de 1 a 5 (a nota vale estrelas x 2). */
 export const ESTRELAS = [1, 2, 3, 4, 5] as const
 export const MAXIMO_DE_ESTRELAS = 5
-
-export type Notas = Record<string, number>
-
-const ZERADO: Valores = { gols: 0, assistencias: 0, defesas: 0, desarmes: 0 }
 
 /** Nota com uma casa e vírgula: 9 vira "9,0". */
 export const formatarNota = (valor: number | string) => Number(valor).toFixed(1).replace('.', ',')
@@ -21,32 +15,8 @@ export function fechaAs(terminaEm: string) {
   return `${hora} · ${dia}`
 }
 
-/** Quando fecha e quanto falta ("faltam 23 h 10 min"). */
-export function prazoDaAvaliacao(terminaEm: string, agora: number) {
-  const minutos = Math.max(0, Math.ceil((Date.parse(terminaEm) - agora) / 60_000))
-  return { fechaAs: fechaAs(terminaEm), faltam: minutos > 0 ? `faltam ${horasEMinutos(minutos)}` : 'fechando' }
-}
-
 /** Os outros participantes (quem eu avalio). */
 export const outrosParticipantes = (participantes: ParticipanteDaAvaliacao[]) => participantes.filter((participante) => !participante.souEu)
-
-/** O formulário começa com o que eu já mandei: minhas estatísticas atuais e as notas que eu dei. */
-export function inicioDoFormulario(avaliacao: Avaliacao): { estatisticas: Valores; notas: Notas } {
-  const notas: Notas = {}
-  for (const nota of avaliacao.minhasNotas) notas[nota.usuarioId] = Number(nota.estrelas)
-  return { estatisticas: avaliacao.minhasEstatisticas ? valoresDe(avaliacao.minhasEstatisticas) : ZERADO, notas }
-}
-
-/** Quantos dos outros já têm nota minha. */
-export const avaliados = (outros: ParticipanteDaAvaliacao[], notas: Notas) => outros.filter((outro) => notas[outro.usuarioId]).length
-
-/** Corpo do PUT: minhas estatísticas e só as notas dadas (as que faltam ficam como estavam na API). */
-export function corpoDaAvaliacao(estatisticas: Valores, notas: Notas, outros: ParticipanteDaAvaliacao[]): CorpoDaAvaliacao {
-  return {
-    estatisticas,
-    notas: outros.filter((outro) => notas[outro.usuarioId]).map((outro) => ({ usuarioId: outro.usuarioId, estrelas: notas[outro.usuarioId] })),
-  }
-}
 
 type Mensagens = { 403: string; 409: string }
 

@@ -6,7 +6,8 @@ type Props = {
   rotulo: string
   /** 0 = ainda sem nota. */
   valor: number
-  aoEscolher: (estrelas: number) => void
+  /** `peloTeclado`: veio das setas, que passam por cada nota; no toque (ou Enter), a escolha é aquela. */
+  aoEscolher: (estrelas: number, peloTeclado: boolean) => void
 }
 
 const rotuloDa = (estrelas: number) => (estrelas === 1 ? '1 estrela' : `${estrelas} estrelas`)
@@ -24,7 +25,7 @@ export default function Estrelas({ rotulo, valor, aoEscolher }: Props) {
     if (!(evento.key in teclas)) return
     evento.preventDefault()
     const nova = Math.min(MAXIMO_DE_ESTRELAS, Math.max(1, teclas[evento.key]))
-    aoEscolher(nova)
+    aoEscolher(nova, true)
     botoes.current[nova - 1]?.focus()
   }
 
@@ -42,7 +43,7 @@ export default function Estrelas({ rotulo, valor, aoEscolher }: Props) {
           aria-label={rotuloDa(estrelas)}
           tabIndex={estrelas === focavel ? 0 : -1}
           className={estrelas <= valor ? 'estrela estrela--acesa' : 'estrela'}
-          onClick={() => aoEscolher(estrelas)}
+          onClick={() => aoEscolher(estrelas, false)}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8L12 2.8Z" />
