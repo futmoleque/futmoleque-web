@@ -1,10 +1,18 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { recuperarEstilo } from './recuperarEstilo.ts'
 
+/** Como no Edge: com 404 a folha existe, mas ler as regras dá SecurityError. */
+const folhaComErro = {
+  get cssRules() {
+    throw new DOMException('sem acesso', 'SecurityError')
+  },
+}
+
 function comFolha(carregou: boolean) {
   const folha = document.createElement('link')
   folha.rel = 'stylesheet'
-  Object.defineProperty(folha, 'sheet', { value: carregou ? {} : null })
+  folha.setAttribute('href', '/assets/index.css')
+  Object.defineProperty(folha, 'sheet', { value: carregou ? { cssRules: [{}] } : folhaComErro })
   document.head.replaceChildren(folha)
 }
 
