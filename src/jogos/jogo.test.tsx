@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { abrir, clicar, simularApi } from '../testes/apoio.tsx'
 import { dadosDoJogo, jogoDoMensal, logar, perfilCompleto } from '../testes/jogos.ts'
-import { faixaDeIdade, fichaDoJogo, formatoDoJogo } from './detalhes.ts'
+import { fichaDoJogo, formatoDoJogo } from './detalhes.ts'
 
 const perfil = { 'GET /contas/perfil': { status: 200, corpo: perfilCompleto } }
 const rotaDoJogo = `/jogos/${jogoDoMensal.id}`
@@ -46,9 +46,8 @@ describe('página do jogo', () => {
 
     expect(await screen.findByRole('heading', { name: 'Pelada de Domingo', level: 1 })).toBeDefined()
     expect(screen.getByText('Domingo, 20/12 · 09:00 às 11:00')).toBeDefined()
-    expect(screen.getByText('6x6 · Society · Masculino')).toBeDefined()
+    expect(screen.getByText('6x6 · Society')).toBeDefined()
     expect(screen.getByText(/R\$\s25,00/)).toBeDefined()
-    expect(screen.getByText('18 a 45 anos')).toBeDefined()
     expect(screen.getByRole('link', { name: 'Pelada de Domingo' }).getAttribute('href')).toBe(`/mensais/${jogo.mensalId}`)
     expect(screen.getByText('Responda · 2/14 jogadores')).toBeDefined()
 
@@ -214,11 +213,9 @@ describe('convite', () => {
 })
 
 describe('detalhes do jogo', () => {
-  it('monta o formato, a idade e a ficha só com o que foi preenchido', () => {
-    expect(formatoDoJogo(dadosDoJogo as never)).toBe('6x6 · Society · Masculino')
-    expect(faixaDeIdade(18, 60)).toBe('18 a 60+ anos')
-    expect(faixaDeIdade(null, null)).toBeNull()
-    const semExtras = { ...dadosDoJogo, precoAvulso: null, intensidade: null, idadeMinima: null, idadeMaxima: null }
+  it('monta o formato e a ficha só com o que foi preenchido', () => {
+    expect(formatoDoJogo(dadosDoJogo as never)).toBe('6x6 · Society')
+    const semExtras = { ...dadosDoJogo, precoAvulso: null, intensidade: null }
     expect(fichaDoJogo(semExtras as never).map(([rotulo]) => rotulo)).toEqual(['Formato', 'Duração', 'Vagas'])
   })
 })

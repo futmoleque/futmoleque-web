@@ -10,7 +10,7 @@ export const DIAS_DA_SEMANA: Record<DiaDaSemana, string> = {
   sabado: 'Sábado',
 }
 
-const ORDEM_DOS_DIAS = Object.keys(DIAS_DA_SEMANA) as DiaDaSemana[]
+export const ORDEM_DOS_DIAS = Object.keys(DIAS_DA_SEMANA) as DiaDaSemana[]
 
 /** Dia da semana de uma data "aaaa-mm-dd" (sem depender do fuso do navegador). */
 export function diaDaSemanaDe(data: string): DiaDaSemana {

@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/dias-da-semana": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Os 7 dias da semana (domingo a sábado), para os horários do mensal. */
+        get: operations["ListarDiasDaSemana"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/contas/cadastro": {
         parameters: {
             query?: never;
@@ -13,7 +30,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Pré-cadastro com e-mail e senha. Responde 202 com e-mail novo ou já cadastrado (quem já tem conta recebe um aviso por e-mail). */
+        /** Pré-cadastro com e-mail e senha; envia o e-mail de confirmação do primeiro acesso. */
         post: operations["Cadastrar"];
         delete?: never;
         options?: never;
@@ -253,7 +270,7 @@ export interface paths {
         /** Os mensais de quem está logado, com o próximo jogo de cada um. */
         get: operations["ListarMeusMensais"];
         put?: never;
-        /** Cria o mensal; quem cria vira organizador e mensalista. Gera os jogos das próximas 4 semanas. */
+        /** Cria o mensal; quem cria vira organizador e mensalista. Gera os jogos das próximas 4 semanas de cada horário. */
         post: operations["CriarMensal"];
         delete?: never;
         options?: never;
@@ -268,7 +285,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Página do mensal, com os próximos 4 jogos (gerados na hora, sem duplicar). */
+        /** Página do mensal, com o próximo jogo e as 5 últimas partidas (gera os jogos na hora, sem duplicar). */
         get: operations["ObterMensal"];
         /** Só o organizador. Muda os jogos futuros ainda agendados. */
         put: operations["EditarMensal"];
@@ -489,6 +506,11 @@ export interface components {
             /** Format: int32 */
             soma?: number | string;
         };
+        AvulsoRequisicao: {
+            /** Format: uuid */
+            mensalId: null | string;
+            jogo: components["schemas"]["DadosDoJogo"];
+        };
         CadastroRequisicao: {
             email: string;
             senha: string;
@@ -507,107 +529,12 @@ export interface components {
             id: number | string;
             nome: string;
         };
+        CodigoDeConvite: {
+            codigo: string;
+        };
         ConfirmarEmailRequisicao: {
             email: string;
             token: string;
-        };
-        DadosDoJogador: {
-            nome: string;
-            apelido: null | string;
-            /** Format: date */
-            dataNascimento: null | string;
-            celular: null | string;
-            uf: null | string;
-            /** Format: int32 */
-            cidadeId: null | number | string;
-            cidade: null | string;
-        };
-        DadosPessoais: {
-            nome: string;
-            apelido: null | string;
-            /** Format: date */
-            dataNascimento: null | string;
-            celular: string;
-            uf: string;
-            /** Format: int32 */
-            cidadeId: null | number | string;
-        };
-        EstadoResposta: {
-            uf: string;
-            nome: string;
-        };
-        HttpValidationProblemDetails: {
-            type?: null | string;
-            title?: null | string;
-            /** Format: int32 */
-            status?: null | number | string;
-            detail?: null | string;
-            instance?: null | string;
-            errors?: {
-                [key: string]: string[];
-            };
-        };
-        /** Format: binary */
-        IFormFile: string;
-        LoginRequisicao: {
-            email: string;
-            senha: string;
-        };
-        LoginResposta: {
-            token: string;
-            /** Format: date-time */
-            expiraEm: string;
-        };
-        PeDoJogador: {
-            peDominante: null | components["schemas"]["PeDominante"];
-        };
-        /** @enum {unknown} */
-        PeDominante: "direito" | "esquerdo" | "ambidestro" | null;
-        PerfilResposta: {
-            /** Format: uuid */
-            id: string;
-            email: string;
-            cadastroCompleto: boolean;
-            dados: null | components["schemas"]["DadosDoJogador"];
-            peDominante: null | components["schemas"]["PeDominante"];
-            posicoes: null | components["schemas"]["Posicoes"];
-            atributos: null | components["schemas"]["Atributos"];
-            cartinha: components["schemas"]["Cartinha"];
-        };
-        /** @enum {unknown} */
-        Posicao: "GOL" | "ZAG" | "ALA" | "VOL" | "MEI" | "ATA" | null;
-        Posicoes: {
-            principal: null | components["schemas"]["Posicao"];
-            secundaria: null | components["schemas"]["Posicao"];
-        };
-        ProblemDetails: {
-            type?: null | string;
-            title?: null | string;
-            /** Format: int32 */
-            status?: null | number | string;
-            detail?: null | string;
-            instance?: null | string;
-        };
-        RecuperarSenhaRequisicao: {
-            email: string;
-        };
-        RedefinirSenhaRequisicao: {
-            email: string;
-            token: string;
-            novaSenha: string;
-        };
-        ReenviarConfirmacaoRequisicao: {
-            email: string;
-        };
-        /** Format: binary */
-        Stream: string;
-        AvulsoRequisicao: {
-            /** Format: uuid */
-            mensalId: null | string;
-            jogo: components["schemas"]["DadosDoJogo"];
-        };
-        CodigoDeConvite: {
-            codigo: string;
         };
         ConviteAceito: {
             tipo: components["schemas"]["TipoDeJogo"];
@@ -629,6 +556,18 @@ export interface components {
             /** Format: int32 */
             participantes: number | string;
             jaParticipo: boolean;
+            horarios: null | components["schemas"]["HorarioDoMensal"][];
+        };
+        DadosDoJogador: {
+            nome: string;
+            apelido: null | string;
+            /** Format: date */
+            dataNascimento: null | string;
+            celular: null | string;
+            uf: null | string;
+            /** Format: int32 */
+            cidadeId: null | number | string;
+            cidade: null | string;
         };
         DadosDoJogo: {
             nome: string;
@@ -641,21 +580,57 @@ export interface components {
             /** Format: int32 */
             jogadoresPorLado: null | number | string;
             piso: null | components["schemas"]["Piso"];
-            genero: null | components["schemas"]["Genero"];
             /** Format: int32 */
             vagas: null | number | string;
             /** Format: double */
             precoAvulso: null | number | string;
             intensidade: null | components["schemas"]["Intensidade"];
+        };
+        DadosPessoais: {
+            nome: string;
+            apelido: null | string;
+            /** Format: date */
+            dataNascimento: null | string;
+            celular: string;
+            uf: string;
             /** Format: int32 */
-            idadeMinima: null | number | string;
-            /** Format: int32 */
-            idadeMaxima: null | number | string;
+            cidadeId: null | number | string;
         };
         /** @enum {unknown} */
         DiaDaSemana: "domingo" | "segunda" | "terca" | "quarta" | "quinta" | "sexta" | "sabado";
-        /** @enum {unknown} */
-        Genero: "masculino" | "feminino" | "misto" | null;
+        DiaDaSemanaResposta: {
+            diaDaSemana: components["schemas"]["DiaDaSemana"];
+            nome: string;
+        };
+        EstadoResposta: {
+            uf: string;
+            nome: string;
+        };
+        HorarioDoMensal: {
+            /** Format: uuid */
+            id: string;
+            diaDaSemana: components["schemas"]["DiaDaSemana"];
+            horarioInicio: string;
+        };
+        HorarioRequisicao: {
+            /** Format: uuid */
+            id: null | string;
+            diaDaSemana: null | components["schemas"]["DiaDaSemana"];
+            horarioInicio: string;
+        };
+        HttpValidationProblemDetails: {
+            type?: null | string;
+            title?: null | string;
+            /** Format: int32 */
+            status?: null | number | string;
+            detail?: null | string;
+            instance?: null | string;
+            errors?: {
+                [key: string]: string[];
+            };
+        };
+        /** Format: binary */
+        IFormFile: string;
         /** @enum {unknown} */
         Intensidade: "disputado" | "moderado" | "lazer" | null;
         JogadorNoJogo: {
@@ -709,6 +684,15 @@ export interface components {
             confirmados: number | string;
             minhaPresenca: null | components["schemas"]["MinhaPresenca"];
         };
+        LoginRequisicao: {
+            email: string;
+            senha: string;
+        };
+        LoginResposta: {
+            token: string;
+            /** Format: date-time */
+            expiraEm: string;
+        };
         MembroDoMensal: {
             /** Format: uuid */
             id: string;
@@ -717,32 +701,61 @@ export interface components {
             papel: components["schemas"]["PapelNoMensal"];
         };
         MensalRequisicao: {
-            jogo: components["schemas"]["DadosDoJogo"];
+            nome: string;
+            local: string;
+            /** Format: date */
+            dataInicio: null | string;
+            /** Format: int32 */
+            duracaoMinutos: null | number | string;
+            /** Format: int32 */
+            jogadoresPorLado: null | number | string;
+            piso: null | components["schemas"]["Piso"];
+            /** Format: int32 */
+            vagas: null | number | string;
+            /** Format: double */
+            precoAvulso: null | number | string;
             /** Format: double */
             precoMensal: null | number | string;
+            intensidade: null | components["schemas"]["Intensidade"];
+            horarios: components["schemas"]["HorarioRequisicao"][];
         };
         MensalResposta: {
             /** Format: uuid */
             id: string;
-            jogo: components["schemas"]["DadosDoJogo"];
+            nome: string;
+            local: string;
+            /** Format: date */
+            dataInicio: string;
+            /** Format: int32 */
+            duracaoMinutos: number | string;
+            /** Format: int32 */
+            jogadoresPorLado: number | string;
+            piso: components["schemas"]["Piso"];
+            /** Format: int32 */
+            vagas: number | string;
+            /** Format: double */
+            precoAvulso: null | number | string;
             /** Format: double */
             precoMensal: null | number | string;
-            diaDaSemana: components["schemas"]["DiaDaSemana"];
+            intensidade: null | components["schemas"]["Intensidade"];
+            horarios: components["schemas"]["HorarioDoMensal"][];
             fuso: string;
             organizador: string;
             meuPapel: components["schemas"]["PapelNoMensal"];
             /** Format: int32 */
             mensalistas: number | string;
             codigoConvite: null | string;
-            proximosJogos: components["schemas"]["JogoResumo"][];
+            proximoJogo: null | components["schemas"]["JogoResumo"];
+            ultimosJogos: components["schemas"]["JogoResumo"][];
         };
         MensalResumo: {
             /** Format: uuid */
             id: string;
             nome: string;
             local: string;
-            diaDaSemana: components["schemas"]["DiaDaSemana"];
-            horarioInicio: string;
+            /** Format: date */
+            dataInicio: string;
+            horarios: components["schemas"]["HorarioDoMensal"][];
             /** Format: int32 */
             duracaoMinutos: number | string;
             meuPapel: components["schemas"]["PapelNoMensal"];
@@ -759,15 +772,58 @@ export interface components {
         OrigemNoJogo: "organizador" | "mensalista" | "convidado";
         /** @enum {unknown} */
         PapelNoMensal: "organizador" | "mensalista";
+        PeDoJogador: {
+            peDominante: null | components["schemas"]["PeDominante"];
+        };
         /** @enum {unknown} */
-        Piso: "society" | "salao" | "grama" | "areia" | "terra" | null;
+        PeDominante: "direito" | "esquerdo" | "ambidestro" | null;
+        PerfilResposta: {
+            /** Format: uuid */
+            id: string;
+            email: string;
+            cadastroCompleto: boolean;
+            dados: null | components["schemas"]["DadosDoJogador"];
+            peDominante: null | components["schemas"]["PeDominante"];
+            posicoes: null | components["schemas"]["Posicoes"];
+            atributos: null | components["schemas"]["Atributos"];
+            cartinha: components["schemas"]["Cartinha"];
+        };
+        /** @enum {unknown} */
+        Piso: "society" | "salao" | "grama" | "areia" | "terra";
+        /** @enum {unknown} */
+        Posicao: "GOL" | "ZAG" | "ALA" | "VOL" | "MEI" | "ATA" | null;
+        Posicoes: {
+            principal: null | components["schemas"]["Posicao"];
+            secundaria: null | components["schemas"]["Posicao"];
+        };
         PresencaRequisicao: {
             resposta: null | components["schemas"]["RespostaDePresenca"];
+        };
+        ProblemDetails: {
+            type?: null | string;
+            title?: null | string;
+            /** Format: int32 */
+            status?: null | number | string;
+            detail?: null | string;
+            instance?: null | string;
+        };
+        RecuperarSenhaRequisicao: {
+            email: string;
+        };
+        RedefinirSenhaRequisicao: {
+            email: string;
+            token: string;
+            novaSenha: string;
+        };
+        ReenviarConfirmacaoRequisicao: {
+            email: string;
         };
         /** @enum {unknown} */
         RespostaDePresenca: "pendente" | "vou" | "naoVou";
         /** @enum {unknown} */
         SituacaoDoJogo: "agendado" | "cancelado";
+        /** Format: binary */
+        Stream: string;
         /** @enum {unknown} */
         TipoDeJogo: "mensal" | "avulso";
     };
@@ -779,6 +835,26 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    ListarDiasDaSemana: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiaDaSemanaResposta"][];
+                };
+            };
+        };
+    };
     Cadastrar: {
         parameters: {
             query?: never;
@@ -792,12 +868,14 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Accepted */
-            202: {
+            /** @description Created */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["PerfilResposta"];
+                };
             };
             /** @description Bad Request */
             400: {
@@ -808,8 +886,8 @@ export interface operations {
                     "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
                 };
             };
-            /** @description Too Many Requests */
-            429: {
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -857,15 +935,6 @@ export interface operations {
                     "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
                 };
             };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
         };
     };
     ReenviarConfirmacao: {
@@ -895,15 +964,6 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
             /** @description Service Unavailable */
@@ -1006,15 +1066,6 @@ export interface operations {
                     "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
                 };
             };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
             /** @description Service Unavailable */
             503: {
                 headers: {
@@ -1053,15 +1104,6 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };

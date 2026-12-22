@@ -4,7 +4,8 @@ import Escudo from '../componentes/Escudo.tsx'
 import Icone from '../componentes/Icone.tsx'
 import { useMembros, useMensal, useNovoCodigoDoMensal, type Mensal } from '../jogos/api.ts'
 import { emReais, formatoDoJogo } from '../jogos/detalhes.ts'
-import { dataEHora, horario, rotuloDaDuracao, seloDaPresenca, todoDia } from '../jogos/formato.ts'
+import { dataEHora, horario, rotuloDaDuracao, seloDaPresenca } from '../jogos/formato.ts'
+import { diasNoPlural, resumoDosHorarios } from '../jogos/horarios.ts'
 import LinkDeConvite from '../jogos/LinkDeConvite.tsx'
 import ListaDeJogos from '../jogos/ListaDeJogos.tsx'
 import ListaDeMembros from '../jogos/ListaDeMembros.tsx'
@@ -13,7 +14,7 @@ import { ComMensal } from './PassosDoMensal.tsx'
 
 /**
  * Página do mensal: nome, organizador e Editar (só organizador); o próximo jogo em destaque com a presença,
- * os próximos 4 jogos, os mensalistas com o link de convite, "+ Novo avulso do mensal" e o bloco do ranking (4.4).
+ * os últimos jogos, os mensalistas com o link de convite, "+ Marcar jogo extra" (o avulso do mensal) e o bloco do ranking (4.4).
  */
 export default function PaginaDoMensal() {
   const { id = '' } = useParams()
@@ -26,33 +27,32 @@ function ConteudoDoMensal({ mensal }: { mensal: Mensal }) {
   const [comMembros, setComMembros] = useState(false)
   const membros = useMembros(mensal.id, comMembros)
   const novoCodigo = useNovoCodigoDoMensal(mensal.id)
-  // O próximo é o primeiro agendado; os cancelados da semana seguem na lista, marcados.
-  const proximo = mensal.proximosJogos.find((jogo) => jogo.situacao === 'agendado')
-  const depois = mensal.proximosJogos.filter((jogo) => jogo !== proximo)
-  const { jogo } = mensal
+  // O próximo jogo em destaque; embaixo, as últimas partidas já terminadas (da mais recente para a mais antiga).
+  const proximo = mensal.proximoJogo
+  const ultimos = mensal.ultimosJogos
 
   return (
     <div className="conteudo pagina-do-mensal">
       <header className="pagina-do-mensal__cabeca">
         <Escudo className="pagina-do-mensal__escudo" />
         <div className="pagina-do-mensal__titulo">
-          <span className="eyebrow">Mensal · {todoDia(mensal.diaDaSemana).toLowerCase()}</span>
-          <h1>{jogo.nome}</h1>
+          <span className="eyebrow">Mensal · {diasNoPlural(mensal.horarios)}</span>
+          <h1>{mensal.nome}</h1>
           <p>
             Organizador: <b>{mensal.organizador}</b>
           </p>
         </div>
         <ul className="pagina-do-mensal__dados">
           <li>
-            <Icone nome="relogio" className="icone icone--mini" /> {jogo.horarioInicio} · {rotuloDaDuracao(Number(jogo.duracaoMinutos))}
+            <Icone nome="relogio" className="icone icone--mini" /> {resumoDosHorarios(mensal.horarios)} · {rotuloDaDuracao(Number(mensal.duracaoMinutos))}
           </li>
           <li>
-            <Icone nome="local" className="icone icone--mini" /> {jogo.local}
+            <Icone nome="local" className="icone icone--mini" /> {mensal.local}
           </li>
-          <li>{formatoDoJogo(jogo)}</li>
-          <li>{jogo.vagas} vagas</li>
+          <li>{formatoDoJogo(mensal)}</li>
+          <li>{mensal.vagas} vagas</li>
           {mensal.precoMensal != null && <li>Mensal {emReais(Number(mensal.precoMensal))}</li>}
-          {jogo.precoAvulso != null && <li>Avulso {emReais(Number(jogo.precoAvulso))}</li>}
+          {mensal.precoAvulso != null && <li>Avulso {emReais(Number(mensal.precoAvulso))}</li>}
         </ul>
         {organizador && (
           <Link to={`/mensais/${mensal.id}/editar`} className="botao botao--contorno botao--pequeno pagina-do-mensal__editar" state={{ editando: true }}>
@@ -86,10 +86,10 @@ function ConteudoDoMensal({ mensal }: { mensal: Mensal }) {
           ) : (
             <p className="estado-da-lista">Nenhum jogo agendado nas próximas semanas.</p>
           )}
-          {depois.length > 0 && (
+          {ultimos.length > 0 && (
             <>
-              <h3 className="pagina-do-mensal__subtitulo">Depois</h3>
-              <ListaDeJogos jogos={depois} />
+              <h3 className="pagina-do-mensal__subtitulo">Últimos jogos</h3>
+              <ListaDeJogos jogos={ultimos} />
             </>
           )}
         </section>
@@ -107,7 +107,7 @@ function ConteudoDoMensal({ mensal }: { mensal: Mensal }) {
           </section>
           {organizador && (
             <Link to={`/avulsos/novo?mensal=${mensal.id}`} className="botao botao--dourado">
-              + Novo avulso do mensal
+              + Marcar jogo extra
             </Link>
           )}
           <section className="cartao secao-da-home" aria-labelledby="titulo-ranking">
