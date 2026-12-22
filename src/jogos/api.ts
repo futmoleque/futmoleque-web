@@ -23,12 +23,15 @@ export type SemConta = Esquemas['JogadorSemConta']
 export type EstatisticaDoJogador = Esquemas['EstatisticaDoJogador']
 
 /** Chaves do cache: mudar um jogo ou mensal invalida tudo de jogos (home, mensal e página do jogo). */
+const MINUTO = 60_000
+
 const chaves = {
   tudo: ['jogos'] as const,
   mensais: ['jogos', 'mensais'] as const,
   mensal: (id: string) => ['jogos', 'mensal', id] as const,
   membros: (id: string) => ['jogos', 'mensal', id, 'membros'] as const,
   proximos: ['jogos', 'proximos'] as const,
+  minhaCarta: ['jogos', 'minha-carta'] as const,
   jogo: (id: string) => ['jogos', 'jogo', id] as const,
   estatisticas: (id: string) => ['jogos', 'jogo', id, 'estatisticas'] as const,
   semConta: (id: string) => ['jogos', 'jogo', id, 'semConta'] as const,
@@ -56,6 +59,16 @@ async function listaOuVazia<T>(pedido: Promise<{ data?: T[]; error?: unknown; re
 export const useMensais = () => useQuery({ queryKey: chaves.mensais, queryFn: () => listaOuVazia(api.GET('/mensais')) })
 
 /** Próximas peladas (mensais e avulsos agendados), por data. */
+export type CartaDoInicio = Esquemas['CartaDoInicio']
+
+/** A minha carta na home: a base ou a do prêmio que ainda vale. Busca de novo quando ela troca (`valeAte`). */
+export const useMinhaCarta = () =>
+  useQuery({
+    queryKey: chaves.minhaCarta,
+    queryFn: () => chamar(api.GET('/jogos/minha-carta')),
+    refetchInterval: ({ state }) => (state.data?.valeAte ? Math.max(MINUTO, Date.parse(state.data.valeAte) - Date.now()) : false),
+  })
+
 export const useProximosJogos = () => useQuery({ queryKey: chaves.proximos, queryFn: () => listaOuVazia(api.GET('/jogos/proximos')) })
 
 export const useMensal = (id: string) =>

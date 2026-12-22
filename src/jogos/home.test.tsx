@@ -16,6 +16,66 @@ describe('home do jogador', () => {
     simularApi({ ...perfil, 'GET /mensais': { status: 200, corpo: mensais }, 'GET /jogos/proximos': { status: 200, corpo: jogos } })
     abrir('/')
   }
+  const carta = (tipo: string, premios: [string, number][], mudancas: object = {}) => ({
+    tipo,
+    premios: premios.map(([premio, valor]) => ({ premio, valor, origem: 'Pelada de Domingo' })),
+    nota: 8.5,
+    estatisticas: { gols: 3, assistencias: 1, defesas: 0, desarmes: 2 },
+    valeAte: '2026-12-30T12:00:00-03:00',
+    ...mudancas,
+  })
+  const abrirComCarta = (minhaCarta: object) => {
+    logar()
+    simularApi({ ...perfil, 'GET /mensais': { status: 200, corpo: [] }, 'GET /jogos/proximos': { status: 200, corpo: [] }, 'GET /jogos/minha-carta': { status: 200, corpo: minhaCarta } })
+    abrir('/')
+  }
+  const premiosEscritos = async () => within(await screen.findByRole('list', { name: 'O que você ganhou' })).getAllByRole('listitem').map((item) => item.textContent)
+  const parteDaCarta = (nome: string, parte: string) => screen.getByRole('figure', { name: nome }).querySelector(`.cartinha__${parte}`)!.textContent
+
+  it('com prêmios da partida, a carta fica inform com todos escritos embaixo', async () => {
+    abrirComCarta(carta('inform', [['melhorDaPartida', 8.5], ['artilheiro', 3]]))
+
+    expect(await premiosEscritos()).toEqual(['Melhor da partida', 'Artilheiro'])
+    expect(parteDaCarta('Inform bronze: Ana', 'geral')).toBe('8,5')
+    expect(parteDaCarta('Inform bronze: Ana', 'atributos')).toBe('GOL3AST1DEF0DES2')
+    expect(screen.queryByRole('figure', { name: /^Cartinha/ })).toBeNull()
+  })
+
+  it('prêmio só de estatística e sem nota: o número que deu o prêmio vai no alto', async () => {
+    abrirComCarta(carta('inform', [['garcom', 4]], { nota: null }))
+
+    expect(await premiosEscritos()).toEqual(['Garçom'])
+    expect(parteDaCarta('Inform bronze: Ana', 'geral')).toBe('4')
+    expect(parteDaCarta('Inform bronze: Ana', 'rodape')).toBe('Garçom')
+  })
+
+  it('o melhor do mês manda na carta e soma os da partida, sem repetir', async () => {
+    abrirComCarta(carta('mes', [['melhorDoMes', 9], ['melhorDoMes', 8], ['xerife', 6]]))
+
+    expect(await premiosEscritos()).toEqual(['Melhor do mês', 'Xerife'])
+    expect(screen.getByRole('figure', { name: 'Melhores do mês: Ana' })).toBeDefined()
+  })
+
+  it('o pior da partida fica só com a Bola Bucha', async () => {
+    abrirComCarta(carta('bolaBucha', [['bolaBucha', 2]]))
+
+    expect(await premiosEscritos()).toEqual(['Bola Bucha'])
+    expect(screen.getByRole('figure', { name: 'Bola Bucha · O pior da partida: Ana' })).toBeDefined()
+  })
+
+  it.each([
+    ['sem prêmio valendo', { status: 200, corpo: { tipo: 'base', premios: [], nota: null, estatisticas: null, valeAte: null } }],
+    ['sem resposta da API', { status: 500 }],
+  ])('%s, a carta é a base', async (_, resposta) => {
+    logar()
+    simularApi({ ...perfil, 'GET /mensais': { status: 200, corpo: [] }, 'GET /jogos/proximos': { status: 200, corpo: [] }, 'GET /jogos/minha-carta': resposta })
+    abrir('/')
+
+    await screen.findByText(/A pelada fixa da semana/)
+    expect(screen.getAllByRole('figure')).toHaveLength(1)
+    expect(screen.queryByRole('list', { name: 'O que você ganhou' })).toBeNull()
+  })
+
   const secao = (name: string) => screen.findByRole('region', { name })
 
   it('sem mensal nem avulso, explica cada um e deixa criar', async () => {

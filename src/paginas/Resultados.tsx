@@ -7,7 +7,6 @@ import TelaCheia from '../componentes/TelaCheia.tsx'
 import type { Jogo, Resultado } from '../jogos/api.ts'
 import { formatarNota } from '../jogos/avaliacao.ts'
 import BolaBucha from '../jogos/BolaBucha.tsx'
-import CartaDaPartida from '../jogos/CartaDaPartida.tsx'
 import CartaDoRanking from '../jogos/CartaDoRanking.tsx'
 import CompartilharDestaques from '../jogos/CompartilharDestaques.tsx'
 import ComResultado from '../jogos/ComResultado.tsx'
@@ -99,15 +98,15 @@ function Destaques({ jogo, rankings, destaques }: { jogo: Jogo; rankings: Rankin
   )
 }
 
-/** O melhor da partida vai de inform e o pior, de Bola Bucha; os outros, na carta simples. */
-const cartaDoDestaque = ({ chave, titulo, quem, porExtenso }: DestaquePresente, rankings: Rankings) => ({
+/** Todo destaque vai de inform, com o número que o deu e o título; o pior da partida, de Bola Bucha. */
+const cartaDoDestaque = ({ chave, titulo, ranking, quem, porExtenso }: DestaquePresente, rankings: Rankings) => ({
   id: chave,
   rotulo: `${titulo}: ${quem.nome}, ${porExtenso}`,
   conteudo:
-    chave === 'melhorDaPartida' || chave === 'bolaBucha' ? (
-      <CartaDoRanking premio={chave === 'bolaBucha' ? 'bucha' : informDe(quem.cartaBase)} quem={quem} rankings={rankings} />
+    chave === 'bolaBucha' ? (
+      <CartaDoRanking premio="bucha" quem={quem} rankings={rankings} />
     ) : (
-      <CartaDaPartida nome={quem.nome} posicao={quem.posicaoEmCampo} jogador={{ usuarioId: quem.usuarioId, foto: quem.fotoAtualizadaEm }} />
+      <CartaDoRanking premio={informDe(quem.cartaBase)} quem={quem} rankings={rankings} chave={ranking} rodape={titulo} />
     ),
 })
 

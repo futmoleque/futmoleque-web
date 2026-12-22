@@ -1,12 +1,12 @@
 import { Link } from 'react-router'
 import { nomeDeExibicao, type Perfil } from '../api/cliente.ts'
-import CartinhaDoJogador from '../cartinha/CartinhaDoJogador.tsx'
 import { notaDoAtributo, notaGeral, pontosDos } from '../cartinha/notas.ts'
+import CartaDaHome from './CartaDaHome.tsx'
 
 /** Os 5 atributos da faixa (o modelo mostra estes; os 7 ficam no perfil). */
 const NA_FAIXA = ['velocidade', 'chute', 'passe', 'fisico', 'defesa']
 
-/** Painel do jogador na home: a cartinha, o anel dourado com a nota geral, 5 atributos e "Ver perfil completo". No celular vira a faixa do topo. */
+/** Painel do jogador na home: a carta (com os prêmios que ainda valem), o anel dourado com a nota geral, 5 atributos e "Ver perfil completo". No celular vira a faixa do topo. */
 export default function PainelDoJogador({ perfil }: { perfil: Perfil }) {
   const posicao = perfil.posicoes?.principal
   const geral = notaGeral(perfil.atributos, posicao)
@@ -14,7 +14,7 @@ export default function PainelDoJogador({ perfil }: { perfil: Perfil }) {
   const atributos = NA_FAIXA.map((chave) => todos.find((atributo) => atributo.chave === chave)!)
   return (
     <aside className="painel-jogador" aria-label={`Jogador ${nomeDeExibicao(perfil)}`}>
-      <CartinhaDoJogador perfil={perfil} />
+      <CartaDaHome perfil={perfil} />
       <div className="painel-jogador__dados">
         <AnelDaNota nota={geral} />
         <ul className="painel-jogador__atributos">
