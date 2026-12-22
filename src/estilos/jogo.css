@@ -729,9 +729,7 @@ button.tabela-da-sumula__jogador:hover {
 }
 
 .escolher-admins__nome strong {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   color: var(--branco);
 }
 

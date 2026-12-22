@@ -278,12 +278,9 @@ body:has(.barra-fixa) .notificacoes {
 }
 
 .folha__topo h2 {
-  overflow: hidden;
   font-size: 1rem;
   text-align: center;
-  text-overflow: ellipsis;
   text-transform: none;
-  white-space: nowrap;
 }
 
 .folha__conteudo {
@@ -495,6 +492,19 @@ body:has(.barra-fixa) .notificacoes {
   color: var(--dourado-claro);
 }
 
+/* O link do grupo tem 44 px para tocar sem ocupar mais espaço na capa. */
+a.capa__etiqueta {
+  position: relative;
+}
+
+a.capa__etiqueta::after {
+  position: absolute;
+  inset: 50% -0.5rem auto;
+  height: 2.75rem;
+  content: '';
+  translate: 0 -50%;
+}
+
 /* ---------- Foto do jogador: quadrado arredondado com o selo da posição ---------- */
 .foto-do-jogador {
   position: relative;
@@ -541,11 +551,11 @@ body:has(.barra-fixa) .notificacoes {
   text-align: left;
 }
 
+/* Nome comprido quebra a linha: nunca é cortado. */
 .nome-do-jogador strong,
 .nome-do-jogador small {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 
 .nome-do-jogador strong {
@@ -631,7 +641,8 @@ body:has(.barra-fixa) .notificacoes {
   padding-block: 1.5cqw;
   overflow: hidden;
   font-family: var(--fonte-titulo);
-  font-size: 9.5cqw;
+  /* O nome comprido diminui até caber. */
+  font-size: min(9.5cqw, calc(120cqw / var(--letras, 1)));
   font-weight: 800;
   text-overflow: ellipsis;
   white-space: nowrap;

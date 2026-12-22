@@ -4,6 +4,7 @@ import Icone from '../componentes/Icone.tsx'
 import TelaCheia from '../componentes/TelaCheia.tsx'
 import { useComAtraso } from '../componentes/useComAtraso.ts'
 import { BUSCA_MINIMA, useBuscarJogadores, type Convite, type JogadorEncontrado } from './api.ts'
+import Apelido from './Apelido.tsx'
 import Avatar from './Avatar.tsx'
 import { avisoDeErro } from './detalhes.ts'
 
@@ -85,7 +86,9 @@ function Escolhidos({ jogadores, aoTirar }: { jogadores: JogadorEncontrado[]; ao
             <span className="escolhidos__x">
               <Icone nome="fechar" />
             </span>
-            <small>{nome}</small>
+            <small>
+              <Apelido nome={nome} />
+            </small>
           </button>
         </li>
       ))}

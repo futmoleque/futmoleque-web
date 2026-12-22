@@ -40,6 +40,7 @@ const NUMEROS = [
 const DIVULGACOES = [
   divulgacaoDoJogo({
     tipo: 'mensal',
+    situacao: 'agendado',
     nomeDoMensal: 'Pelada de Sábado',
     inicio: '2026-12-26T08:30:00-03:00',
     fim: '2026-12-26T10:30:00-03:00',
@@ -47,6 +48,7 @@ const DIVULGACOES = [
   }),
   divulgacaoDoJogo({
     tipo: 'avulso',
+    situacao: 'agendado',
     nomeDoMensal: null,
     inicio: '2026-12-30T19:30:00-03:00',
     fim: '2026-12-30T21:00:00-03:00',

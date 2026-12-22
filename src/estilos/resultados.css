@@ -480,11 +480,9 @@
 }
 
 .ranking-do-mensal__nome h2 {
-  overflow: hidden;
   font-size: 1.125rem;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
   text-transform: none;
-  white-space: nowrap;
 }
 
 .ranking-do-mensal__nome p {

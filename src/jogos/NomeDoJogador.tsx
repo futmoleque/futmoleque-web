@@ -1,4 +1,5 @@
 import type { JogadorNoJogo } from './api.ts'
+import Apelido from './Apelido.tsx'
 
 type Props = {
   jogador: Pick<JogadorNoJogo, 'nome' | 'nomeCompleto'> & { semConta?: boolean }
@@ -14,7 +15,7 @@ export default function NomeDoJogador({ jogador, papel, prefixo = '' }: Props) {
     <span className="nome-do-jogador">
       <strong>
         {prefixo}
-        {jogador.nome}
+        <Apelido nome={jogador.nome} />
       </strong>
       {jogador.semConta ? (
         <small className="nome-do-jogador__sem-conta">Sem conta</small>

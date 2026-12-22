@@ -44,6 +44,13 @@ describe('página do jogo', () => {
   // Véspera do jogo de exemplo (20/12 às 09:00): presença aberta.
   beforeEach(() => congelarRelogio())
 
+  it('apelido comprido quebra a linha depois do "_", sem perder nenhuma letra', async () => {
+    abrirJogo({ ...jogo, jogadores: [jogador('u9', 'Nando_Capita_Do_Time')] }, {}, 'jogadores')
+
+    const nome = await screen.findByText('Nando_Capita_Do_Time')
+    expect(nome.querySelectorAll('wbr')).toHaveLength(3)
+  })
+
   it('Info mostra o jogo, a lotação, o organizador e a ficha; Jogadores, as listas sem controles para quem não é admin', async () => {
     abrirJogo(jogo)
 

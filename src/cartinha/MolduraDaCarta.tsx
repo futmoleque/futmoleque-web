@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react'
+import { useId, type CSSProperties, type ReactNode } from 'react'
 import Escudo from '../componentes/Escudo.tsx'
 import Contorno from './Contorno.tsx'
 import Silhueta from './Silhueta.tsx'
@@ -39,7 +39,7 @@ export default function MolduraDaCarta({ tipo, rotulo, destaque, posicao, nome, 
           </div>
           <div className="cartinha__foto">{foto ? <img src={foto} alt="" draggable={false} /> : <Silhueta />}</div>
           <figcaption className="cartinha__nomes">
-            <span className="cartinha__nome-na-carta">{nome}</span>
+            <span className="cartinha__nome-na-carta" style={{ '--letras': nome.length } as CSSProperties}>{nome}</span>
           </figcaption>
           {numeros.length > 0 && (
             <dl className="cartinha__atributos">

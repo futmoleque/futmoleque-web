@@ -278,6 +278,13 @@ code {
   background: var(--azul-suave);
   outline: none;
 }
+@media (max-width: 52rem) {
+  .campo-data__botao {
+    right: 0;
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
 .campo-data__botao svg {
   width: 1.125rem;
   height: 1.125rem;
@@ -1219,6 +1226,11 @@ code {
     margin-inline: calc(-1 * var(--espaco-3));
     padding: clamp(0.875rem, 2.5vh, 1.5rem) var(--espaco-3);
     border-radius: 0;
+  }
+
+  /* A extralarga tira o recuo no PC; na faixa ele volta, senão o título encosta na borda. */
+  .tela-conta--extralarga .tela-conta__hero {
+    padding-inline: var(--espaco-3);
   }
 
   .tela-conta__hero .hero__corpo {
