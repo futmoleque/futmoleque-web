@@ -1,28 +1,36 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { Perfil } from '../api/cliente.ts'
+import Icone, { type NomeDoIcone } from '../componentes/Icone.tsx'
+import { useAgora } from '../componentes/useAgora.ts'
 import { useMensais, useProximosJogos, type JogoResumo, type MensalResumo } from '../jogos/api.ts'
 import BuscaDePeladas from '../jogos/BuscaDePeladas.tsx'
+import { jogoDaVez, porUrgencia } from '../jogos/falaDoCartao.ts'
+import CartaoDoJogo, { CartaoDaPelada } from '../jogos/CartaoDoJogo.tsx'
 import EstadoDaLista from '../jogos/EstadoDaLista.tsx'
-import { dataEHora } from '../jogos/formato.ts'
 import { resumoDosHorarios } from '../jogos/horarios.ts'
-import ListaDeJogos from '../jogos/ListaDeJogos.tsx'
 import PainelDoJogador from '../jogos/PainelDoJogador.tsx'
 import SolicitacoesPendentes from '../jogos/SolicitacoesPendentes.tsx'
 import AbasDosJogos from '../layout/AbasDosJogos.tsx'
 
+type Consulta = { isPending: boolean; isError: boolean; refetch: () => unknown }
+
 /**
- * Home de quem está logado (modelo de 19/12/2026). PC: o painel do jogador à esquerda e, à direita, a busca de
- * peladas (com as solicitações pendentes, para os admins), Mensais e Avulsos
- * lado a lado e as Próximas peladas na largura toda, sem rolar a página (só as listas rolam). Celular: a faixa do jogador,
- * as abas e as seções uma abaixo da outra. Com alguma pelada marcada, as Próximas peladas vêm primeiro.
+ * Home de quem está logado: o painel do jogador (no PC, à esquerda), as abas, a busca com as solicitações pendentes
+ * e os cartões dos Mensais e dos Avulsos, cada um com o botão da ação da vez.
  */
 export default function InicioDoJogador({ perfil }: { perfil: Perfil }) {
   const mensais = useMensais()
   const proximos = useProximosJogos()
-  const comPelada = (proximos.data?.length ?? 0) > 0
-  // Com chave, a troca de ordem só move as seções (nada é montado de novo).
-  const doGrupo = [<SecaoDosMensais key="mensais" consulta={mensais} />, <SecaoDosAvulsos key="avulsos" consulta={proximos} />]
-  const daProximas = <SecaoDasProximas key="proximas" consulta={proximos} />
+  const agora = useAgora()
+  const jogos = porUrgencia(proximos.data ?? [], agora)
+  const meusMensais = mensais.data ?? []
+  const comJogo = meusMensais.map((mensal) => ({ mensal, jogo: jogoDaVez(mensal, jogos, agora) }))
+  const naOrdem = porUrgencia(comJogo.flatMap(({ jogo }) => jogo ?? []), agora)
+  const lugar = (jogo?: JogoResumo) => (jogo ? naOrdem.indexOf(jogo) : naOrdem.length)
+  const souMensalista = (jogo: JogoResumo) => meusMensais.some((mensal) => mensal.id === jogo.mensalId)
+  // Convidado num jogo de mensal que não é meu: aparece como avulso.
+  const avulsos = jogos.filter((jogo) => jogo.tipo === 'avulso' || !souMensalista(jogo))
 
   return (
     <section className="home">
@@ -30,119 +38,84 @@ export default function InicioDoJogador({ perfil }: { perfil: Perfil }) {
       <div className="conteudo home__grade">
         <PainelDoJogador perfil={perfil} />
         <AbasDosJogos className="abas--home" />
-        <div className={comPelada ? 'home__jogos home__jogos--peladas-primeiro' : 'home__jogos'}>
+        <div className="home__jogos">
           <div className="home__busca">
             <BuscaDePeladas />
             <SolicitacoesPendentes />
           </div>
-          {comPelada ? [daProximas, ...doGrupo] : [...doGrupo, daProximas]}
+          <Secao
+            titulo="Mensais"
+            novo={{ para: '/mensais/novo', rotulo: 'Novo mensal' }}
+            consulta={mensais}
+            vazia={!meusMensais.length}
+            marca="bola"
+            ajuda="A pelada fixa da semana: crie a sua no botão acima e o FutMoleque marca os jogos e chama os mensalistas."
+          >
+            {comJogo
+              .sort((a, b) => lugar(a.jogo) - lugar(b.jogo))
+              .map(({ mensal, jogo }) => (
+                <CartaoDoMensal key={mensal.id} mensal={mensal} jogo={jogo} />
+              ))}
+          </Secao>
+          <Secao
+            titulo="Avulsos"
+            novo={{ para: '/avulsos/novo', rotulo: 'Novo avulso' }}
+            // Sem os mensais não dá para saber de quais eu participo.
+            consulta={mensais.isPending ? mensais : proximos}
+            vazia={!avulsos.length}
+            marca="campo"
+            ajuda="Um jogo numa data só: crie o seu no botão acima ou ache uma pelada pela busca."
+          >
+            {avulsos.map((jogo) => (
+              <CartaoDoJogo key={jogo.id} jogo={jogo} etiqueta={etiquetaDoAvulso(jogo)} />
+            ))}
+          </Secao>
         </div>
       </div>
     </section>
   )
 }
 
-function SecaoDosMensais({ consulta }: { consulta: ReturnType<typeof useMensais> }) {
+const etiquetaDoAvulso = ({ tipo, nomeDoMensal }: JogoResumo) => (tipo === 'mensal' ? 'Grupo mensal' : nomeDoMensal ? `Extra · ${nomeDoMensal}` : 'Avulso')
+
+type PropsDaSecao = {
+  titulo: string
+  novo: { para: string; rotulo: string }
+  consulta: Consulta
+  vazia: boolean
+  marca: NomeDoIcone
+  ajuda: string
+  children: ReactNode
+}
+
+/** Título com o botão de criar e a fila de cartões: de lado no celular, em grade no PC. */
+function Secao({ titulo, novo, consulta, vazia, marca, ajuda, children }: PropsDaSecao) {
+  const idDoTitulo = `titulo-${titulo.toLowerCase()}`
   return (
-    <section className="cartao secao-da-home" aria-labelledby="titulo-mensais">
-      <header className="secao-da-home__cabeca">
-        <h2 id="titulo-mensais">Mensais</h2>
-        <Link to="/mensais/novo" className="acao-dourada">
-          + Novo mensal
+    <section className="secao-de-cartoes" aria-labelledby={idDoTitulo}>
+      <header className="secao-de-cartoes__cabeca">
+        <h2 id={idDoTitulo}>{titulo}</h2>
+        <Link to={novo.para} className="secao-de-cartoes__novo">
+          {novo.rotulo}
+          <Icone nome="novo" />
         </Link>
       </header>
-      <EstadoDaLista
-        consulta={consulta}
-        vazia={consulta.data?.length === 0}
-        marca="bola"
-        ajuda="A pelada fixa da semana: o FutMoleque marca os jogos e convida os mensalistas."
-        selo="Nenhuma pelada mensal ativa"
-        acao={{ para: '/mensais/novo', rotulo: 'Novo mensal' }}
-      >
-        <ul className="itens-da-secao">
-          {consulta.data?.map((mensal) => <ItemDoMensal key={mensal.id} mensal={mensal} />)}
-        </ul>
+      <EstadoDaLista consulta={consulta} vazia={vazia} marca={marca} ajuda={ajuda} compacta>
+        <div className="fila-de-cartoes">{children}</div>
       </EstadoDaLista>
     </section>
   )
 }
 
-function SecaoDosAvulsos({ consulta }: { consulta: ReturnType<typeof useProximosJogos> }) {
-  const avulsos = (consulta.data ?? []).filter((jogo) => jogo.tipo === 'avulso')
+function CartaoDoMensal({ mensal, jogo }: { mensal: MensalResumo; jogo?: JogoResumo }) {
+  const pagina = `/mensais/${mensal.id}`
+  if (jogo) return <CartaoDoJogo jogo={jogo} nome={mensal.nome} etiqueta="Grupo mensal" para={pagina} />
   return (
-    <section className="cartao secao-da-home" aria-labelledby="titulo-avulsos">
-      <header className="secao-da-home__cabeca">
-        <h2 id="titulo-avulsos">Avulsos</h2>
-        <Link to="/avulsos/novo" className="acao-dourada">
-          + Novo avulso
-        </Link>
-      </header>
-      <EstadoDaLista
-        consulta={consulta}
-        vazia={avulsos.length === 0}
-        marca="campo"
-        ajuda="Um jogo numa data só: marque e chame quem quiser pelo link de convite."
-        selo="Nenhum avulso marcado"
-        acao={{ para: '/avulsos/novo', rotulo: 'Novo avulso' }}
-      >
-        <ul className="itens-da-secao">
-          {avulsos.map((jogo) => <ItemDoAvulso key={jogo.id} jogo={jogo} />)}
-        </ul>
-      </EstadoDaLista>
-    </section>
-  )
-}
-
-function SecaoDasProximas({ consulta }: { consulta: ReturnType<typeof useProximosJogos> }) {
-  return (
-    <section className="cartao secao-da-home secao-da-home--proximas" aria-labelledby="titulo-proximas">
-      <header className="secao-da-home__cabeca">
-        <h2 id="titulo-proximas">Próximas peladas</h2>
-        <Link to="/jogos" className="acao-dourada">
-          Ver todas →
-        </Link>
-      </header>
-      <EstadoDaLista
-        consulta={consulta}
-        vazia={consulta.data?.length === 0}
-        marca="jogos"
-        ajuda="Nenhuma pelada marcada. Crie um mensal ou um avulso, ou entre pelo link de convite que receber."
-        compacta
-      >
-        <ListaDeJogos jogos={consulta.data ?? []} />
-      </EstadoDaLista>
-    </section>
-  )
-}
-
-function ItemDoMensal({ mensal }: { mensal: MensalResumo }) {
-  return (
-    <li>
-      <Link to={`/mensais/${mensal.id}`} className="item-da-secao">
-        <strong>{mensal.nome}</strong>
-        <span>
-          {resumoDosHorarios(mensal.horarios)} · {mensal.local}
-        </span>
-        <small>
-          {mensal.proximoJogo ? `Próximo: ${dataEHora(mensal.proximoJogo.inicio)} · ${mensal.proximoJogo.confirmados} confirmados` : 'Sem jogo agendado'}
-        </small>
+    <CartaoDaPelada nome={mensal.nome} etiqueta="Grupo mensal" quando={resumoDosHorarios(mensal.horarios)} para={pagina}>
+      <p className="cartao-do-jogo__frase">Sem jogo agendado</p>
+      <Link to={pagina} className="cartao-do-jogo__botao">
+        Ver mensal
       </Link>
-    </li>
-  )
-}
-
-function ItemDoAvulso({ jogo }: { jogo: JogoResumo }) {
-  return (
-    <li>
-      <Link to={`/jogos/${jogo.id}`} className="item-da-secao">
-        <strong>{jogo.nome}</strong>
-        <span>
-          {dataEHora(jogo.inicio)} · {jogo.local}
-        </span>
-        <small>
-          {jogo.confirmados} de {jogo.vagas} confirmados{jogo.nomeDoMensal ? ` · ${jogo.nomeDoMensal}` : ''}
-        </small>
-      </Link>
-    </li>
+    </CartaoDaPelada>
   )
 }

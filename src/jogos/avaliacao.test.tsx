@@ -332,7 +332,7 @@ describe('resultados do jogo', () => {
   })
 })
 
-describe('cartão da home com a avaliação', () => {
+describe('avaliação no cartão do início e em Próximas peladas', () => {
   beforeEach(() => congelarRelogio('2026-12-20T11:30:00-03:00'))
 
   const comAvaliacao = (fase: string, jaAvaliei: boolean) => ({
@@ -340,40 +340,47 @@ describe('cartão da home com a avaliação', () => {
     situacao: 'finalizado',
     avaliacao: { fase, terminaEm: TERMINA, publicadaEm: fase === 'publicada' ? TERMINA : null },
     jaAvaliei,
+    souParticipante: true,
   })
 
-  function abrirHome(jogoResumo: object) {
+  function abrirEm(rota: string, jogoResumo: object) {
     logar()
     simularApi({
       'GET /contas/perfil': { status: 200, corpo: perfilCompleto },
       'GET /mensais': { status: 200, corpo: [] },
       'GET /jogos/proximos': { status: 200, corpo: [jogoResumo] },
     })
-    abrir('/')
+    abrir(rota)
   }
 
-  it('aberta e sem avaliar: "Avalie até 11:00 · 21/12" e o botão leva à avaliação', async () => {
-    abrirHome(comAvaliacao('aberta', false))
+  it.each([
+    ['aberta', false, 'para avaliar os jogadores', 'Avaliar jogadores', '/avaliar'],
+    ['publicada', true, 'veja quem foi o melhor em campo', 'Ver resultados', '/resultados'],
+  ])('início, avaliação %s (já avaliei: %s): o botão leva à ação', async (fase, jaAvaliei, frase, botao, fim) => {
+    abrirEm('/', comAvaliacao(fase, jaAvaliei))
 
-    const proximas = await screen.findByRole('region', { name: 'Próximas peladas' })
-    expect(await within(proximas).findByText('Avalie até 11:00 · 21/12')).toBeDefined()
-    expect(within(proximas).getByRole('link', { name: 'Avaliar jogadores' }).getAttribute('href')).toBe(`${rotaDoJogo}?aba=avaliacao`)
+    expect(await screen.findByText(frase)).toBeDefined()
+    expect(screen.getByRole('link', { name: botao }).getAttribute('href')).toBe(`${rotaDoJogo}${fim}`)
   })
 
-  it('já avaliado: "Avaliação enviada"', async () => {
-    abrirHome(comAvaliacao('aberta', true))
+  it('início, já avaliei: só o estado, sem botão', async () => {
+    abrirEm('/', comAvaliacao('aberta', true))
 
-    const proximas = await screen.findByRole('region', { name: 'Próximas peladas' })
-    expect(await within(proximas).findByText('Avaliação enviada')).toBeDefined()
-    expect(within(proximas).queryByRole('link', { name: 'Avaliar jogadores' })).toBeNull()
-    expect(within(proximas).getByRole('link', { name: 'Ver detalhes da pelada' })).toBeDefined()
+    expect(await screen.findByText('Aguardando avaliações...')).toBeDefined()
+    expect(screen.queryByRole('link', { name: 'Avaliar jogadores' })).toBeNull()
   })
 
-  it('publicado: "Ver resultados"', async () => {
-    abrirHome(comAvaliacao('publicada', true))
+  it('início, avaliação encerrada: só o admin publica', async () => {
+    abrirEm('/', { ...comAvaliacao('encerrada', true), souAdministrador: true })
 
-    const proximas = await screen.findByRole('region', { name: 'Próximas peladas' })
-    expect((await within(proximas).findByRole('link', { name: 'Ver resultados' })).getAttribute('href')).toBe(`${rotaDoJogo}?aba=resultados`)
+    expect((await screen.findByRole('link', { name: 'Publicar ranking' })).getAttribute('href')).toBe(`${rotaDoJogo}?aba=estatisticas`)
+  })
+
+  it('Próximas peladas: até quando avaliar e o botão', async () => {
+    abrirEm('/jogos', comAvaliacao('aberta', false))
+
+    expect(await screen.findByText('Avalie até 11:00 · 21/12')).toBeDefined()
+    expect(screen.getByRole('link', { name: 'Avaliar jogadores' }).getAttribute('href')).toBe(`${rotaDoJogo}/avaliar`)
   })
 })
 

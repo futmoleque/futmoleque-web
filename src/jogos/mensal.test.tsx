@@ -192,24 +192,33 @@ describe('página do mensal', () => {
     abrir(`/mensais/${id}`)
 
     expect(await screen.findByRole('heading', { name: 'Pelada de Domingo', level: 1 })).toBeDefined()
-    expect(screen.getByText('Organizador:').textContent).toBe('Organizador: Ana')
-    expect(screen.getByText('Mensal · domingos')).toBeDefined()
-    expect(screen.getByText('14 vagas por jogo')).toBeDefined()
-    expect(screen.getByText(/Domingo 09:00 · 2 h/)).toBeDefined()
+    expect(screen.getByText('Organizador: Ana')).toBeDefined()
+    expect(screen.getByText(/Domingo 09:00/)).toBeDefined()
     expect(screen.getByRole('link', { name: 'Editar' }).getAttribute('href')).toBe(`/mensais/${id}/editar`)
     expect(screen.getByRole('heading', { name: 'Próximo jogo · 14 confirmados' })).toBeDefined()
-    expect(screen.getByRole('link', { name: '+ Marcar jogo extra' }).getAttribute('href')).toBe(`/avulsos/novo?mensal=${id}`)
-    expect(screen.getByText('Ranking após o 1º jogo finalizado.')).toBeDefined()
+    expect(screen.getByRole('link', { name: '12 mensalistas' }).getAttribute('href')).toBe(`/mensais/${id}/mensalistas`)
+    expect(screen.getByRole('link', { name: 'Marcar jogo extra' }).getAttribute('href')).toBe(`/avulsos/novo?mensal=${id}`)
 
-    const presenca = within(screen.getByRole('group', { name: 'Sua presença' }))
-    expect(presenca.getByText('Você está dentro')).toBeDefined()
-    expect(presenca.queryByRole('button')).toBeNull()
-    // A presença aparece uma vez só (sem o selo antigo "Confirmado · 14/14 jogadores"); as vagas, como número neutro.
-    const proximo = within(screen.getByText('14 de 14 vagas').closest('article')!)
-    expect(proximo.queryByText(/Confirmado ·/)).toBeNull()
-    fireEvent.click(presenca.getByRole('switch', { name: 'Vou jogar' }))
+    clicar('Sua presença: Dentro')
+    const folha = within(screen.getByRole('dialog', { name: 'Sua presença' }))
+    expect(folha.getByText('Você está dentro.')).toBeDefined()
+    fireEvent.click(folha.getByRole('button', { name: /Fora/ }))
     await waitFor(() => expect(pedidos.some((pedido) => pedido.method === 'PUT')).toBe(true))
     expect(await pedidos.find((pedido) => pedido.method === 'PUT')!.json()).toEqual({ resposta: 'naoVou' })
+  })
+
+  it('mostra os três primeiros do ranking do ano e leva a ele', async () => {
+    logar()
+    const linha = { usuarioId: 'u2', nome: 'Bruno', posicao: 'GOL', fotoAtualizadaEm: null, valor: 9.4, jogos: 3 }
+    simularApi({
+      ...perfil,
+      [`GET /mensais/${id}`]: { status: 200, corpo: mensal },
+      [`GET /mensais/${id}/ranking`]: { status: 200, corpo: { ano: 2026, partidas: 3, rankings: { nota: [linha], gols: [], assistencias: [], defesas: [], desarmes: [] } } },
+    })
+    abrir(`/mensais/${id}`)
+
+    expect(await screen.findByText('9,4')).toBeDefined()
+    expect(screen.getByRole('link', { name: /Ranking do ano.*Bruno, nota ?9,4/ }).getAttribute('href')).toBe(`/mensais/${id}/ranking`)
   })
 
   it('da pelada do mensal, o Voltar leva de volta ao mensal', async () => {
@@ -217,26 +226,19 @@ describe('página do mensal', () => {
     simularApi({ ...perfil, [`GET /mensais/${id}`]: { status: 200, corpo: mensal } })
     abrir(`/mensais/${id}`)
 
-    fireEvent.click(await screen.findByRole('link', { name: 'Ver detalhes →' }))
+    fireEvent.click(await screen.findByRole('link', { name: /Domingo, 20\/12/ }))
     expect(await screen.findByRole('heading', { name: 'Jogo não encontrado' })).toBeDefined()
     clicar('Fechar')
     expect(await screen.findByRole('heading', { name: 'Pelada de Domingo', level: 1 })).toBeDefined()
   })
 
-  it.each([
-    [{ resposta: 'naoVou', posicaoNaEspera: null }, 'Você não vai', 'false', []],
-    [{ resposta: 'vou', posicaoNaEspera: 3 }, 'Você está na espera (3º)', 'true', []],
-    [{ resposta: 'pendente', posicaoNaEspera: null }, 'Você ainda não respondeu', 'false', ['Avisar que não vou']],
-  ])('próximo jogo: presença %o mostra o estado e a posição da chave', async (minhaPresenca, texto, ligada, botoes) => {
+  it('sem próximo jogo, mostra a última partida', async () => {
     logar()
-    simularApi({ ...perfil, [`GET /mensais/${id}`]: { status: 200, corpo: { ...mensal, proximoJogo: { ...jogoDoMensal, minhaPresenca } } } })
+    simularApi({ ...perfil, [`GET /mensais/${id}`]: { status: 200, corpo: { ...mensal, proximoJogo: null } } })
     abrir(`/mensais/${id}`)
 
-    const presenca = within(await screen.findByRole('group', { name: 'Sua presença' }))
-    expect(presenca.getByText(texto)).toBeDefined()
-    expect(within(screen.getByText('14 de 14 vagas').closest('article')!).queryByText(/^(Confirmado ·|Na espera \(|Responda ·)/)).toBeNull()
-    expect(presenca.getByRole('switch', { name: 'Vou jogar' }).getAttribute('aria-checked')).toBe(ligada)
-    expect(presenca.queryAllByRole('button').map((botao) => botao.textContent)).toEqual(botoes)
+    expect(await screen.findByRole('heading', { name: /^Última partida/ })).toBeDefined()
+    expect(screen.queryByRole('button', { name: /Sua presença/ })).toBeNull()
   })
 
   const membros = [
@@ -245,24 +247,22 @@ describe('página do mensal', () => {
     { id: 'u3', nome: 'Caio', nomeCompleto: 'Caio Lima', posicao: 'ATA', papel: 'mensalista' },
   ]
 
-  const abrirMensal = (corpo: object, extras = {}) => {
+  const abrirMensalistas = (corpo: object, extras = {}) => {
     logar()
     const pedidos = simularApi({ ...perfil, [`GET /mensais/${id}`]: { status: 200, corpo }, [`GET /mensais/${id}/membros`]: { status: 200, corpo: membros }, ...extras })
-    abrir(`/mensais/${id}`)
+    abrir(`/mensais/${id}/mensalistas`)
     return pedidos
   }
 
   const pedidoPara = (pedidos: Request[], metodo: string, fim: string) => pedidos.find((pedido) => pedido.method === metodo && pedido.url.endsWith(fim))
 
   it('admin: no menu ⋮ de cada um, Remover (com confirmação) e Tornar admin; o organizador não sai', async () => {
-    const pedidos = abrirMensal(mensal, {
+    const pedidos = abrirMensalistas(mensal, {
       [`DELETE /mensais/${id}/membros/u3`]: { status: 204 },
       [`PUT /mensais/${id}/administradores`]: { status: 200, corpo: membros },
     })
 
     expect(await screen.findByText('Caio')).toBeDefined()
-    // A lista aberta não repete o título "Mensalistas" do cartão.
-    expect(screen.getAllByRole('heading', { name: /^Mensalistas/ })).toHaveLength(1)
     expect(screen.queryByRole('button', { name: 'Mais ações para Ana' })).toBeNull()
     expect(screen.getByText(/^Admin ·/)).toBeDefined()
 
@@ -279,7 +279,7 @@ describe('página do mensal', () => {
   })
 
   it('admin: Selecionar admins com o organizador travado e Convidar pela busca', async () => {
-    const pedidos = abrirMensal(mensal, {
+    const pedidos = abrirMensalistas(mensal, {
       [`PUT /mensais/${id}/administradores`]: { status: 200, corpo: membros },
       'GET /jogadores': { status: 200, corpo: [{ usuarioId: 'u9', nome: 'Davi', nomeCompleto: 'Davi Lima', posicao: 'ZAG' }] },
       [`POST /mensais/${id}/membros`]: { status: 200, corpo: membros },
@@ -295,22 +295,45 @@ describe('página do mensal', () => {
     await waitFor(() => expect(pedidoPara(pedidos, 'PUT', '/administradores')).toBeDefined())
     expect(await pedidoPara(pedidos, 'PUT', '/administradores')!.json()).toEqual({ usuarioIds: ['u3'] })
 
-    clicar('Convidar')
+    fireEvent.click(screen.getByRole('link', { name: 'Convidar mensalistas' }))
+    await screen.findByLabelText('Buscar por apelido ou nome')
     preencher('Buscar por apelido ou nome', 'Dav')
-    fireEvent.click(await screen.findByRole('button', { name: 'Adicionar Davi' }))
+    fireEvent.click(await screen.findByRole('checkbox', { name: /Davi/ }))
+    clicar('Convidar 1 jogador')
     await waitFor(() => expect(pedidoPara(pedidos, 'POST', '/membros')).toBeDefined())
     expect(await pedidoPara(pedidos, 'POST', '/membros')!.json()).toEqual({ usuarioId: 'u9' })
+    expect(await screen.findByRole('heading', { name: 'Mensalistas', level: 1 })).toBeDefined()
   })
 
-  it('quem não é admin não vê Editar, Convidar nem o menu ⋮', async () => {
-    abrirMensal({ ...mensal, meuPapel: 'mensalista', souAdministrador: false, codigoConvite: null })
+  it('quem não é admin vê a lista, sem Convidar nem o menu ⋮', async () => {
+    abrirMensalistas({ ...mensal, meuPapel: 'mensalista', souAdministrador: false, codigoConvite: null })
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Ver lista' }))
     expect(await screen.findByText('Caio')).toBeDefined()
-    expect(screen.queryByRole('link', { name: 'Editar' })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Convidar' })).toBeNull()
+    expect(screen.queryByRole('link', { name: /Convidar/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Selecionar admins' })).toBeNull()
     expect(screen.queryByRole('button', { name: /Mais ações|Remover/ })).toBeNull()
-    expect(screen.queryByRole('link', { name: '+ Marcar jogo extra' })).toBeNull()
+  })
+
+  it('Convidar: um erro no meio tira dos escolhidos só quem já entrou', async () => {
+    const achado = (usuarioId: string, nome: string) => ({ usuarioId, nome, nomeCompleto: `${nome} Lima`, posicao: 'ZAG' })
+    logar()
+    simularApi({ ...perfil, [`GET /mensais/${id}`]: { status: 200, corpo: mensal }, [`GET /mensais/${id}/membros`]: { status: 200, corpo: membros }, 'GET /jogadores': { status: 200, corpo: [achado('u8', 'Dani'), achado('u9', 'Danilo')] } })
+    const anterior = globalThis.fetch
+    globalThis.fetch = (async (pedido: Request) => {
+      if (pedido.method !== 'POST') return anterior(pedido)
+      const { usuarioId } = await pedido.clone().json()
+      return usuarioId === 'u8' ? Response.json(membros) : Response.json({ detail: 'Este jogador já é do mensal.' }, { status: 409 })
+    }) as typeof fetch
+    abrir(`/mensais/${id}/convidar`)
+
+    await screen.findByLabelText('Buscar por apelido ou nome')
+    preencher('Buscar por apelido ou nome', 'Dan')
+    fireEvent.click(await screen.findByRole('checkbox', { name: /Dani Lima/ }))
+    fireEvent.click(screen.getByRole('checkbox', { name: /Danilo Lima/ }))
+    clicar('Convidar 2 jogadores')
+
+    expect((await screen.findByRole('alert')).textContent).toContain('Este jogador já é do mensal.')
+    expect(within(screen.getByRole('list', { name: 'Escolhidos' })).getAllByRole('button').map((ficha) => ficha.getAttribute('aria-label'))).toEqual(['Tirar Danilo'])
   })
 
   it('quem não é do mensal vê que ele não foi encontrado', async () => {

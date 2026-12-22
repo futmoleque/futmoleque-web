@@ -129,12 +129,6 @@ export function resumoDosHorarios(horarios: HorarioDaApi[]) {
 /** "20:00", "20:00 e 21:00", "19:00, 20:00 e 21:00". */
 const juntar = (itens: string[]) => (itens.length < 2 ? itens.join('') : `${itens.slice(0, -1).join(', ')} e ${itens.at(-1)}`)
 
-/** "sábados" / "quartas e sábados": para o "Mensal · ..." do topo da página. */
-export function diasNoPlural(horarios: HorarioDaApi[]) {
-  const dias = naOrdem([...new Set(horarios.map((horario) => horario.diaDaSemana))])
-  return juntar(dias.map((dia) => `${DIAS_DA_SEMANA[dia].toLowerCase()}s`))
-}
-
 /** Erros da API nos horários ("Horarios[1].HorarioInicio" vai para a linha 2; "Horarios" vai para os dias). */
 export function errosDosHorariosDaApi(campos: Record<string, string[]>): ErrosDosHorarios {
   const erros: ErrosDosHorarios = { linhas: {} }

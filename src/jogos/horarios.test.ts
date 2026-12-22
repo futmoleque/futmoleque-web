@@ -3,7 +3,6 @@ import {
   alternarDia,
   comJogosPorSemana,
   diaDaLinhaEditavel,
-  diasNoPlural,
   horariosDe,
   horariosParaApi,
   horariosVazios,
@@ -92,6 +91,5 @@ describe('horários do mensal', () => {
       { diaDaSemana: 'sabado' as const, horarioInicio: '20:00' },
     ]
     expect(resumoDosHorarios(salvos)).toBe('Quarta 19:00 · Sábado 20:00 e 21:00')
-    expect(diasNoPlural(salvos)).toBe('quartas e sábados')
   })
 })

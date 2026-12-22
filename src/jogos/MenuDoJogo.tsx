@@ -19,7 +19,7 @@ export default function MenuDoJogo({ jogo }: { jogo: Jogo }) {
           { rotulo: 'Editar jogo', para: `/jogos/${jogo.id}/editar` },
           avulsoSolto(jogo)
             ? { rotulo: 'Selecionar admins', executar: () => setFolha('admins') }
-            : { rotulo: 'Admins do mensal', para: `/mensais/${jogo.mensalId}` },
+            : { rotulo: 'Admins do mensal', para: `/mensais/${jogo.mensalId}/mensalistas` },
           { rotulo: 'Cancelar jogo', executar: () => setFolha('cancelar') },
         ]}
       />
@@ -31,7 +31,9 @@ export default function MenuDoJogo({ jogo }: { jogo: Jogo }) {
 
 function AdminsDoAvulso({ jogo, aoFechar }: { jogo: Jogo; aoFechar: () => void }) {
   const salvar = useAdminsDoJogo(jogo.id)
-  const candidatos = jogo.jogadores.map((jogador) => ({
+  // Quem não tem conta não pode ser admin.
+  const comConta = jogo.jogadores.filter((jogador) => !jogador.semConta)
+  const candidatos = comConta.map((jogador) => ({
     id: jogador.id,
     nome: jogador.nome,
     posicao: jogador.posicao,

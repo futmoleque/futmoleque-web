@@ -197,9 +197,6 @@
     gap: var(--espaco-3);
   }
 
-  .home__jogos:has(.solicitacoes) .itens-da-secao {
-    max-height: clamp(4.5rem, 14vh, 12rem);
-  }
 }
 
 /* Celular: a página rola inteira, os botões descem e dividem a largura. */

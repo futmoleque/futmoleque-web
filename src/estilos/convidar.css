@@ -1,0 +1,228 @@
+/* ---------- Tela Convidar: o link, os escolhidos com a busca (presos no topo) e os resultados ---------- */
+.convidar-pelo-link {
+  display: flex;
+  align-items: start;
+  gap: var(--espaco-3);
+  padding-bottom: var(--espaco-3);
+  border-bottom: 1px solid var(--borda);
+}
+
+.convidar-pelo-link__botao {
+  display: grid;
+  justify-items: center;
+  gap: 0.375rem;
+  min-width: 4rem;
+  padding: 0;
+  font: inherit;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--texto-sobre-escuro);
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.convidar-pelo-link__botao:hover {
+  color: var(--branco);
+  text-decoration: none;
+}
+
+.convidar-pelo-link__botao > span {
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  color: var(--dourado);
+  border: 2px solid var(--dourado);
+  border-radius: 50%;
+}
+
+.convidar-pelo-link__botao:hover > span {
+  color: var(--preto);
+  background: var(--dourado);
+}
+
+.convidar-pelo-link__botao .icone {
+  width: 1.625rem;
+  height: 1.625rem;
+}
+
+.convidar-pelo-link__codigo {
+  display: grid;
+  flex: 1;
+  justify-items: end;
+  min-width: 0;
+  margin: 0;
+  line-height: 1.3;
+}
+
+.convidar-pelo-link__codigo small {
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+
+.convidar-pelo-link__codigo strong {
+  color: var(--branco);
+}
+
+.busca-de-jogadores {
+  position: sticky;
+  z-index: 2;
+  top: calc(env(safe-area-inset-top) + 3.5rem);
+  display: grid;
+  gap: var(--espaco-2);
+  padding-block: 0.25rem;
+  background: var(--pagina);
+}
+
+.busca-de-jogadores__campo {
+  position: relative;
+}
+
+.busca-de-jogadores__campo .icone {
+  position: absolute;
+  top: 50%;
+  left: 0.75rem;
+  color: var(--dourado);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.busca-de-jogadores__campo input {
+  width: 100%;
+  min-height: 2.875rem;
+  padding-left: 2.625rem;
+  border-color: var(--moldura-dourada);
+}
+
+.escolhidos {
+  display: flex;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0.375rem 0 0;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.escolhidos__ficha {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  width: 4rem;
+  padding: 0;
+  font: inherit;
+  color: var(--texto-sobre-escuro);
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.escolhidos__ficha small {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.6875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.escolhidos__x {
+  position: absolute;
+  top: -0.3125rem;
+  right: 0.25rem;
+  display: grid;
+  place-items: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  color: var(--preto);
+  background: var(--dourado);
+  border-radius: 50%;
+}
+
+.escolhidos__x .icone {
+  width: 0.75rem;
+  height: 0.75rem;
+  stroke-width: 3;
+}
+
+.jogadores-achados {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jogador-achado {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 4rem;
+  padding: 0.375rem 0.25rem 0.625rem;
+  cursor: pointer;
+  border-radius: var(--raio);
+}
+
+.jogador-achado:has(input:disabled) {
+  cursor: default;
+}
+
+.jogador-achado:has(input:focus-visible) {
+  outline: 2px solid var(--dourado-claro);
+}
+
+.jogador-achado__ja-esta {
+  flex: none;
+  color: var(--texto-suave);
+}
+
+.jogador-achado__marca {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.625rem;
+  height: 1.625rem;
+  color: var(--preto);
+  border: 1.5px solid var(--texto-suave);
+  border-radius: 50%;
+}
+
+.jogador-achado__marca .icone {
+  width: 1.125rem;
+  height: 1.125rem;
+  opacity: 0;
+  stroke-width: 2.6;
+}
+
+.jogador-achado input:checked + .jogador-achado__marca {
+  background: var(--dourado);
+  border-color: var(--dourado);
+}
+
+.jogador-achado input:checked + .jogador-achado__marca .icone {
+  opacity: 1;
+}
+
+.jogador-achado input:disabled + .jogador-achado__marca {
+  opacity: 0.35;
+}
+
+.recado-da-busca {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  margin: 0;
+  padding: var(--espaco-3);
+  text-align: center;
+  text-wrap: balance;
+  color: var(--texto-suave);
+}
+
+.recado-da-busca strong {
+  font-weight: 600;
+  color: var(--branco);
+}

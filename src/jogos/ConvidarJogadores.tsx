@@ -1,106 +1,143 @@
 import type { UseMutationResult } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
-import { ErroDaApi } from '../api/cliente.ts'
 import Icone from '../componentes/Icone.tsx'
-import { useNotificar } from '../componentes/notificacoes.ts'
+import TelaCheia from '../componentes/TelaCheia.tsx'
 import { useComAtraso } from '../componentes/useComAtraso.ts'
-import { BUSCA_MINIMA, useBuscarJogadores, type JogadorEncontrado } from './api.ts'
-import { rotuloDaPosicao } from './detalhes.ts'
+import { BUSCA_MINIMA, useBuscarJogadores, type Convite, type JogadorEncontrado } from './api.ts'
+import Avatar from './Avatar.tsx'
+import { avisoDeErro } from './detalhes.ts'
+
+/** Quantos a API aceita de uma vez. */
+const MAXIMO_DE_ESCOLHIDOS = 20
 
 type Props = {
-  /** Onde o jogador entra: muda os textos ("no jogo" ou "no mensal"). */
-  destino: 'jogo' | 'mensal'
-  /** POST de adicionar (no jogo ou no mensal), com o id do jogador. */
-  adicionar: UseMutationResult<unknown, Error, string>
-  /** Quem já está (o botão vira "Já está"). */
+  titulo: string
+  /** O que acontece com quem for convidado. */
+  ajuda: string
+  convidar: UseMutationResult<unknown, Error, Convite>
+  /** Quem já está não pode ser escolhido. */
   jaEstao: string[]
+  aoConcluir: (quantos: number) => void
   /** O link de convite, quando houver. */
   children?: ReactNode
 }
 
-/** Painel Convidar (só admin): o link de convite e a busca por apelido ou nome, com Adicionar em cada resultado. */
-export default function ConvidarJogadores({ destino, adicionar, jaEstao, children }: Props) {
+/** Tela Convidar (só admin): o link, a busca por nome ou apelido e os escolhidos, que vão todos de uma vez. */
+export default function ConvidarJogadores({ titulo, ajuda, convidar, jaEstao, aoConcluir, children }: Props) {
   const [termo, setTermo] = useState('')
-  const busca = useBuscarJogadores(useComAtraso(termo, 300))
-  const [erro, setErro] = useState<string | null>(null)
-  const notificar = useNotificar()
-  const curta = termo.trim().length < BUSCA_MINIMA
+  const [escolhidos, setEscolhidos] = useState<JogadorEncontrado[]>([])
+  const quantos = escolhidos.length
+  const tirar = (usuarioId: string) => setEscolhidos((atuais) => atuais.filter((jogador) => jogador.usuarioId !== usuarioId))
+  const alternar = (jogador: JogadorEncontrado) =>
+    escolhidos.some(({ usuarioId }) => usuarioId === jogador.usuarioId) ? tirar(jogador.usuarioId) : setEscolhidos([...escolhidos, jogador])
 
-  function adicionarJogador(jogador: JogadorEncontrado) {
-    setErro(null)
-    adicionar.mutate(jogador.usuarioId, {
-      onSuccess: () => notificar({ tipo: 'sucesso', titulo: 'Jogador adicionado', mensagem: `${jogador.nome} entrou no ${destino}.` }),
-      onError: (falha) => setErro(mensagemDoErro(falha)),
-    })
-  }
+  // Em erro, quem já entrou sai dos escolhidos e os outros ficam para tentar de novo.
+  const enviar = () =>
+    convidar.mutateAsync({ usuarioIds: escolhidos.map(({ usuarioId }) => usuarioId), aoEntrar: tirar }).then(
+      () => aoConcluir(quantos),
+      () => {},
+    )
 
   return (
-    <section className="convidar-jogadores" aria-label="Convidar">
+    <TelaCheia
+      titulo={titulo}
+      barra={
+        <button type="button" className="botao botao--grande botao--dourado" disabled={!quantos || convidar.isPending} onClick={enviar}>
+          {rotuloDoBotao(quantos, convidar.isPending)}
+        </button>
+      }
+    >
       {children}
-      <label className="campo busca-de-jogadores">
-        <span className="campo__rotulo">Buscar por apelido ou nome</span>
-        <span className="busca-de-jogadores__campo">
+      <div className="busca-de-jogadores">
+        {quantos > 0 && <Escolhidos jogadores={escolhidos} aoTirar={tirar} />}
+        <label className="campo busca-de-jogadores__campo">
+          <span className="visualmente-oculto">Buscar por apelido ou nome</span>
           <Icone nome="busca" />
-          <input type="search" value={termo} onChange={(evento) => setTermo(evento.target.value)} placeholder="Digite 3 letras ou mais" autoComplete="off" />
-        </span>
-      </label>
-      {erro && (
+          <input type="search" value={termo} onChange={(evento) => setTermo(evento.target.value)} placeholder="Apelido ou nome" autoComplete="off" />
+        </label>
+      </div>
+      {convidar.isError && (
         <p className="aviso aviso--erro" role="alert">
-          {erro}
+          {avisoDeErro('', convidar.error).mensagem}
         </p>
       )}
-      <ResultadosDaBusca curta={curta} busca={busca} jaEstao={jaEstao} ocupado={adicionar.isPending} aoAdicionar={adicionarJogador} />
-    </section>
+      <Resultados termo={termo} ajuda={ajuda} escolhidos={escolhidos} jaEstao={jaEstao} aoAlternar={alternar} />
+    </TelaCheia>
   )
 }
 
-type PropsDosResultados = {
-  curta: boolean
-  busca: ReturnType<typeof useBuscarJogadores>
-  jaEstao: string[]
-  ocupado: boolean
-  aoAdicionar: (jogador: JogadorEncontrado) => void
+function rotuloDoBotao(quantos: number, enviando: boolean) {
+  if (enviando) return 'Convidando...'
+  if (!quantos) return 'Convidar jogadores'
+  return quantos === 1 ? 'Convidar 1 jogador' : `Convidar ${quantos} jogadores`
 }
 
-function ResultadosDaBusca({ curta, busca, jaEstao, ocupado, aoAdicionar }: PropsDosResultados) {
-  if (curta) return <p className="busca-de-jogadores__ajuda">A busca começa com 3 letras.</p>
-  if (busca.isFetching && !busca.data) return <p className="busca-de-jogadores__ajuda">Buscando...</p>
-  if (busca.isError) return <p className="busca-de-jogadores__ajuda">Não deu para buscar agora. Tente de novo.</p>
-  if (!busca.data?.length) return <p className="busca-de-jogadores__ajuda">Ninguém com esse apelido ou nome.</p>
+function Escolhidos({ jogadores, aoTirar }: { jogadores: JogadorEncontrado[]; aoTirar: (usuarioId: string) => void }) {
   return (
-    <ul className="busca-de-jogadores__itens" aria-label="Resultados da busca">
-      {busca.data.map((jogador) => {
-        const jaEsta = jaEstao.includes(jogador.usuarioId)
-        return (
-          <li key={jogador.usuarioId} className="jogador-no-jogo">
-            <span className="jogador-no-jogo__inicial" aria-hidden="true">
-              {jogador.nome.charAt(0)}
+    <ul className="escolhidos" aria-label="Escolhidos">
+      {jogadores.map(({ usuarioId, nome }) => (
+        <li key={usuarioId}>
+          <button type="button" className="escolhidos__ficha" aria-label={`Tirar ${nome}`} onClick={() => aoTirar(usuarioId)}>
+            <Avatar usuarioId={usuarioId} nome={nome} />
+            <span className="escolhidos__x">
+              <Icone nome="fechar" />
             </span>
-            <div className="jogador-no-jogo__nome">
-              <strong>{jogador.nome}</strong>
-              <small>
-                {jogador.nomeCompleto} · {rotuloDaPosicao(jogador.posicao)}
-              </small>
-            </div>
-            <button
-              type="button"
-              className="botao botao--pequeno botao--dourado"
-              aria-label={jaEsta ? `${jogador.nome} já está` : `Adicionar ${jogador.nome}`}
-              disabled={jaEsta || ocupado}
-              onClick={() => aoAdicionar(jogador)}
-            >
-              {jaEsta ? 'Já está' : 'Adicionar'}
-            </button>
-          </li>
-        )
-      })}
+            <small>{nome}</small>
+          </button>
+        </li>
+      ))}
     </ul>
   )
 }
 
-function mensagemDoErro(erro: Error) {
-  if (!(erro instanceof ErroDaApi)) return 'A API está fora do ar. Tente de novo.'
-  if (erro.status === 403) return 'Só os admins adicionam jogadores.'
-  if (erro.status === 409) return 'Não dá mais para adicionar: o jogo já terminou ou foi cancelado.'
-  return erro.message
+type PropsDosResultados = {
+  termo: string
+  ajuda: string
+  escolhidos: JogadorEncontrado[]
+  jaEstao: string[]
+  aoAlternar: (jogador: JogadorEncontrado) => void
 }
+
+function Resultados({ termo, ajuda, escolhidos, jaEstao, aoAlternar }: PropsDosResultados) {
+  const busca = useBuscarJogadores(useComAtraso(termo, 300))
+  if (termo.trim().length < BUSCA_MINIMA) return <Recado titulo="Chame a galera">Busque quem já está no FutMoleque, a partir de 3 letras. {ajuda}</Recado>
+  if (busca.isError) return <Recado titulo="Não deu para buscar">Tente de novo em instantes.</Recado>
+  if (!busca.data) return <Recado titulo="Buscando...">Só um instante.</Recado>
+  if (!busca.data.length) return <Recado titulo="Ninguém por aqui...">Não achamos ninguém com esse nome ou apelido.</Recado>
+
+  const cheio = escolhidos.length >= MAXIMO_DE_ESCOLHIDOS
+  return (
+    <>
+      {cheio && <p className="recado-da-busca">Você já escolheu {MAXIMO_DE_ESCOLHIDOS}, o máximo de uma vez.</p>}
+      <ul className="jogadores-achados" aria-label="Resultados da busca">
+        {busca.data.map((jogador) => {
+          const jaEsta = jaEstao.includes(jogador.usuarioId)
+          const escolhido = escolhidos.some(({ usuarioId }) => usuarioId === jogador.usuarioId)
+          return (
+            <li key={jogador.usuarioId}>
+              <label className="jogador-achado">
+                <Avatar usuarioId={jogador.usuarioId} nome={jogador.nome} posicao={jogador.posicao} />
+                <span className="nome-do-jogador">
+                  <strong>{jogador.nome}</strong>
+                  <small>{jogador.nomeCompleto}</small>
+                </span>
+                {jaEsta && <small className="jogador-achado__ja-esta">Já está</small>}
+                <input type="checkbox" className="visualmente-oculto" checked={escolhido} disabled={jaEsta || (cheio && !escolhido)} onChange={() => aoAlternar(jogador)} />
+                <span className="jogador-achado__marca" aria-hidden="true">
+                  <Icone nome="visto" />
+                </span>
+              </label>
+            </li>
+          )
+        })}
+      </ul>
+    </>
+  )
+}
+
+const Recado = ({ titulo, children }: { titulo: string; children: ReactNode }) => (
+  <p className="recado-da-busca" role="status">
+    <strong>{titulo}</strong>
+    <span>{children}</span>
+  </p>
+)

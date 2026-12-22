@@ -1,14 +1,4 @@
-/* ---------- Formulário do jogo (mensal e avulso) e página do mensal ---------- */
-
-.botao-texto {
-  padding: 0;
-  font: inherit;
-  font-size: 0.875rem;
-  font-weight: 800;
-  cursor: pointer;
-  background: none;
-  border: 0;
-}
+/* ---------- Formulário do jogo (mensal e avulso) ---------- */
 
 /* Campos do passo em 3 colunas no PC; o tipo de jogo e os campos largos ocupam a linha toda. */
 .campos-do-jogo {
@@ -169,172 +159,13 @@
   min-height: 0;
 }
 
-.lista-de-membros__titulo {
-  display: flex;
-  align-items: center;
-  gap: var(--espaco-2);
-  font-size: 1rem;
-}
-
 .lista-de-membros__itens {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 0.375rem;
-  max-height: clamp(6rem, 22vh, 14rem);
-  margin: 0;
-  padding: 0;
-  overflow-y: auto;
-  list-style: none;
-}
-
-/* ---------- Página do mensal ---------- */
-.pagina-do-mensal {
-  flex: 1 1 0;
-  min-height: 30rem;
-  display: flex;
-  flex-direction: column;
-  gap: clamp(0.75rem, 2vh, 1.25rem);
-  max-width: 88rem;
-  padding-block: clamp(0.75rem, 2.5vh, 1.5rem);
-}
-
-/* Nome, local e dias são texto livre: uma palavra comprida quebra em vez de alargar o cartão. */
-.pagina-do-mensal__cabeca,
-.proximo-jogo {
-  overflow-wrap: anywhere;
-}
-
-.pagina-do-mensal__cabeca {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas:
-    'escudo titulo editar'
-    'escudo dados dados';
-  align-items: center;
-  gap: 0.375rem var(--espaco-3);
-}
-
-.pagina-do-mensal__escudo {
-  grid-area: escudo;
-  width: auto;
-  height: clamp(3.5rem, 11vh, 5.5rem);
-}
-
-.pagina-do-mensal__titulo {
-  grid-area: titulo;
-  display: grid;
-  min-width: 0;
-  gap: 0.125rem;
-}
-
-.pagina-do-mensal__titulo h1 {
-  font-size: clamp(1.25rem, 4vh, 2rem);
-}
-
-.pagina-do-mensal__titulo p {
-  margin: 0;
-  font-size: 0.875rem;
-  color: var(--texto-suave);
-}
-
-.pagina-do-mensal__titulo b {
-  color: var(--branco);
-}
-
-.pagina-do-mensal__editar {
-  grid-area: editar;
-}
-
-.pagina-do-mensal__dados {
-  grid-area: dados;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.375rem;
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.pagina-do-mensal__dados li {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.25rem 0.625rem;
-  font-size: 0.8125rem;
-  font-weight: 700;
-  color: var(--texto);
-  background: var(--superficie-baixa);
-  border: 1px solid var(--borda);
-  border-radius: 999px;
-}
-
-.pagina-do-mensal__grade {
-  display: grid;
-  flex: 1;
-  grid-template-columns: minmax(0, 1.8fr) minmax(18rem, 1fr);
-  grid-template-rows: minmax(0, 1fr);
-  gap: inherit;
-  min-height: 0;
-}
-
-.pagina-do-mensal__jogos {
-  min-height: 0;
-}
-
-.pagina-do-mensal__subtitulo {
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: var(--tracking-rotulo);
-  text-transform: uppercase;
-  color: var(--texto-suave);
-}
-
-.pagina-do-mensal__lado {
-  display: flex;
-  flex-direction: column;
-  gap: inherit;
-  min-height: 0;
-  overflow-y: auto;
-}
-
-/* Cada cartão da coluna fica com a altura do conteúdo (com Convidar e o link, não encolhe por cima do vizinho): a coluna é que rola. */
-.pagina-do-mensal__lado > * {
-  flex: none;
-}
-
-/* Próximo jogo: cartão listrado, com data e horário em destaque e a presença. */
-.proximo-jogo {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--espaco-3);
-  padding: clamp(0.75rem, 2vh, 1.25rem);
-  background:
-    linear-gradient(to right, rgb(6 14 34 / 0.2), rgb(6 14 34 / 0.85)),
-    repeating-linear-gradient(90deg, var(--azul) 0 2.5rem, var(--azul-escuro) 2.5rem 5rem);
-  border: 1px solid var(--moldura-dourada);
-  border-radius: var(--raio);
-}
-
-.proximo-jogo > div:first-child {
-  display: grid;
-  justify-items: start;
-  gap: 0.25rem;
-}
-
-.proximo-jogo__quando {
-  font-family: var(--fonte-titulo);
-  font-size: clamp(1.125rem, 3.4vh, 1.625rem);
-  font-weight: 900;
-  text-transform: uppercase;
-  color: var(--branco);
-}
-
-.proximo-jogo__acoes {
-  display: grid;
-  justify-items: end;
-  gap: var(--espaco-2);
 }
 
 /* ---------- Dias e horários do mensal ---------- */
@@ -473,32 +304,6 @@
   .campo-tipo__colunas {
     gap: var(--espaco-2);
   }
-
-  .pagina-do-mensal__cabeca {
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas:
-      'escudo titulo'
-      'dados dados'
-      'editar editar';
-  }
-
-  .pagina-do-mensal {
-    flex: 1 0 auto;
-    min-height: 0;
-  }
-
-  .pagina-do-mensal__grade {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-  }
-
-  .pagina-do-mensal__lado {
-    overflow: visible;
-  }
-
-  .proximo-jogo__acoes {
-    justify-items: start;
-  }
 }
 
 /* Celular bem estreito: o nome do jogo em cima, hora e minuto embaixo na largura toda. */
@@ -510,11 +315,4 @@
   .linha-de-horario .campo-horario__partes {
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   }
-}
-
-/* Vagas do próximo jogo: só o número, sem cara de selo de presença. */
-.proximo-jogo__vagas {
-  font-size: 0.875rem;
-  font-variant-numeric: tabular-nums;
-  color: var(--texto-sobre-escuro);
 }

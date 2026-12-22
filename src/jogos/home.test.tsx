@@ -11,66 +11,54 @@ const titulosDasSecoes = () => screen.getAllByRole('heading', { level: 2 }).map(
 describe('home do jogador', () => {
   beforeEach(() => congelarRelogio())
 
-  it('com as rotas de jogos ainda em 501, mostra os estados vazios', async () => {
+  const abrirHome = (mensais: object[], jogos: object[]) => {
     logar()
-    simularApi({ ...perfil, 'GET /mensais': { status: 501 }, 'GET /jogos/proximos': { status: 501 } })
+    simularApi({ ...perfil, 'GET /mensais': { status: 200, corpo: mensais }, 'GET /jogos/proximos': { status: 200, corpo: jogos } })
     abrir('/')
+  }
+  const secao = (name: string) => screen.findByRole('region', { name })
 
-    expect(await screen.findByText('Nenhuma pelada mensal ativa')).toBeDefined()
-    expect(await screen.findByText('Nenhum avulso marcado')).toBeDefined()
-    expect(screen.getByText(/Nenhuma pelada marcada/)).toBeDefined()
-    expect(screen.getByRole('link', { name: '+ Novo mensal' }).getAttribute('href')).toBe('/mensais/novo')
-    expect(screen.getByRole('link', { name: '+ Novo avulso' }).getAttribute('href')).toBe('/avulsos/novo')
+  it('sem mensal nem avulso, explica cada um e deixa criar', async () => {
+    abrirHome([], [])
+
+    expect(await screen.findByText(/A pelada fixa da semana/)).toBeDefined()
+    expect(await screen.findByText(/Um jogo numa data só/)).toBeDefined()
+    expect(titulosDasSecoes()).toEqual(['Mensais', 'Avulsos'])
     expect(screen.getByRole('link', { name: 'Novo mensal' }).getAttribute('href')).toBe('/mensais/novo')
     expect(screen.getByRole('link', { name: 'Novo avulso' }).getAttribute('href')).toBe('/avulsos/novo')
     expect(screen.getByRole('link', { name: 'Ver perfil completo' }).getAttribute('href')).toBe('/perfil')
     expect(screen.getByRole('img', { name: /Nota geral \d+/ })).toBeDefined()
   })
 
-  it('lista os mensais, os avulsos e as próximas peladas com o selo da presença', async () => {
-    logar()
-    simularApi({ ...perfil, 'GET /mensais': { status: 200, corpo: [mensalResumo] }, 'GET /jogos/proximos': { status: 200, corpo: [jogoDoMensal, avulso] } })
-    abrir('/')
+  it('o cartão do mensal abre o mensal e o do avulso, o jogo; o botão leva à ação da vez', async () => {
+    abrirHome([mensalResumo], [jogoDoMensal, avulso])
 
-    const mensais = await screen.findByRole('region', { name: 'Mensais' })
-    expect((await within(mensais).findByRole('link', { name: /Pelada de Domingo/ })).getAttribute('href')).toBe(`/mensais/${mensalResumo.id}`)
-    expect(within(screen.getByRole('region', { name: 'Avulsos' })).getByText('Racha de Sábado')).toBeDefined()
-
-    const proximas = screen.getByRole('region', { name: 'Próximas peladas' })
-    expect(within(proximas).getByText('Domingo, 20/12 · 09:00')).toBeDefined()
-    expect(within(proximas).getByText('Confirmado · 14/14 jogadores')).toBeDefined()
-    expect(within(proximas).getByText('Na espera (2º)')).toBeDefined()
-    expect(within(proximas).getAllByRole('link', { name: 'Ver detalhes da pelada' })[0].getAttribute('href')).toBe(`/jogos/${jogoDoMensal.id}`)
+    const mensais = within(await secao('Mensais'))
+    expect((await mensais.findByRole('link', { name: /Pelada de Domingo/ })).getAttribute('href')).toBe(`/mensais/${mensalResumo.id}`)
+    expect(mensais.getByText('Domingo, 20/12 · 09:00')).toBeDefined()
+    expect(mensais.getByText('para o início do jogo')).toBeDefined()
+    const avulsos = within(await secao('Avulsos'))
+    expect((await avulsos.findByRole('link', { name: /Racha de Sábado/ })).getAttribute('href')).toBe(`/jogos/${avulso.id}`)
+    expect(avulsos.queryByText('Pelada de Domingo')).toBeNull()
   })
 
-  it('com alguma pelada, as Próximas peladas vêm antes de Mensais e Avulsos', async () => {
-    logar()
-    simularApi({ ...perfil, 'GET /mensais': { status: 200, corpo: [mensalResumo] }, 'GET /jogos/proximos': { status: 200, corpo: [jogoDoMensal] } })
-    abrir('/')
+  it('jogo de um mensal que não é meu aparece em Avulsos; mensal sem jogo avisa', async () => {
+    abrirHome([{ ...mensalResumo, id: 'bbbbbbbb-0000-0000-0000-000000000099', nome: 'Pelada Parada', proximoJogo: null }], [jogoDoMensal])
 
-    await screen.findByText('Domingo, 20/12 · 09:00')
-    expect(titulosDasSecoes()).toEqual(['Próximas peladas', 'Mensais', 'Avulsos'])
+    const mensais = within(await secao('Mensais'))
+    expect(await mensais.findByText('Sem jogo agendado')).toBeDefined()
+    expect(mensais.getByRole('link', { name: 'Ver mensal' })).toBeDefined()
+    expect((await within(await secao('Avulsos')).findByRole('link', { name: /Pelada de Domingo/ })).getAttribute('href')).toBe(`/jogos/${jogoDoMensal.id}`)
   })
 
-  it('sem pelada, as Próximas peladas ficam embaixo, com o vazio compacto', async () => {
-    logar()
-    simularApi({ ...perfil, 'GET /mensais': { status: 200, corpo: [] }, 'GET /jogos/proximos': { status: 200, corpo: [] } })
-    abrir('/')
-
-    const vazio = (await screen.findByText(/Nenhuma pelada marcada/)).parentElement!
-    expect(titulosDasSecoes()).toEqual(['Mensais', 'Avulsos', 'Próximas peladas'])
-    expect(vazio.className).toContain('estado-da-lista--compacta')
-  })
-
-  it('no dia do jogo, a próxima pelada mostra quanto falta e, ao vivo, o cronômetro', async () => {
+  it('o jogo rolando vem primeiro, com o cronômetro', async () => {
     congelarRelogio('2026-12-20T08:35:00-03:00')
-    logar()
-    simularApi({ ...perfil, 'GET /mensais': { status: 200, corpo: [] }, 'GET /jogos/proximos': { status: 200, corpo: [jogoDoMensal, { ...avulso, inicio: '2026-12-20T07:30:00-03:00', fim: '2026-12-20T09:00:00-03:00' }] } })
-    abrir('/')
+    abrirHome([], [jogoDoMensal, { ...avulso, inicio: '2026-12-20T07:30:00-03:00', fim: '2026-12-20T09:00:00-03:00' }])
 
-    const proximas = await screen.findByRole('region', { name: 'Próximas peladas' })
-    expect(await within(proximas).findByText('Começa em 25 min')).toBeDefined()
-    expect(within(proximas).getByRole('timer', { name: 'Tempo de jogo' }).textContent).toBe('AO VIVO65:00')
+    const avulsos = within(await secao('Avulsos'))
+    expect((await avulsos.findByRole('timer', { name: 'Tempo de jogo' })).textContent).toBe('AO VIVO65:00')
+    expect(avulsos.getAllByRole('article')[0].textContent).toContain('Racha de Sábado')
+    expect(avulsos.getByText('0h25')).toBeDefined()
   })
 
   it('o topo não tem busca, sino nem engrenagem; fica o nome com o menu', async () => {

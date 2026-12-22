@@ -1,0 +1,372 @@
+/* ---------- Cartões das peladas (início e mensal) e a tela do mensal ---------- */
+
+/* A capa com o nome e, embaixo, o relógio, a frase e o botão da vez. O cartão todo abre a pelada; o botão fica por cima. */
+.cartao-do-jogo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--superficie-escura);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+}
+
+.cartao-do-jogo:hover {
+  border-color: var(--moldura-dourada);
+}
+
+.cartao-do-jogo__capa {
+  flex: none;
+  height: 8.25rem;
+}
+
+.cartao-do-jogo__capa .capa__escudo {
+  top: 38%;
+  height: 44%;
+}
+
+.cartao-do-jogo__abrir {
+  position: static;
+  display: grid;
+  align-self: end;
+  min-width: 0;
+  padding: 0.5rem 0.875rem;
+  color: var(--texto-sobre-escuro);
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.7);
+}
+
+.cartao-do-jogo__abrir:hover {
+  text-decoration: none;
+}
+
+.cartao-do-jogo__abrir > * {
+  position: relative;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cartao-do-jogo__abrir strong {
+  font-family: var(--fonte-titulo);
+  font-size: 1.0625rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--branco);
+}
+
+.cartao-do-jogo__abrir small,
+.cartao-do-jogo__etiqueta {
+  font-size: 0.75rem;
+}
+
+.cartao-do-jogo__etiqueta {
+  font-weight: 600;
+  color: var(--dourado-claro);
+}
+
+.cartao-do-jogo__agora {
+  display: grid;
+  flex: 1;
+  align-content: end;
+  justify-items: start;
+  gap: 0.375rem;
+  padding: 0.75rem 0.875rem 0.875rem;
+}
+
+.cartao-do-jogo__relogio {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0.1875rem 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--dourado);
+  background: rgb(216 178 92 / 0.12);
+  border-radius: var(--raio-pequeno);
+}
+
+.cartao-do-jogo__relogio--urgente {
+  color: #fca5a5;
+  background: var(--ao-vivo-fundo);
+}
+
+.cartao-do-jogo__frase {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--texto-suave);
+}
+
+.cartao-do-jogo__botao {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 2.75rem;
+  margin-top: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--dourado-claro);
+  border-radius: var(--raio-botao);
+  box-shadow: inset 0 0 0 1.5px var(--dourado);
+}
+
+.cartao-do-jogo__botao:hover {
+  color: var(--preto);
+  text-decoration: none;
+  background: var(--dourado);
+}
+
+.cartao-do-jogo__botao--apagado,
+.cartao-do-jogo__botao--apagado:hover {
+  color: var(--texto-suave);
+  background: var(--superficie-baixa);
+  box-shadow: none;
+}
+
+/* ---------- Seções do início: título, "Novo ..." e a fila ---------- */
+.secao-de-cartoes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 0.5rem;
+}
+
+.secao-de-cartoes__cabeca {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+}
+
+.secao-de-cartoes__cabeca h2 {
+  font-size: 1.125rem;
+  text-transform: none;
+}
+
+.secao-de-cartoes__novo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--dourado);
+}
+
+.secao-de-cartoes__novo:hover {
+  color: var(--dourado-claro);
+}
+
+.fila-de-cartoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.75rem;
+}
+
+@media (max-width: 52rem) {
+  /* De lado, até a borda da tela, com o cartão seguinte à espreita. */
+  .fila-de-cartoes {
+    display: flex;
+    margin-inline: calc(-1 * var(--espaco-3));
+    padding-inline: var(--espaco-3);
+    overflow-x: auto;
+    scroll-padding-inline: var(--espaco-3);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .fila-de-cartoes > .cartao-do-jogo {
+    flex: 0 0 min(16rem, 74vw);
+    scroll-snap-align: start;
+  }
+}
+
+/* ---------- Tela do mensal ---------- */
+.pagina-do-mensal {
+  width: 100%;
+  max-width: 60rem;
+  margin-inline: auto;
+  background: var(--pagina);
+}
+
+.capa--do-mensal {
+  height: clamp(9.5rem, 24vh, 13rem);
+}
+
+.capa--do-mensal .capa__escudo {
+  height: 46%;
+}
+
+.topo-do-jogo__acao {
+  display: grid;
+  place-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding-inline: 0.5rem;
+  font-weight: 700;
+  color: var(--dourado-claro);
+}
+
+.pagina-do-mensal__blocos {
+  padding: 0 var(--espaco-3) calc(env(safe-area-inset-bottom) + var(--espaco-4));
+}
+
+.titulo-do-bloco {
+  font-size: 1.0625rem;
+  text-transform: none;
+}
+
+.titulo-do-bloco small {
+  font-family: var(--fonte);
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--texto-suave);
+}
+
+.jogo-da-vez .cartao-do-jogo {
+  width: min(16rem, 100%);
+}
+
+.jogo-da-vez__acoes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-2);
+}
+
+.linhas-do-mensal {
+  gap: 0.625rem;
+}
+
+.pagina-do-mensal .linha-grande > span {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.pagina-do-mensal .linha-grande small {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--texto-suave);
+}
+
+.pagina-do-mensal .solicitacoes {
+  margin-bottom: var(--espaco-3);
+}
+
+/* Ranking do ano: a linha e os três primeiros com a medalha. */
+.resumo-do-ranking {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.875rem var(--espaco-3);
+  font-weight: 600;
+  color: var(--branco);
+  background: var(--superficie-escura);
+  border-radius: var(--raio);
+}
+
+.resumo-do-ranking:hover {
+  text-decoration: none;
+  background: var(--cartao-solido);
+}
+
+.resumo-do-ranking__titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+.resumo-do-ranking__titulo > span {
+  flex: 1;
+}
+
+.resumo-do-ranking__titulo .icone {
+  color: var(--texto-suave);
+}
+
+.resumo-do-ranking__primeiros {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espaco-2);
+}
+
+.resumo-do-ranking__lugar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.resumo-do-ranking__lugar > span:last-child {
+  display: grid;
+  justify-items: center;
+  gap: 0.125rem;
+}
+
+.resumo-do-ranking__lugar small {
+  color: var(--texto-suave);
+}
+
+.medalha {
+  padding: 0.0625rem 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  color: var(--preto);
+  border-radius: 999px;
+}
+
+.medalha--ouro {
+  background: linear-gradient(120deg, var(--ouro-claro), var(--ouro));
+}
+
+.medalha--prata {
+  background: linear-gradient(120deg, var(--prata-claro), var(--prata));
+}
+
+.medalha--bronze {
+  background: linear-gradient(120deg, var(--bronze-claro), var(--bronze));
+}
+
+/* Mensalistas: quantos e, para admin, Selecionar admins. */
+.lista-de-membros__cabeca {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+  min-height: 2.75rem;
+}
+
+.lista-de-membros__cabeca h2 {
+  font-size: 1.0625rem;
+  text-transform: none;
+}
+
+/* PC: à esquerda o jogo da vez; à direita, as linhas. O resto embaixo, na largura toda. */
+@media (min-width: 52.01rem) {
+  .pagina-do-mensal {
+    border-inline: 1px solid var(--borda);
+  }
+
+  .pagina-do-mensal__blocos {
+    display: grid;
+    grid-template-columns: 20rem minmax(0, 1fr);
+    column-gap: var(--espaco-4);
+    padding-inline: var(--espaco-4);
+  }
+
+  .pagina-do-mensal__blocos > :nth-child(n + 3) {
+    grid-column: 1 / -1;
+  }
+
+  .pagina-do-mensal__blocos > nav {
+    border-top: 0;
+  }
+
+  .jogo-da-vez .cartao-do-jogo {
+    width: 100%;
+  }
+}
