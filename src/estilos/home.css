@@ -617,9 +617,17 @@
   }
 
   /* Um prêmio por linha, na largura da carta. */
+  .carta-da-home {
+    flex: none;
+    width: clamp(6.5rem, 30vw, 9rem);
+  }
+
+  .painel-jogador__dados {
+    min-width: 0;
+  }
+
   .carta-da-home__premios {
     flex-direction: column;
-    max-width: 9rem;
     font-size: 0.6875rem;
   }
 
