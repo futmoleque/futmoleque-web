@@ -12,7 +12,6 @@ const mensalId = jogoDoMensal.mensalId
 const mensal = {
   id: mensalId,
   ...dadosDoJogo,
-  dataInicio: '2026-12-20',
   duracaoMinutos: 120,
   precoMensal: null,
   horarios: [{ id: 'dddddddd-0000-0000-0000-000000000001', diaDaSemana: 'domingo', horarioInicio: '08:30' }],
@@ -62,11 +61,11 @@ describe('aviso de conflito com o mensal', () => {
     expect(cruzaComOMensal(campos('2027-01-03', '01', '00'), daNoite)).toBe(false)
   })
 
-  it('confere todos os horários do mensal e nada antes de ele começar', () => {
+  it('confere todos os horários do mensal, em qualquer semana', () => {
     const doisNoDomingo = { ...mensal, horarios: [...mensal.horarios, { id: 'y', diaDaSemana: 'domingo', horarioInicio: '18:00' }] } as unknown as Mensal
     expect(cruzaComOMensal(campos('2027-01-03', '18', '30'), doisNoDomingo)).toBe(true)
     expect(cruzaComOMensal(campos('2027-01-03', '12', '00'), doisNoDomingo)).toBe(false)
-    expect(cruzaComOMensal(campos('2026-12-13', '09', '00'), mensal)).toBe(false)
+    expect(cruzaComOMensal(campos('2026-12-13', '09', '00'), mensal)).toBe(true)
   })
 })
 
@@ -116,6 +115,8 @@ describe('criar avulso', () => {
     abrir('/avulsos/novo')
 
     await screen.findByRole('heading', { name: 'Informações gerais' })
+    expect(screen.getByLabelText('Nº de vagas')).toBeDefined()
+    expect(screen.queryByLabelText('Vagas por jogo')).toBeNull()
     preencher('Nome do jogo', 'Racha de Sábado')
     preencher(/^Local/, 'Arena Norte')
     preencher(/^Dia/, '09/01/2099')

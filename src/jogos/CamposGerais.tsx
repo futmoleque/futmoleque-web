@@ -17,16 +17,21 @@ type Props = PropsDosCampos & {
   avisoDoDia?: string
   /** Campo a mais no começo (ex.: "Do mensal" no avulso); a grade passa a 4 colunas para caber sem rolar. */
   antes?: ReactNode
-  /** No lugar do dia e do horário (no mensal: "Começa em" e "Jogos por semana"). */
+  /** No lugar do dia e do horário (no mensal: "Jogos por semana"). */
   quando?: ReactNode
   /** Campos largos antes do tipo de jogo (no mensal: os dias e os horários). */
   depois?: ReactNode
+  /** Rótulo e dica das vagas (no mensal: "Vagas por jogo"). */
+  textosDasVagas?: { rotulo: string; dica: string }
 }
 
+const VAGAS_DO_JOGO = { rotulo: 'Nº de vagas', dica: 'Sugestão: 2 x jogadores por lado + 2.' }
+
 /** Passo 1 (Informações gerais): nome, local, dia, horário, duração, vagas e o tipo de jogo (formato e piso). */
-export default function CamposGerais({ campos, erros, mudar, dicaDoDia, avisoDoDia, antes, quando, depois }: Props) {
+export default function CamposGerais({ campos, erros, mudar, dicaDoDia, avisoDoDia, antes, quando, depois, textosDasVagas = VAGAS_DO_JOGO }: Props) {
+  const grade = antes ? ' campos-do-jogo--4' : quando ? ' campos-do-jogo--mensal' : ''
   return (
-    <div className={antes ? 'campos-do-jogo campos-do-jogo--4' : 'campos-do-jogo'}>
+    <div className={`campos-do-jogo${grade}`}>
       {antes}
       <CampoDoForm rotulo="Nome do jogo" nome="nome" erro={erros.nome}>
         {(atributos) => <input {...atributos} value={campos.nome} maxLength={60} placeholder="Ex.: Pelada de Domingo" onChange={(e) => mudar({ nome: e.target.value })} />}
@@ -36,7 +41,9 @@ export default function CamposGerais({ campos, erros, mudar, dicaDoDia, avisoDoD
       </CampoDoForm>
       {quando ?? (
         <>
-          <CampoDeData rotulo="Dia" campos={campos} mudar={mudar} erro={erros.data ?? avisoDoDia} dica={dicaDoDia} />
+          <CampoDoForm rotulo="Dia" nome="data" erro={erros.data ?? avisoDoDia} dica={dicaDoDia}>
+            {({ name: _nome, ...atributos }) => <EntradaDeData {...atributos} valor={campos.data} min={hoje()} aoMudar={(data) => mudar({ data })} />}
+          </CampoDoForm>
           <fieldset className={erros.hora ? 'campo campo--erro campo-horario' : 'campo campo-horario'}>
             <legend className="campo__rotulo">Horário de início</legend>
             <HoraEMinuto hora={campos.hora} minuto={campos.minuto} aoMudar={mudar} erro={Boolean(erros.hora)} />
@@ -47,7 +54,7 @@ export default function CamposGerais({ campos, erros, mudar, dicaDoDia, avisoDoD
       <CampoDoForm rotulo="Duração" nome="duracaoMinutos" erro={erros.duracaoMinutos}>
         {(atributos) => <Combobox {...atributos} opcoes={OPCOES_DE_DURACAO} valor={campos.duracaoMinutos} aoEscolher={(duracaoMinutos) => mudar({ duracaoMinutos })} placeholder="Duração" />}
       </CampoDoForm>
-      <CampoDoForm rotulo="Nº de vagas" nome="vagas" erro={erros.vagas} dica="Sugestão: 2 x jogadores por lado + 2.">
+      <CampoDoForm rotulo={textosDasVagas.rotulo} nome="vagas" erro={erros.vagas} dica={textosDasVagas.dica}>
         {(atributos) => <input {...atributos} type="number" min={2} max={60} inputMode="numeric" value={campos.vagas} onChange={(e) => mudar({ vagas: e.target.value })} />}
       </CampoDoForm>
       {depois}
@@ -59,19 +66,6 @@ export default function CamposGerais({ campos, erros, mudar, dicaDoDia, avisoDoD
         </div>
       </fieldset>
     </div>
-  )
-}
-
-type PropsDaData = Pick<PropsDosCampos, 'campos' | 'mudar'> & { rotulo: string; erro?: string; dica?: string }
-
-/** A data, de hoje em diante: "Dia" no avulso, "Começa em" no mensal. */
-export function CampoDeData({ rotulo, campos, mudar, erro, dica }: PropsDaData) {
-  return (
-    <CampoDoForm rotulo={rotulo} nome="data" erro={erro} dica={dica}>
-      {(atributos) => (
-        <EntradaDeData id={atributos.id} valor={campos.data} min={hoje()} aoMudar={(data) => mudar({ data })} aria-invalid={atributos['aria-invalid']} aria-describedby={atributos['aria-describedby']} />
-      )}
-    </CampoDoForm>
   )
 }
 

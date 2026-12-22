@@ -60,7 +60,7 @@ function TelaDoAvulso({ passo, total, editando, children }: { passo: Passo; tota
 
 /** O avulso de um mensal começa com os dados do mensal (menos o dia, que precisa ser outro horário). */
 function camposDoAvulsoDoMensal(mensal: Mensal): CamposDoJogo {
-  return { ...camposDoMensal(mensal), nome: `Avulso · ${mensal.nome}`.slice(0, 60), data: '' }
+  return { ...camposDoMensal(mensal), nome: `Avulso · ${mensal.nome}`.slice(0, 60) }
 }
 
 /** /avulsos/novo (com ?mensal={id} quando aberto pela página do mensal). Avançar cria o avulso (POST /jogos) e segue. */

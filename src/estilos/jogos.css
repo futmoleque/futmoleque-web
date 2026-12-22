@@ -29,6 +29,19 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
+/* No mensal são 5 campos antes dos dias: nome e local dividem a 1ª linha; jogos por semana, duração e vagas, a 2ª. */
+.campos-do-jogo--mensal {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.campos-do-jogo--mensal > :nth-child(-n + 5) {
+  grid-column: span 2;
+}
+
+.campos-do-jogo--mensal > :nth-child(-n + 2) {
+  grid-column: span 3;
+}
+
 .campo-tipo,
 .campos-do-jogo__largo {
   grid-column: 1 / -1;
@@ -442,6 +455,9 @@
     grid-column: 1 / -1;
   }
 
+  /* No mensal, jogos por semana e duração lado a lado; as vagas ficam na linha toda. */
+  .campos-do-jogo--mensal > :nth-child(3),
+  .campos-do-jogo--mensal > :nth-child(4),
   .campos-do-jogo--detalhes > :nth-child(2) {
     grid-column: auto;
   }

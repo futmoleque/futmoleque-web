@@ -17,12 +17,12 @@ function somarDias(data: string, dias: number) {
 }
 
 type CamposDoHorario = Pick<CamposDoJogo, 'data' | 'hora' | 'minuto' | 'duracaoMinutos'>
-type MensalDoConflito = Pick<Mensal, 'dataInicio' | 'horarios' | 'duracaoMinutos' | 'proximoJogo'>
+type MensalDoConflito = Pick<Mensal, 'horarios' | 'duracaoMinutos' | 'proximoJogo'>
 
 /**
  * Aviso antecipado da regra de conflito (a API confere de verdade e responde 409): o avulso do mensal não pode cruzar
  * nenhum horário do mensal pela regra (dia da semana, horário e duração), inclusive semanas ainda não geradas.
- * Encostar pode; o próximo jogo do mensal, se cancelado, libera o horário; antes de o mensal começar não há jogo dele.
+ * Encostar pode; o próximo jogo do mensal, se cancelado, libera o horário.
  * Olha a véspera também, por causa do jogo que passa da meia-noite.
  */
 export function cruzaComOMensal(campos: CamposDoHorario, mensal: MensalDoConflito) {
@@ -36,7 +36,6 @@ export function cruzaComOMensal(campos: CamposDoHorario, mensal: MensalDoConflit
 
   return [-1, 0, 1].some((deslocamento) => {
     const dia = somarDias(campos.data, deslocamento)
-    if (dia < mensal.dataInicio) return false
     return mensal.horarios.some((horario) => {
       if (diaDaSemanaDe(dia) !== horario.diaDaSemana) return false
       const comeca = emMinutos(horario.horarioInicio) + deslocamento * MINUTOS_DO_DIA
