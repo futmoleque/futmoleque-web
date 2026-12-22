@@ -1,4 +1,6 @@
 // Dados de exemplo dos jogos para os testes (no formato do contrato docs/contrato-jogos.md do futmoleque-api).
+import { vi } from 'vitest'
+
 const amanha = new Date(Date.now() + 86_400_000).toISOString()
 
 export const perfilCompleto = {
@@ -68,4 +70,13 @@ export const mensalResumo = {
   meuPapel: 'organizador',
   mensalistas: 12,
   proximoJogo: jogoDoMensal,
+}
+
+/**
+ * Hora fixa para os testes que dependem do relógio do jogo: por padrão 19/12/2026 12:00 (Brasília),
+ * véspera dos jogos de exemplo. Só a data é falsa; os timers seguem reais (o apoio volta tudo no afterEach).
+ */
+export function congelarRelogio(iso = '2026-12-19T12:00:00-03:00') {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date(iso))
 }

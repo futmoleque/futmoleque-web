@@ -354,7 +354,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Próximas peladas de quem está logado (mensais e avulsos agendados), por data. */
+        /** Próximas peladas de quem está logado (mensais e avulsos agendados ou em andamento), por data. */
         get: operations["ListarProximosJogos"];
         put?: never;
         post?: never;
@@ -373,7 +373,7 @@ export interface paths {
         };
         /** Página do jogo, com os jogadores convidados e a presença de cada um. */
         get: operations["ObterJogo"];
-        /** Só o organizador e só jogo agendado. 409 se o avulso cruzar o horário de um jogo do mensal. */
+        /** Só o organizador e só jogo que ainda não começou. 409 se o avulso cruzar o horário de um jogo do mensal. */
         put: operations["EditarJogo"];
         post?: never;
         delete?: never;
@@ -391,7 +391,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Só o organizador. Cancelado não volta; no mensal, libera o horário para um avulso. */
+        /** Só o organizador e só antes do início. Cancelado não volta; no mensal, libera o horário para um avulso. */
         post: operations["CancelarJogo"];
         delete?: never;
         options?: never;
@@ -821,7 +821,7 @@ export interface components {
         /** @enum {unknown} */
         RespostaDePresenca: "pendente" | "vou" | "naoVou";
         /** @enum {unknown} */
-        SituacaoDoJogo: "agendado" | "cancelado";
+        SituacaoDoJogo: "agendado" | "cancelado" | "emAndamento" | "finalizado";
         /** Format: binary */
         Stream: string;
         /** @enum {unknown} */

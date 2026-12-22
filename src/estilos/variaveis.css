@@ -54,6 +54,10 @@
   --ambar-borda: rgb(252 211 77 / 0.45);
   --ambar-texto: #fcd34d;
   --roxo-texto: #d8b4fe;
+  /* Ao vivo: o vermelho do selo e do ponto pulsando. */
+  --ao-vivo: #ef4444;
+  --ao-vivo-fundo: rgb(239 68 68 / 0.16);
+  --ao-vivo-borda: rgb(252 165 165 / 0.5);
 
   --fonte: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   /* Títulos: sans geométrica pesada, em maiúsculas. */

@@ -1,13 +1,5 @@
 /** Ícones de linha (24x24, traço da cor do texto). Decorativos: quem usa põe o nome no botão ou link. */
 const desenhos = {
-  busca: <path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm9 16-4-4" />,
-  sino: <path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15L6 16Zm4 4a2 2 0 0 0 4 0" />,
-  engrenagem: (
-    <>
-      <circle cx="12" cy="12" r="3" />
-      <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" />
-    </>
-  ),
   inicio: <path d="M3 11 12 4l9 7v9h-6v-6H9v6H3v-9Z" />,
   explorar: (
     <>

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import Escudo from '../componentes/Escudo.tsx'
 import Icone from '../componentes/Icone.tsx'
-import { useMembros, useMensal, useNovoCodigoDoMensal, type Mensal } from '../jogos/api.ts'
+import { useMembros, useMensal, useNovoCodigoDoMensal, type JogoResumo, type Mensal } from '../jogos/api.ts'
 import { emReais, formatoDoJogo } from '../jogos/detalhes.ts'
 import { dataEHora, horario, rotuloDaDuracao, seloDaPresenca } from '../jogos/formato.ts'
 import { diasNoPlural, resumoDosHorarios } from '../jogos/horarios.ts'
@@ -10,6 +10,8 @@ import LinkDeConvite from '../jogos/LinkDeConvite.tsx'
 import ListaDeJogos from '../jogos/ListaDeJogos.tsx'
 import ListaDeMembros from '../jogos/ListaDeMembros.tsx'
 import PresencaRapida from '../jogos/PresencaRapida.tsx'
+import { RelogioCompacto } from '../jogos/RelogioDoJogo.tsx'
+import { useRelogioDoJogo } from '../jogos/useRelogioDoJogo.ts'
 import { ComMensal } from './PassosDoMensal.tsx'
 
 /**
@@ -67,22 +69,7 @@ function ConteudoDoMensal({ mensal }: { mensal: Mensal }) {
             <h2 id="titulo-proximo-jogo">Próximo jogo{proximo && ` · ${proximo.confirmados} confirmados`}</h2>
           </header>
           {proximo ? (
-            <article className="proximo-jogo">
-              <div>
-                <span className="eyebrow eyebrow--claro">{proximo.nome}</span>
-                <strong className="proximo-jogo__quando">{dataEHora(proximo.inicio)}</strong>
-                <span>
-                  {horario(proximo.inicio, proximo.fim)} · {proximo.local}
-                </span>
-                <span className={`selo selo--${seloDaPresenca(proximo.minhaPresenca, proximo).tom}`}>{seloDaPresenca(proximo.minhaPresenca, proximo).texto}</span>
-              </div>
-              <div className="proximo-jogo__acoes">
-                <PresencaRapida jogo={proximo} />
-                <Link to={`/jogos/${proximo.id}`} className="acao-dourada">
-                  Ver detalhes →
-                </Link>
-              </div>
-            </article>
+            <ProximoJogo jogo={proximo} />
           ) : (
             <p className="estado-da-lista">Nenhum jogo agendado nas próximas semanas.</p>
           )}
@@ -122,5 +109,31 @@ function ConteudoDoMensal({ mensal }: { mensal: Mensal }) {
         </aside>
       </div>
     </div>
+  )
+}
+
+/** O próximo jogo em destaque: data, horário e local, o relógio no dia do jogo e a presença (até o início). */
+function ProximoJogo({ jogo }: { jogo: JogoResumo }) {
+  const relogio = useRelogioDoJogo(jogo)
+  const selo = seloDaPresenca(jogo.minhaPresenca, jogo)
+  const aberto = relogio.fase === 'marcado' || relogio.fase === 'comecaHoje'
+  return (
+    <article className="proximo-jogo">
+      <div>
+        <span className="eyebrow eyebrow--claro">{jogo.nome}</span>
+        <strong className="proximo-jogo__quando">{dataEHora(jogo.inicio)}</strong>
+        <RelogioCompacto estado={relogio} />
+        <span>
+          {horario(jogo.inicio, jogo.fim)} · {jogo.local}
+        </span>
+        <span className={`selo selo--${selo.tom}`}>{selo.texto}</span>
+      </div>
+      <div className="proximo-jogo__acoes">
+        {aberto && <PresencaRapida jogo={jogo} />}
+        <Link to={`/jogos/${jogo.id}`} className="acao-dourada">
+          Ver detalhes →
+        </Link>
+      </div>
+    </article>
   )
 }

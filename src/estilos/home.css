@@ -20,7 +20,7 @@
   height: 0.875rem;
 }
 
-/* Topo: a marca, as abas no centro (PC) e, à direita, o usuário e os ícones. */
+/* Topo: a marca, as abas no centro (PC) e, à direita, o usuário (apelido, selo e avatar com o menu). */
 .topo__direita {
   display: flex;
   align-items: center;
@@ -35,50 +35,6 @@
 .usuario__selo .icone {
   width: 1.125rem;
   height: 1.125rem;
-}
-
-.acoes-do-topo {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-}
-
-.icone-botao {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 2.375rem;
-  height: 2.375rem;
-  color: var(--texto-sobre-escuro);
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 50%;
-  cursor: pointer;
-}
-
-.icone-botao:hover:not(:disabled) {
-  color: var(--branco);
-  text-decoration: none;
-  background: var(--superficie-escura);
-  border-color: var(--borda);
-}
-
-.icone-botao:disabled {
-  cursor: default;
-  opacity: 0.7;
-}
-
-/* Ponto vermelho de aviso no sino. */
-.icone-botao--aviso::after {
-  content: '';
-  position: absolute;
-  top: 0.45rem;
-  right: 0.5rem;
-  width: 0.5rem;
-  height: 0.5rem;
-  background: #ef4444;
-  border: 2px solid var(--fundo-escuro);
-  border-radius: 50%;
 }
 
 .abas {
@@ -307,11 +263,15 @@
   width: 100%;
 }
 
-/* Direita: Mensais e Avulsos lado a lado e as Próximas peladas na largura toda (só a lista rola). */
+/*
+ * Direita: Mensais e Avulsos lado a lado e as Próximas peladas na largura toda (só as listas rolam).
+ * A primeira linha cresce: sem pelada, Mensais e Avulsos em cima e o vazio compacto das Próximas embaixo;
+ * com pelada (home__jogos--peladas-primeiro), as Próximas em cima e Mensais e Avulsos embaixo.
+ */
 .home__jogos {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
   gap: inherit;
   min-height: 0;
 }
@@ -426,14 +386,136 @@
   transform: translateY(-50%);
 }
 
-.secao-da-home--proximas .estado-da-lista--vazia {
+.secao-da-home--proximas .estado-da-lista--vazia,
+.home__jogos .estado-da-lista--vazia {
   flex: 1;
 }
 
+/* Vazio compacto (Próximas peladas na home): o ícone e o texto numa linha, alinhados no meio. */
+.estado-da-lista--compacta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.875rem;
+  background: rgb(4 10 26 / 0.45);
+  border: 1px dashed var(--borda);
+  border-radius: var(--raio);
+}
+
+.estado-da-lista--compacta p {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--texto);
+}
+
+.estado-da-lista--compacta .estado-da-lista__marca {
+  position: static;
+  transform: none;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  color: var(--dourado);
+  opacity: 0.6;
+}
+
+/*
+ * Cartões da home com marca-d'água (modelo de 19/12/2026): o ícone grande e bem apagado à direita, atrás do texto
+ * e cortado pela borda do cartão. O cartão isola as camadas: a marca (z-index -1) fica entre o fundo e o texto.
+ */
+.home__jogos .secao-da-home {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.home__jogos .secao-da-home__cabeca {
+  padding-bottom: clamp(0.5rem, 1.4vh, 0.875rem);
+  border-bottom: 1px solid var(--borda);
+}
+
+.home__jogos .estado-da-lista--vazia,
+.home__jogos .estado-da-lista--compacta {
+  position: static;
+  overflow: visible;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+
+/* Vazio de Mensais e Avulsos: texto e selo à esquerda, o botão redondo "+" à direita, no meio da altura. */
+.home__jogos .estado-da-lista--vazia {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--espaco-3);
+  min-height: 0;
+  padding: 0;
+}
+
+.home__jogos .estado-da-lista--vazia p,
+.home__jogos .estado-da-lista--vazia .selo {
+  grid-column: 1;
+}
+
+.home__jogos .estado-da-lista--vazia .botao-redondo {
+  justify-self: end;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.home__jogos .estado-da-lista__marca {
+  position: absolute;
+  top: auto;
+  right: -2.5rem;
+  bottom: -2.5rem;
+  z-index: -1;
+  width: auto;
+  height: clamp(8rem, 26vh, 12rem);
+  aspect-ratio: 1;
+  color: var(--dourado);
+  opacity: 0.08;
+  transform: none;
+  stroke-width: 1;
+}
+
+/* Vazio compacto das Próximas peladas: o texto no meio e o calendário apagado à direita. */
+.home__jogos .estado-da-lista--compacta {
+  padding: 0.25rem 5rem 0.25rem 0;
+}
+
+.home__jogos .estado-da-lista--compacta .estado-da-lista__marca {
+  right: -1.5rem;
+  bottom: -2rem;
+  height: 7rem;
+}
+
+.botao-redondo {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--dourado);
+  background: rgb(4 10 26 / 0.6);
+  border: 1px solid var(--moldura-dourada);
+  border-radius: 50%;
+}
+
+.botao-redondo:hover {
+  color: var(--preto);
+  text-decoration: none;
+  background: var(--dourado);
+}
+
 /* Próximas peladas: uma linha por jogo. */
+/* Linhas na altura do conteúdo: com muitos jogos, a lista rola em vez de espremer as linhas (que têm overflow hidden). */
 .lista-de-jogos {
   container-type: inline-size;
   display: grid;
+  grid-auto-rows: max-content;
   align-content: start;
   gap: 0.5rem;
   min-height: 0;
@@ -444,6 +526,9 @@
 }
 
 .linha-do-jogo {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: grid;
   grid-template-columns: auto minmax(8rem, 1.2fr) minmax(10rem, 1.3fr) auto auto;
   align-items: center;
@@ -452,6 +537,21 @@
   background: var(--superficie-baixa);
   border: 1px solid var(--borda);
   border-radius: var(--raio);
+}
+
+/* O campo apagado à direita do cartão do jogo, atrás do texto e cortado pela borda. */
+.linha-do-jogo__marca {
+  position: absolute;
+  top: 50%;
+  right: -1.25rem;
+  z-index: -1;
+  height: 180%;
+  width: auto;
+  aspect-ratio: 1;
+  color: var(--dourado);
+  opacity: 0.07;
+  transform: translateY(-50%);
+  stroke-width: 1;
 }
 
 .linha-do-jogo--cancelado {
@@ -486,8 +586,8 @@
   font-weight: 800;
 }
 
-.linha-do-jogo__nome span,
-.linha-do-jogo__quando span {
+.linha-do-jogo__nome > span,
+.linha-do-jogo__quando > span {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
@@ -554,7 +654,6 @@
 /* ---------- Celular: faixa do jogador, abas na home, seções empilhadas e barra de baixo ---------- */
 @media (max-width: 52rem) {
   .abas--topo,
-  .acoes-do-topo__configuracoes,
   .usuario__selo,
   .layout--jogador .rodape {
     display: none;

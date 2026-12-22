@@ -5,10 +5,13 @@ import AcoesDoOrganizador from '../jogos/AcoesDoOrganizador.tsx'
 import { useJogo, type Jogo } from '../jogos/api.ts'
 import ConviteDoJogo from '../jogos/ConviteDoJogo.tsx'
 import { fichaDoJogo, quandoDoJogo, separarJogadores } from '../jogos/detalhes.ts'
+import { partesDe } from '../jogos/formato.ts'
 import ListasDoJogo from '../jogos/ListasDoJogo.tsx'
 import PresencaNoJogo from '../jogos/PresencaNoJogo.tsx'
+import { RelogioDoJogo } from '../jogos/RelogioDoJogo.tsx'
+import { useRelogioDoJogo } from '../jogos/useRelogioDoJogo.ts'
 
-/** /jogos/:id: os dados do jogo, a minha presença, as listas de jogadores e, para o organizador, as ações e o convite. */
+/** /jogos/:id: os dados do jogo, o relógio (começa em, ao vivo, encerrado), a minha presença, as listas de jogadores e, para o organizador, as ações e o convite. */
 export default function PaginaDoJogo() {
   const { id = '' } = useParams()
   const jogo = useJogo(id)
@@ -19,10 +22,12 @@ export default function PaginaDoJogo() {
 }
 
 function DetalhesDoJogo({ jogo }: { jogo: Jogo }) {
-  const agendado = jogo.situacao === 'agendado'
+  const relogio = useRelogioDoJogo(jogo)
+  // Presença, ajustes e convite só antes do início, pelo relógio (a presença fecha quando o jogo começa).
+  const aberto = relogio.fase === 'marcado' || relogio.fase === 'comecaHoje'
   const confirmados = separarJogadores(jogo.jogadores).confirmados.length
   // O link de convite é só do avulso solto; o avulso de um mensal usa o convite do mensal.
-  const codigoDoConvite = agendado && jogo.souOrganizador && jogo.tipo === 'avulso' && !jogo.mensalId ? jogo.codigoConvite : null
+  const codigoDoConvite = aberto && jogo.souOrganizador && jogo.tipo === 'avulso' && !jogo.mensalId ? jogo.codigoConvite : null
 
   return (
     <div className="fundo-do-jogo">
@@ -52,20 +57,23 @@ function DetalhesDoJogo({ jogo }: { jogo: Jogo }) {
             </dl>
           </div>
           <div className="cabeca-do-jogo__lado">
-            {agendado ? (
+            {relogio.fase === 'cancelado' ? (
+              <p className="aviso aviso--erro jogo-cancelado" role="status">
+                Jogo cancelado
+              </p>
+            ) : (
+              <RelogioDoJogo estado={relogio} fimAs={partesDe(jogo.fim).hora} />
+            )}
+            {aberto && (
               <>
                 <PresencaNoJogo jogo={jogo} confirmados={confirmados} />
                 {jogo.souOrganizador && <AcoesDoOrganizador jogo={jogo} />}
               </>
-            ) : (
-              <p className="aviso aviso--erro jogo-cancelado" role="status">
-                Jogo cancelado
-              </p>
             )}
           </div>
         </section>
         <div className={codigoDoConvite ? 'pagina-do-jogo__corpo pagina-do-jogo__corpo--com-convite' : 'pagina-do-jogo__corpo'}>
-          <ListasDoJogo jogo={jogo} podeAjustar={agendado && jogo.souOrganizador} />
+          <ListasDoJogo jogo={jogo} podeAjustar={aberto && jogo.souOrganizador} />
           {codigoDoConvite && <ConviteDoJogo jogo={jogo} codigo={codigoDoConvite} />}
         </div>
       </div>
