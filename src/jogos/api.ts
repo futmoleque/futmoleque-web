@@ -18,6 +18,7 @@ export type DiaDaSemana = Esquemas['DiaDaSemana']
 export type JogadorEncontrado = Esquemas['JogadorEncontrado']
 export type PeladaEncontrada = Esquemas['PeladaEncontrada']
 export type Solicitacao = Esquemas['SolicitacaoResposta']
+export type SemConta = Esquemas['JogadorSemConta']
 export type EstatisticaDoJogador = Esquemas['EstatisticaDoJogador']
 
 /** Chaves do cache: mudar um jogo ou mensal invalida tudo de jogos (home, mensal e página do jogo). */
@@ -29,6 +30,7 @@ const chaves = {
   proximos: ['jogos', 'proximos'] as const,
   jogo: (id: string) => ['jogos', 'jogo', id] as const,
   estatisticas: (id: string) => ['jogos', 'jogo', id, 'estatisticas'] as const,
+  semConta: (id: string) => ['jogos', 'jogo', id, 'semConta'] as const,
   avaliacao: (id: string) => ['jogos', 'jogo', id, 'avaliacao'] as const,
   organizador: (id: string) => ['jogos', 'jogo', id, 'organizador'] as const,
   resultado: (id: string) => ['jogos', 'jogo', id, 'resultado'] as const,
@@ -195,6 +197,14 @@ export const useConvidarParaOJogo = (id: string) =>
 /** Com o jogo rolando: cada escolhido entra confirmado. */
 export const useAdicionarAoJogo = (id: string) =>
   useMudancaConcorrente(umPorVez((usuarioId) => chamar(api.POST('/jogos/{id}/jogadores', { params: { path: { id } }, body: { usuarioId } }))))
+
+/** Jogadores sem conta que já jogaram neste mensal e não estão neste jogo (só admin). */
+export const useSemConta = (id: string) =>
+  useQuery({ queryKey: chaves.semConta(id), queryFn: () => chamar(api.GET('/jogos/{id}/sem-conta', { params: { path: { id } } })) })
+
+/** Põe no jogo quem não está no app: só o nome e a posição. */
+export const useInserirSemConta = (id: string) =>
+  useMudancaNosJogos((corpo: Esquemas['JogadorSemContaRequisicao']) => chamar(api.POST('/jogos/{id}/sem-conta', { params: { path: { id } }, body: corpo })))
 
 export const useRemoverDoJogo = (id: string) =>
   useMudancaNosJogos((usuarioId: string) => chamar(api.DELETE('/jogos/{id}/jogadores/{usuarioId}', { params: { path: { id, usuarioId } } })))

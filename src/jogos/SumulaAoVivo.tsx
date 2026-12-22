@@ -8,6 +8,7 @@ import CronometroDaPartida from './CronometroDaPartida.tsx'
 import { separarJogadores } from './detalhes.ts'
 import EncerrarPartida from './EncerrarPartida.tsx'
 import EstadoDaLista from './EstadoDaLista.tsx'
+import NomeDoJogador from './NomeDoJogador.tsx'
 import { linhasDaSumula, mensagemDaSumula } from './sumula.ts'
 import TotaisDoJogo from './TotaisDoJogo.tsx'
 
@@ -40,10 +41,7 @@ export default function SumulaAoVivo({ jogo }: { jogo: Jogo }) {
                 <li key={linha.usuarioId} className="sumula__linha">
                   <div className="sumula__jogador">
                     <Avatar usuarioId={linha.usuarioId} nome={linha.nome} foto={linha.fotoAtualizadaEm} posicao={linha.posicao} />
-                    <span className="nome-do-jogador">
-                      <strong>{linha.nome}</strong>
-                      <small>{linha.nomeCompleto}</small>
-                    </span>
+                    <NomeDoJogador jogador={linha} />
                   </div>
                   <ContadoresDaSumula linha={linha} lancar={lancar} />
                 </li>

@@ -1,6 +1,7 @@
 import { useNotificar } from '../componentes/notificacoes.ts'
 import { useAdminsDoJogo, useAjustarPresenca, useRemoverDoJogo, type JogadorNoJogo, type Jogo } from './api.ts'
 import { adminsEscolhidos, avisoDeErro, avulsoSolto, separarJogadores } from './detalhes.ts'
+import InserirSemConta from './InserirSemConta.tsx'
 import LinhaDoJogador from './LinhaDoJogador.tsx'
 import type { AcaoDoMenu } from './MenuDaLinha.tsx'
 
@@ -14,15 +15,15 @@ export default function ListasDoJogo({ jogo, podeGerir }: Props) {
   const grupos = separarJogadores(jogo.jogadores)
   const gestao = useGestaoDoJogo(jogo)
   const listas = [
-    { titulo: 'Dentro', jogadores: grupos.confirmados },
-    { titulo: 'Lista de espera', jogadores: grupos.espera },
+    { titulo: 'Dentro', jogadores: grupos.confirmados, comInserir: true },
+    { titulo: 'Lista de espera', jogadores: grupos.espera, comInserir: true },
     { titulo: 'Fora', jogadores: grupos.naoVao },
     { titulo: grupos.semResposta.length === 1 ? 'Convidado' : 'Convidados', jogadores: grupos.semResposta },
   ]
 
   return (
     <div className="listas-do-jogo">
-      {listas.map(({ titulo, jogadores }) => (
+      {listas.map(({ titulo, jogadores, comInserir }) => (
         <section key={titulo} className="bloco lista-do-jogo" aria-label={titulo}>
           <h2>
             {jogadores.length} {titulo}
@@ -48,6 +49,7 @@ export default function ListasDoJogo({ jogo, podeGerir }: Props) {
               </ul>
             </>
           )}
+          {podeGerir && comInserir && <InserirSemConta jogoId={jogo.id} />}
         </section>
       ))}
     </div>

@@ -17,6 +17,7 @@ import ComMensal from '../jogos/ComMensal.tsx'
 import ConvidarJogadores from '../jogos/ConvidarJogadores.tsx'
 import ConvidarPeloLink from '../jogos/ConvidarPeloLink.tsx'
 import { avulsoSolto } from '../jogos/detalhes.ts'
+import InserirSemConta from '../jogos/InserirSemConta.tsx'
 
 /** /jogos/:id/convidar */
 export function ConvidarParaOJogo() {
@@ -50,6 +51,7 @@ function NoJogo({ jogo }: { jogo: Jogo }) {
       ajuda={comecou ? 'Com o jogo rolando, quem você chamar já entra confirmado.' : 'Quem você chamar responde ao convite no app.'}
       convidar={comecou ? adicionar : convidar}
       jaEstao={jogo.jogadores.map((jogador) => jogador.id)}
+      outroJeito={<InserirSemConta jogoId={jogo.id} comExplicacao />}
       aoConcluir={(quantos) => (comecou ? concluir('Jogadores no jogo', quantos, 'entrou', 'entraram') : concluir('Convites enviados', quantos, 'foi convidado', 'foram convidados'))}
     >
       {avulsoSolto(jogo) && !comecou && jogo.codigoConvite && <ConvidarPeloLink codigo={jogo.codigoConvite} nomeDaPelada={jogo.dados.nome} gerarNovo={() => novoCodigo.mutateAsync(undefined)} gerando={novoCodigo.isPending} />}
