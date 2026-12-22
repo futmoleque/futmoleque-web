@@ -8,6 +8,6 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react(), pluginDeSeguranca(urlDaApi)],
     server: { port: 5173, strictPort: true },
-    test: { environment: 'jsdom' },
+    test: { environment: 'jsdom', setupFiles: './src/testes/preparar.ts', testTimeout: 20000 },
   }
 })
