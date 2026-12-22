@@ -17,6 +17,7 @@ import './estilos/relogio.css'
 import './estilos/sumula.css'
 import './estilos/avaliacao.css'
 import './estilos/topo.css'
+import './estilos/busca.css'
 
 const consultas = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } } })
 

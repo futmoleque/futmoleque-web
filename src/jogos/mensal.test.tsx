@@ -254,21 +254,20 @@ describe('página do mensal', () => {
 
   const pedidoPara = (pedidos: Request[], metodo: string, fim: string) => pedidos.find((pedido) => pedido.method === metodo && pedido.url.endsWith(fim))
 
-  it('admin: menu ⋮ do mensalista remove (com confirmação) e torna admin; o organizador não tem menu', async () => {
+  it('admin: a lista já aberta com o botão de remover (com confirmação) e Tornar admin no menu ⋮; o organizador não sai', async () => {
     const pedidos = abrirMensal(mensal, {
       [`DELETE /mensais/${id}/membros/u3`]: { status: 204 },
       [`PUT /mensais/${id}/administradores`]: { status: 200, corpo: membros },
     })
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Ver lista' }))
     expect(await screen.findByText('Caio')).toBeDefined()
     // A lista aberta não repete o título "Mensalistas" do cartão.
     expect(screen.getAllByRole('heading', { name: /^Mensalistas/ })).toHaveLength(1)
     expect(screen.queryByRole('button', { name: 'Mais ações para Ana' })).toBeNull()
     expect(screen.getByText('Admin')).toBeDefined()
+    expect(screen.queryByRole('button', { name: 'Remover do mensal: Ana' })).toBeNull()
 
-    clicar('Mais ações para Caio')
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Remover do mensal' }))
+    clicar('Remover do mensal: Caio')
     expect(pedidoPara(pedidos, 'DELETE', '/membros/u3')).toBeUndefined()
     clicar('Sim, remover')
     await waitFor(() => expect(pedidoPara(pedidos, 'DELETE', '/membros/u3')).toBeDefined())
@@ -310,7 +309,7 @@ describe('página do mensal', () => {
     expect(await screen.findByText('Caio')).toBeDefined()
     expect(screen.queryByRole('link', { name: 'Editar' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Convidar' })).toBeNull()
-    expect(screen.queryByRole('button', { name: /Mais ações/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Mais ações|Remover/ })).toBeNull()
     expect(screen.queryByRole('link', { name: '+ Marcar jogo extra' })).toBeNull()
   })
 

@@ -8,6 +8,7 @@ import { avisoDeErro, avulsoSolto } from './detalhes.ts'
 import EscolherAdmins from './EscolherAdmins.tsx'
 import LinkDeConvite from './LinkDeConvite.tsx'
 import ListasDoJogo from './ListasDoJogo.tsx'
+import SolicitacoesPendentes from './SolicitacoesPendentes.tsx'
 
 type Painel = 'convidar' | 'admins' | null
 
@@ -46,6 +47,7 @@ export default function JogadoresDoJogo({ jogo, podeGerir, aberto }: Props) {
           )}
         </div>
       )}
+      {podeGerir && solto && <SolicitacoesPendentes peladaId={jogo.id} />}
       <div className={painel ? 'pagina-do-jogo__corpo pagina-do-jogo__corpo--com-painel' : 'pagina-do-jogo__corpo'}>
         <ListasDoJogo jogo={jogo} podeGerir={podeGerir} />
         {podeGerir && painel === 'convidar' && <ConvidarNoJogo jogo={jogo} comLink={aberto && solto} aoFechar={() => setPainel(null)} />}

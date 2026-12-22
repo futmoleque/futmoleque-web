@@ -609,10 +609,6 @@
   background: var(--dourado);
 }
 
-.menu-da-linha__item--perigo {
-  color: var(--ambar-texto);
-}
-
 .jogador-no-jogo__confirmar p {
   flex-basis: 100%;
   margin: 0;

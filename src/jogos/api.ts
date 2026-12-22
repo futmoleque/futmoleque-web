@@ -16,6 +16,8 @@ export type Resposta = Esquemas['RespostaDePresenca']
 export type PreviaDoConvite = Esquemas['ConviteResposta']
 export type DiaDaSemana = Esquemas['DiaDaSemana']
 export type JogadorEncontrado = Esquemas['JogadorEncontrado']
+export type PeladaEncontrada = Esquemas['PeladaEncontrada']
+export type Solicitacao = Esquemas['SolicitacaoResposta']
 export type EstatisticaDoJogador = Esquemas['EstatisticaDoJogador']
 
 /** Chaves do cache: mudar um jogo ou mensal invalida tudo de jogos (home, mensal e página do jogo). */
@@ -30,6 +32,8 @@ const chaves = {
   avaliacao: (id: string) => ['jogos', 'jogo', id, 'avaliacao'] as const,
   resultado: (id: string) => ['jogos', 'jogo', id, 'resultado'] as const,
   busca: (termo: string) => ['jogadores', 'busca', termo] as const,
+  peladas: (termo: string) => ['jogos', 'peladas', termo] as const,
+  solicitacoes: ['jogos', 'solicitacoes'] as const,
   convite: (codigo: string) => ['jogos', 'convite', codigo] as const,
 }
 
@@ -124,6 +128,44 @@ export function useBuscarJogadores(termo: string) {
     enabled: busca.length >= BUSCA_MINIMA,
   })
 }
+
+/** Mensais e avulsos soltos pelo nome (a partir de 3 letras) ou pelo código do convite. */
+export function useBuscarPeladas(termo: string) {
+  const busca = termo.trim()
+  return useQuery({
+    queryKey: chaves.peladas(busca),
+    queryFn: () => chamar(api.GET('/peladas', { params: { query: { busca } } })),
+    enabled: busca.length >= BUSCA_MINIMA,
+  })
+}
+
+/** Mutação que busca tudo de jogos de novo também no erro: um 409 quer dizer que a tela estava velha. */
+function useMudancaConcorrente<E, S>(mudar: (entrada: E) => Promise<S>) {
+  const cliente = useQueryClient()
+  return useMutation({ mutationFn: mudar, onSettled: () => cliente.invalidateQueries({ queryKey: chaves.tudo }) })
+}
+
+/** Pede para entrar numa pelada achada na busca; quem responde são os admins. */
+export const usePedirParaEntrar = () =>
+  useMudancaConcorrente((corpo: Esquemas['SolicitacaoRequisicao']) => chamar(api.POST('/solicitacoes', { body: corpo })))
+
+const INTERVALO_DAS_SOLICITACOES = 30_000
+
+/** Pendentes das peladas que eu administro: busca de novo ao voltar para a janela e, com ela à vista, a cada 30 s. */
+export const useSolicitacoes = () =>
+  useQuery({
+    queryKey: chaves.solicitacoes,
+    queryFn: () => listaOuVazia(api.GET('/solicitacoes')),
+    refetchInterval: INTERVALO_DAS_SOLICITACOES,
+    refetchOnWindowFocus: 'always',
+  })
+
+/** A primeira resposta de um admin vale; a de quem chega depois volta 409. */
+export const useResponderSolicitacao = () =>
+  useMudancaConcorrente(({ id, resposta }: { id: string; resposta: 'aceitar' | 'recusar' }) => {
+    const params = { path: { id } }
+    return chamar(resposta === 'aceitar' ? api.POST('/solicitacoes/{id}/aceitar', { params }) : api.POST('/solicitacoes/{id}/recusar', { params }))
+  })
 
 /** Súmula do jogo (só leitura aqui); enquanto a rota responde 501, vem vazia. */
 export const useEstatisticas = (id: string, ligado: boolean) =>

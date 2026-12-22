@@ -1,19 +1,15 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { Link } from 'react-router'
 import Icone from '../componentes/Icone.tsx'
+import { useFecharAoClicarFora } from '../componentes/useFecharAoClicarFora.ts'
 
-/** Uma ação do menu ⋮: roda na hora, leva a outra página (`para`) ou pede confirmação antes. */
-export type AcaoDoMenu = {
-  rotulo: string
-  executar?: () => void
-  para?: string
-  confirmar?: { pergunta: string; botao: string }
-}
+/** Uma ação do menu ⋮: roda na hora ou leva a outra página (`para`). */
+export type AcaoDoMenu = { rotulo: string; executar?: () => void; para?: string }
 
-type Props = { nome: string; acoes: AcaoDoMenu[]; aoEscolher: (acao: AcaoDoMenu) => void }
+type Props = { nome: string; acoes: AcaoDoMenu[] }
 
 /** Menu ⋮ da linha do jogador: abre com clique, fecha com Esc, clique fora ou ao escolher; setas andam entre as opções. */
-export default function MenuDaLinha({ nome, acoes, aoEscolher }: Props) {
+export default function MenuDaLinha({ nome, acoes }: Props) {
   const [aberto, setAberto] = useState(false)
   const caixa = useRef<HTMLDivElement>(null)
   const botao = useRef<HTMLButtonElement>(null)
@@ -30,7 +26,7 @@ export default function MenuDaLinha({ nome, acoes, aoEscolher }: Props) {
 
   function escolher(acao: AcaoDoMenu) {
     setAberto(false)
-    aoEscolher(acao)
+    acao.executar?.()
   }
 
   function aoTeclar(evento: KeyboardEvent) {
@@ -65,7 +61,7 @@ export default function MenuDaLinha({ nome, acoes, aoEscolher }: Props) {
                   {acao.rotulo}
                 </Link>
               ) : (
-                <button role="menuitem" type="button" className={acao.confirmar ? 'menu-da-linha__item menu-da-linha__item--perigo' : 'menu-da-linha__item'} onClick={() => escolher(acao)}>
+                <button role="menuitem" type="button" className="menu-da-linha__item" onClick={() => escolher(acao)}>
                   {acao.rotulo}
                 </button>
               )}
@@ -75,15 +71,4 @@ export default function MenuDaLinha({ nome, acoes, aoEscolher }: Props) {
       )}
     </div>
   )
-}
-
-function useFecharAoClicarFora(aberto: boolean, caixa: RefObject<HTMLElement | null>, fechar: () => void) {
-  useEffect(() => {
-    if (!aberto) return
-    const aoClicar = (evento: PointerEvent) => {
-      if (!caixa.current?.contains(evento.target as Node)) fechar()
-    }
-    document.addEventListener('pointerdown', aoClicar)
-    return () => document.removeEventListener('pointerdown', aoClicar)
-  }, [aberto, caixa, fechar])
 }

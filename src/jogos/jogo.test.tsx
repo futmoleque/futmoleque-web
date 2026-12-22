@@ -77,7 +77,7 @@ describe('página do jogo', () => {
     expect(within(lista('Sem resposta')).getByText('Fábio')).toBeDefined()
 
     expect(screen.queryByRole('switch')).toBeNull()
-    expect(screen.queryByRole('button', { name: /Mais ações/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Mais ações|Remover/ })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Convidar' })).toBeNull()
     expect(screen.queryByRole('switch', { name: 'Vou jogar' })).toBeNull()
   })
@@ -172,14 +172,12 @@ describe('página do jogo', () => {
     expect(await pedidoPara(pedidos, 'PUT', '/jogadores/u6/presenca')!.json()).toEqual({ resposta: 'vou' })
   })
 
-  it('admin: remover pede confirmação; o organizador não tem menu', async () => {
+  it('admin: o botão de remover fica à vista e pede confirmação; o organizador não sai', async () => {
     const pedidos = abrirJogo(comoAdmin, { [`DELETE ${rotaDoJogo}/jogadores/u2`]: { status: 204 } }, 'jogadores')
 
-    expect(await screen.findByRole('button', { name: 'Mais ações para Bruno' })).toBeDefined()
+    clicar(await nomeDoBotao('Remover do jogo: Bruno'))
     expect(screen.queryByRole('button', { name: 'Mais ações para Ana' })).toBeNull()
-
-    clicar('Mais ações para Bruno')
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Remover do jogo' }))
+    expect(screen.queryByRole('button', { name: 'Remover do jogo: Ana' })).toBeNull()
     expect(screen.getByText('Remover Bruno do jogo?')).toBeDefined()
     expect(pedidoPara(pedidos, 'DELETE', '/jogadores/u2')).toBeUndefined()
     clicar('Sim, remover')

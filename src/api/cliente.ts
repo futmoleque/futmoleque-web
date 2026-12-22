@@ -18,6 +18,9 @@ export const api = createClient<paths>({
   fetch: (pedido) => globalThis.fetch(pedido),
 })
 
+/** Rota consultada sozinha de tempos em tempos: não renova o token, senão quem deixa a tela aberta nunca sairia. */
+const ehConsultaAutomatica = (pedido: Request) => pedido.method === 'GET' && new URL(pedido.url).pathname.endsWith('/solicitacoes')
+
 const avisosDeFimDaSessao = new Set<() => void>()
 
 /** Avisa quando a API recusar a sessão (token vencido). Devolve a função que desliga o aviso. */
@@ -41,7 +44,7 @@ api.use({
   onResponse({ request, response }) {
     const renovado = response.headers.get('X-Token-Renovado')
     const expiraEm = response.headers.get('X-Token-Expira-Em')
-    if (response.ok && renovado && expiraEm && lerToken()) salvarToken({ token: renovado, expiraEm })
+    if (response.ok && renovado && expiraEm && lerToken() && !ehConsultaAutomatica(request)) salvarToken({ token: renovado, expiraEm })
 
     if (response.status === 401 && !new URL(request.url).pathname.endsWith('/contas/login')) {
       apagarToken()

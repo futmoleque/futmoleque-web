@@ -8,7 +8,7 @@ type Props = { jogo: Jogo; podeGerir: boolean }
 
 /**
  * Confirmados, Na espera, Não vão e Sem resposta. Para admin (até o fim do jogo), cada linha tem a chave da presença
- * (ligada = confirmado; a espera fica ligada, na sua lista) e o menu ⋮ com remover e tornar ou tirar admin.
+ * (ligada = confirmado; a espera fica ligada, na sua lista), o botão de remover e o menu ⋮ com tornar ou tirar admin.
  */
 export default function ListasDoJogo({ jogo, podeGerir }: Props) {
   const grupos = separarJogadores(jogo.jogadores)
@@ -43,6 +43,7 @@ export default function ListasDoJogo({ jogo, podeGerir }: Props) {
                   administrador={jogador.administrador}
                   selo={ORIGENS[jogador.origem]}
                   chave={podeGerir ? gestao.chaveDe(jogador) : undefined}
+                  remover={podeGerir ? gestao.removerDe(jogador) : undefined}
                   acoes={podeGerir ? gestao.acoesDe(jogador) : undefined}
                 />
               ))}
@@ -54,7 +55,7 @@ export default function ListasDoJogo({ jogo, podeGerir }: Props) {
   )
 }
 
-/** O que o admin faz em cada linha: a chave da presença e as ações do menu ⋮. */
+/** O que o admin faz em cada linha: a chave da presença, remover e as ações do menu ⋮. */
 function useGestaoDoJogo(jogo: Jogo) {
   const ajustar = useAjustarPresenca(jogo.id)
   const remover = useRemoverDoJogo(jogo.id)
@@ -81,22 +82,24 @@ function useGestaoDoJogo(jogo: Jogo) {
     })
   }
 
-  const acoesDe = (jogador: JogadorNoJogo): AcaoDoMenu[] => {
-    if (jogador.origem === 'organizador') return []
-    const removerDoJogo: AcaoDoMenu = {
+  const removerDe = (jogador: JogadorNoJogo) => {
+    if (jogador.origem === 'organizador') return undefined
+    return {
       rotulo: 'Remover do jogo',
-      confirmar: { pergunta: `Remover ${jogador.nome} do jogo?`, botao: 'Sim, remover' },
+      pergunta: `Remover ${jogador.nome} do jogo?`,
       executar: () =>
         remover.mutate(jogador.id, {
           onSuccess: () => notificar({ tipo: 'sucesso', titulo: 'Jogador removido', mensagem: `${jogador.nome} saiu do jogo.` }),
           onError: (erro) => notificar(avisoDeErro('Não deu para remover', erro)),
         }),
     }
-    const admin: AcaoDoMenu = solto
-      ? { rotulo: jogador.administrador ? 'Tirar admin' : 'Tornar admin', executar: () => trocarAdmin(jogador) }
-      : { rotulo: 'Admins do mensal', para: `/mensais/${jogo.mensalId}` }
-    return [removerDoJogo, admin]
   }
 
-  return { chaveDe, acoesDe }
+  const acoesDe = (jogador: JogadorNoJogo): AcaoDoMenu[] => {
+    if (jogador.origem === 'organizador') return []
+    if (!solto) return [{ rotulo: 'Admins do mensal', para: `/mensais/${jogo.mensalId}` }]
+    return [{ rotulo: jogador.administrador ? 'Tirar admin' : 'Tornar admin', executar: () => trocarAdmin(jogador) }]
+  }
+
+  return { chaveDe, removerDe, acoesDe }
 }
