@@ -48,6 +48,7 @@ export const limitesDoNascimento = (hoje = new Date()) => ({ min: anosAtras(IDAD
 
 const obrigatorio = (mensagem: string) => z.string({ error: mensagem }).trim().min(1, mensagem)
 const mensagemDoApelido = 'O apelido precisa ter de 2 a 20 caracteres.'
+export const MENSAGEM_DO_FORMATO_DO_APELIDO = 'O apelido aceita só letras sem acento, números e _ (sem espaço).'
 
 /** Regras do passo 1 (RN02 e RN03), as mesmas que a API confere. Converte os campos para o formato da API. */
 export function esquemaDosDados(hoje = new Date()) {
@@ -61,7 +62,8 @@ export function esquemaDosDados(hoje = new Date()) {
       .trim()
       .optional()
       .transform((texto) => texto || null)
-      .refine((texto) => texto === null || (texto.length >= 2 && texto.length <= 20), mensagemDoApelido),
+      .refine((texto) => texto === null || (texto.length >= 2 && texto.length <= 20), mensagemDoApelido)
+      .refine((texto) => texto === null || /^[A-Za-z0-9_]+$/.test(texto), MENSAGEM_DO_FORMATO_DO_APELIDO),
     dataNascimento: obrigatorio('Informe a data de nascimento.').transform((texto, contexto) => {
       const iso = textoParaIso(texto)
       if (!iso || iso < limites.min) {
@@ -79,7 +81,10 @@ export function esquemaDosDados(hoje = new Date()) {
       .refine((d) => /^[1-9]{2}9\d{8}$/.test(d), 'Celular inválido: use o DDD e os 9 dígitos.'),
     uf: obrigatorio('Escolha a UF.').length(2, 'Escolha a UF.'),
     cidadeId: obrigatorio('Escolha a cidade.').regex(/^\d+$/, 'Escolha a cidade.').transform(Number),
-  }) satisfies z.ZodType<DadosPessoais, unknown>
+    nomeNaCarta: z.enum(['apelido', 'nome']).optional(),
+  })
+    // Sem apelido, a carta mostra o nome; com apelido, o padrão é o apelido.
+    .transform((dados) => ({ ...dados, nomeNaCarta: dados.apelido === null ? ('nome' as const) : (dados.nomeNaCarta ?? 'apelido') })) satisfies z.ZodType<DadosPessoais, unknown>
 }
 
 export type ErrosDosDados = Partial<Record<keyof DadosPessoais, string>>

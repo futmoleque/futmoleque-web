@@ -1,8 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import { ATRIBUTOS } from '../cadastro/passos.ts'
-import { nomeCurto, notaDoAtributo, notaGeral } from './notas.ts'
+import { nomeCurto, notaDoAtributo, notaGeral, textoDaCarta } from './notas.ts'
 
 const ALA = { velocidade: 3, chute: 2, passe: 2, drible: 2, defesa: 3, fisico: 1, folego: 2 }
+
+describe('nome na carta', () => {
+  it('mostra o apelido por padrão, o nome (primeiro e último) quando escolhido e o nome sem apelido', () => {
+    expect(textoDaCarta('Everlan de Oliveira', 'VV')).toBe('VV')
+    expect(textoDaCarta('Everlan de Oliveira', 'VV', 'nome')).toBe('Everlan Oliveira')
+    expect(textoDaCarta('Everlan de Oliveira', null, 'apelido')).toBe('Everlan Oliveira')
+    expect(textoDaCarta('', '')).toBe('Jogador')
+  })
+})
 
 describe('notas da cartinha', () => {
   it('cada ponto vale 8,7 a partir de 38, com o bônus fixo da posição somado aos pontos', () => {

@@ -47,6 +47,12 @@ export function notaGeral(atributos: Atributos | null | undefined, posicao?: str
 }
 
 /** "Everlan De Souza Oliveira" vira "Everlan Oliveira": primeiro e último nome. */
+/** O que a cartinha mostra: o apelido (padrão) ou o nome (primeiro e último); sem apelido, sempre o nome. */
+export function textoDaCarta(nome: string, apelido: string | null | undefined, escolha: 'apelido' | 'nome' = 'apelido') {
+  const curto = nomeCurto(nome)
+  return (escolha === 'apelido' && apelido) || curto || apelido || 'Jogador'
+}
+
 export function nomeCurto(nome: string) {
   const partes = nome.split(' ').filter(Boolean)
   return partes.length > 1 ? `${partes[0]} ${partes.at(-1)}` : (partes[0] ?? '')

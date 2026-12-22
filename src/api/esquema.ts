@@ -568,6 +568,7 @@ export interface components {
             /** Format: int32 */
             cidadeId: null | number | string;
             cidade: null | string;
+            nomeNaCarta: components["schemas"]["NomeNaCarta"];
         };
         DadosDoJogo: {
             nome: string;
@@ -595,6 +596,7 @@ export interface components {
             uf: string;
             /** Format: int32 */
             cidadeId: null | number | string;
+            nomeNaCarta?: null | components["schemas"]["NomeNaCarta"];
         };
         /** @enum {unknown} */
         DiaDaSemana: "domingo" | "segunda" | "terca" | "quarta" | "quinta" | "sexta" | "sabado";
@@ -768,6 +770,8 @@ export interface components {
             /** Format: int32 */
             posicaoNaEspera: null | number | string;
         };
+        /** @enum {unknown} */
+        NomeNaCarta: "apelido" | "nome";
         /** @enum {unknown} */
         OrigemNoJogo: "organizador" | "mensalista" | "convidado";
         /** @enum {unknown} */

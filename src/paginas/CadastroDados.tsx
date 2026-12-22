@@ -7,7 +7,7 @@ import { erroNoCadastro, PASSOS } from '../cadastro/passos.ts'
 import AcoesDoPasso from '../cadastro/AcoesDoPasso.tsx'
 import TelaDoCadastro from '../cadastro/TelaDoCadastro.tsx'
 import Cartinha from '../cartinha/Cartinha.tsx'
-import { cartinhaDoPerfil, lerComoDataUrl, prepararFoto, useFotoDoPerfil } from '../cartinha/foto.ts'
+import { cartinhaDoPerfil, lerComoDataUrl, prepararFoto, useFotoDoPerfil, type NomeNaCarta, type PreviaDaCarta } from '../cartinha/foto.ts'
 import CampoDoForm from '../componentes/CampoDoForm.tsx'
 import { CabecaDoCartao } from '../componentes/Cartao.tsx'
 import Combobox from '../componentes/Combobox.tsx'
@@ -36,7 +36,7 @@ function FormularioDosDados({ perfil }: { perfil: Perfil }) {
   const [erros, setErros] = useState<ErrosDosDados>({})
   const [uf, setUf] = useState(salvos?.uf ?? '')
   const [cidade, setCidade] = useState(salvos?.cidadeId != null ? String(salvos.cidadeId) : '')
-  const [previa, setPrevia] = useState({ nome: salvos?.nome ?? '', apelido: salvos?.apelido ?? '' })
+  const [previa, setPrevia] = useState<PreviaDaCarta>({ nome: salvos?.nome ?? '', apelido: salvos?.apelido ?? '', nomeNaCarta: salvos?.nomeNaCarta ?? 'apelido' })
   const estados = useEstados()
   const cidades = useCidades(uf)
   // Quem já tem o cadastro completo está editando: o Voltar do passo 1 leva ao perfil.
@@ -44,8 +44,10 @@ function FormularioDosDados({ perfil }: { perfil: Perfil }) {
 
   function atualizarPrevia(evento: FormEvent<HTMLFormElement>) {
     const campos = new FormData(evento.currentTarget)
-    setPrevia({ nome: String(campos.get('nome') ?? ''), apelido: String(campos.get('apelido') ?? '') })
+    setPrevia((atual) => ({ ...atual, nome: String(campos.get('nome') ?? ''), apelido: String(campos.get('apelido') ?? '') }))
   }
+
+  const escolherNomeNaCarta = (nomeNaCarta: NomeNaCarta) => setPrevia((atual) => ({ ...atual, nomeNaCarta }))
 
   function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
@@ -73,16 +75,19 @@ function FormularioDosDados({ perfil }: { perfil: Perfil }) {
       <CabecaDoCartao eyebrow="Passo 1 de 4" titulo="Seus dados e foto" />
       <div className="passo-dados__corpo">
         <div className="passo-dados__campos">
-          <Campo rotulo="Nome completo" nome="nome" erro={erros.nome} autoComplete="name" padrao={salvos?.nome} />
           <div className="campos-lado-a-lado">
-            <Campo rotulo="Apelido (opcional)" nome="apelido" erro={erros.apelido} autoComplete="nickname" maxLength={20} padrao={salvos?.apelido} />
-            <CampoDeData erro={erros.dataNascimento} padrao={salvos?.dataNascimento ?? undefined} />
-          </div>
-          <div className="campos-lado-a-lado">
-            <CampoDoCelular erro={erros.celular} padrao={salvos?.celular ?? undefined} />
+            <Campo rotulo="Nome completo" nome="nome" erro={erros.nome} autoComplete="name" padrao={salvos?.nome} />
             <CampoDoForm rotulo="E-mail" nome="email-da-conta">
               {(atributos) => <input {...atributos} name={undefined} value={perfil.email} readOnly />}
             </CampoDoForm>
+          </div>
+          <div className="campos-lado-a-lado">
+            <Campo rotulo="Apelido (opcional)" nome="apelido" erro={erros.apelido} autoComplete="nickname" maxLength={20} padrao={salvos?.apelido} />
+            <EscolhaDoNomeNaCarta escolha={previa.nomeNaCarta} temApelido={Boolean(previa.apelido.trim())} aoEscolher={escolherNomeNaCarta} />
+          </div>
+          <div className="campos-lado-a-lado">
+            <CampoDeData erro={erros.dataNascimento} padrao={salvos?.dataNascimento ?? undefined} />
+            <CampoDoCelular erro={erros.celular} padrao={salvos?.celular ?? undefined} />
           </div>
           <div className="campos-lado-a-lado campos-lado-a-lado--local">
             <CampoDoForm rotulo="UF" nome="uf" erro={erros.uf ?? (estados.isError ? 'Não deu para carregar os estados.' : undefined)}>
@@ -108,6 +113,40 @@ function FormularioDosDados({ perfil }: { perfil: Perfil }) {
       </div>
       <AcoesDoPasso voltar={editando ? '/perfil' : undefined} rotuloDoVoltar="Voltar ao perfil" enviando={salvar.isPending} />
     </form>
+  )
+}
+
+type PropsDaEscolha = { escolha: NomeNaCarta; temApelido: boolean; aoEscolher: (escolha: NomeNaCarta) => void }
+
+/** "Nome na carta": o apelido (padrão) ou o nome. Sem apelido digitado, Apelido fica desabilitado e vale o nome. */
+function EscolhaDoNomeNaCarta({ escolha, temApelido, aoEscolher }: PropsDaEscolha) {
+  const marcada = temApelido ? escolha : 'nome'
+  const opcoes: [NomeNaCarta, string][] = [
+    ['apelido', 'Apelido'],
+    ['nome', 'Nome'],
+  ]
+  return (
+    <fieldset className="campo opcoes nome-na-carta" aria-describedby="nome-na-carta-dica">
+      <legend className="campo__rotulo">Nome na carta</legend>
+      <div className="opcoes__lista">
+        {opcoes.map(([valor, rotulo]) => (
+          <label key={valor} className="opcao">
+            <input
+              type="radio"
+              name="nomeNaCarta"
+              value={valor}
+              checked={marcada === valor}
+              disabled={valor === 'apelido' && !temApelido}
+              onChange={() => aoEscolher(valor)}
+            />
+            <span>{rotulo}</span>
+          </label>
+        ))}
+      </div>
+      <span id="nome-na-carta-dica" className="campo__dica">
+        {temApelido ? 'O que aparece na sua cartinha.' : 'Sem apelido, a carta mostra o nome.'}
+      </span>
+    </fieldset>
   )
 }
 
@@ -195,9 +234,9 @@ function CampoDoCelular({ erro, padrao }: { erro?: string; padrao?: string }) {
 
 /**
  * Foto da cartinha: ao escolher, a imagem é reduzida no navegador e enviada na hora (PUT /contas/perfil/foto).
- * Ao lado, a prévia da cartinha na cor da categoria, com o nome e o apelido que estão sendo digitados.
+ * Ao lado, a prévia da cartinha na cor da categoria, com o apelido ou o nome escolhido, como está sendo digitado.
  */
-function FotoDaCartinha({ perfil, previa }: { perfil: Perfil; previa: { nome: string; apelido: string } }) {
+function FotoDaCartinha({ perfil, previa }: { perfil: Perfil; previa: PreviaDaCarta }) {
   const salva = useFotoDoPerfil(perfil.cartinha.fotoAtualizadaEm).data
   const enviar = useEnviarFoto()
   const notificar = useNotificar()

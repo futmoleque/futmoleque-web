@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isoParaTexto, limitesDoNascimento, mascararCelular, mascararData, textoParaIso, validarDados } from './dados.ts'
+import { isoParaTexto, limitesDoNascimento, MENSAGEM_DO_FORMATO_DO_APELIDO, mascararCelular, mascararData, textoParaIso, validarDados } from './dados.ts'
 
 const hoje = new Date(2026, 11, 18)
 const validos = {
@@ -14,13 +14,27 @@ const validos = {
 describe('dados do cadastro', () => {
   it('converte para o formato da API', () => {
     expect(validarDados(validos, hoje)).toEqual({
-      dados: { ...validos, nome: 'Ana Souza', dataNascimento: '1995-05-20', celular: '11987654321', cidadeId: 3550308 },
+      dados: { ...validos, nome: 'Ana Souza', dataNascimento: '1995-05-20', celular: '11987654321', cidadeId: 3550308, nomeNaCarta: 'apelido' },
       erros: {},
     })
   })
 
-  it('apelido é opcional: vazio vai como null', () => {
-    expect(validarDados({ ...validos, apelido: '  ' }, hoje).dados?.apelido).toBeNull()
+  it('apelido é opcional: vazio vai como null e a carta mostra o nome', () => {
+    const { dados } = validarDados({ ...validos, apelido: '  ', nomeNaCarta: 'apelido' }, hoje)
+    expect(dados?.apelido).toBeNull()
+    expect(dados?.nomeNaCarta).toBe('nome')
+  })
+
+  it('guarda a escolha do nome na carta', () => {
+    expect(validarDados({ ...validos, nomeNaCarta: 'nome' }, hoje).dados?.nomeNaCarta).toBe('nome')
+  })
+
+  it.each(['Zé', 'Ze Moleque', 'Ze-10', 'Zé_10'])('recusa apelido com espaço, acento ou símbolo: %s', (apelido) => {
+    expect(validarDados({ ...validos, apelido }, hoje).erros.apelido).toBe(MENSAGEM_DO_FORMATO_DO_APELIDO)
+  })
+
+  it('aceita apelido com letras, números e _', () => {
+    expect(validarDados({ ...validos, apelido: 'Ze_Moleque10' }, hoje).erros).toEqual({})
   })
 
   it('não avança com campo obrigatório vazio', () => {

@@ -7,7 +7,7 @@ export const perfilCompleto = {
   id: '00000000-0000-0000-0000-000000000001',
   email: 'ana@exemplo.com',
   cadastroCompleto: true,
-  dados: { nome: 'Ana Souza', apelido: 'Ana', dataNascimento: '1995-05-20', celular: '11987654321', uf: 'SP', cidadeId: 3550308, cidade: 'São Paulo' },
+  dados: { nome: 'Ana Souza', apelido: 'Ana', dataNascimento: '1995-05-20', celular: '11987654321', uf: 'SP', cidadeId: 3550308, cidade: 'São Paulo', nomeNaCarta: 'apelido' },
   peDominante: 'direito',
   posicoes: { principal: 'MEI', secundaria: null },
   atributos: { velocidade: 2, chute: 2, passe: 2, drible: 2, defesa: 1, fisico: 1, folego: 0 },
