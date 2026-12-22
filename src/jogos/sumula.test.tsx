@@ -22,6 +22,8 @@ const linha = (usuarioId: string, nome: string, valores: Partial<Record<'gols' |
   usuarioId,
   nome,
   nomeCompleto: `${nome} Silva`,
+  semConta: false,
+  time: null,
   fotoAtualizadaEm: null,
   posicao: 'MEI' as const,
   gols: 0,
@@ -306,7 +308,7 @@ describe('encerrar partida', () => {
 
 describe('contas da súmula', () => {
   it('linhas (confirmados, lançados e toques pendentes por cima) e totais', () => {
-    const linhas = linhasDaSumula([{ id: 'u1', nome: 'Ana', nomeCompleto: 'Ana Silva', fotoAtualizadaEm: null, posicao: 'MEI' }], [linha('u2', 'Bruno', { gols: 1 })], { u1: { gols: 4, assistencias: 0, defesas: 0, desarmes: 1 } })
+    const linhas = linhasDaSumula([{ id: 'u1', nome: 'Ana', nomeCompleto: 'Ana Silva', fotoAtualizadaEm: null, posicao: 'MEI', semConta: false, time: null }], [linha('u2', 'Bruno', { gols: 1 })], { u1: { gols: 4, assistencias: 0, defesas: 0, desarmes: 1 } })
     expect(linhas.map((atual) => [atual.nome, atual.gols, atual.desarmes])).toEqual([
       ['Ana', 4, 1],
       ['Bruno', 1, 0],

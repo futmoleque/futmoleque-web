@@ -41,6 +41,8 @@ export const jogador = (id: string, nome: string, mudancas: object = {}) => ({
   resposta: 'vou',
   posicaoNaEspera: null,
   administrador: false,
+  semConta: false,
+  time: null,
   ...mudancas,
 })
 
