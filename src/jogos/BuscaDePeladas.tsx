@@ -36,7 +36,7 @@ export default function BuscaDePeladas() {
         <input
           type="search"
           value={termo}
-          placeholder="Buscar pelada por nome ou código"
+          placeholder="Nome da pelada ou código"
           autoComplete="off"
           onFocus={() => setAberta(true)}
           onChange={(evento) => {
