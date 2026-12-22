@@ -24,6 +24,7 @@ const mensal = {
   fuso: 'America/Sao_Paulo',
   organizador: 'Ana',
   meuPapel: 'organizador',
+  souAdministrador: true,
   mensalistas: 12,
   codigoConvite: 'PDA-7K3Q',
   proximoJogo: jogoDoMensal,
@@ -197,9 +198,101 @@ describe('página do mensal', () => {
     expect(screen.getByRole('link', { name: '+ Marcar jogo extra' }).getAttribute('href')).toBe(`/avulsos/novo?mensal=${id}`)
     expect(screen.getByText('Ranking após o 1º jogo finalizado.')).toBeDefined()
 
-    fireEvent.click(within(screen.getByRole('group', { name: 'Sua presença' })).getByRole('button', { name: 'Não vou' }))
+    const presenca = within(screen.getByRole('group', { name: 'Sua presença' }))
+    expect(presenca.getByText('Você está dentro')).toBeDefined()
+    expect(presenca.queryByRole('button', { name: 'Vou' })).toBeNull()
+    fireEvent.click(presenca.getByRole('button', { name: 'Não vou mais' }))
     await waitFor(() => expect(pedidos.some((pedido) => pedido.method === 'PUT')).toBe(true))
     expect(await pedidos.find((pedido) => pedido.method === 'PUT')!.json()).toEqual({ resposta: 'naoVou' })
+  })
+
+  it.each([
+    [{ resposta: 'naoVou', posicaoNaEspera: null }, 'Você não vai', ['Vou']],
+    [{ resposta: 'vou', posicaoNaEspera: 3 }, 'Você está na espera (3º)', ['Não vou mais']],
+    [{ resposta: 'pendente', posicaoNaEspera: null }, 'Você ainda não respondeu', ['Vou', 'Não vou']],
+  ])('próximo jogo: presença %o mostra o estado e só a ação que muda', async (minhaPresenca, texto, botoes) => {
+    logar()
+    simularApi({ ...perfil, [`GET /mensais/${id}`]: { status: 200, corpo: { ...mensal, proximoJogo: { ...jogoDoMensal, minhaPresenca } } } })
+    abrir(`/mensais/${id}`)
+
+    const presenca = within(await screen.findByRole('group', { name: 'Sua presença' }))
+    expect(presenca.getByText(texto)).toBeDefined()
+    expect(presenca.getAllByRole('button').map((botao) => botao.textContent)).toEqual(botoes)
+  })
+
+  const membros = [
+    { id: perfilCompleto.id, nome: 'Ana', posicao: 'MEI', papel: 'organizador' },
+    { id: 'u2', nome: 'Bruno', posicao: 'GOL', papel: 'administrador' },
+    { id: 'u3', nome: 'Caio', posicao: 'ATA', papel: 'mensalista' },
+  ]
+
+  const abrirMensal = (corpo: object, extras = {}) => {
+    logar()
+    const pedidos = simularApi({ ...perfil, [`GET /mensais/${id}`]: { status: 200, corpo }, [`GET /mensais/${id}/membros`]: { status: 200, corpo: membros }, ...extras })
+    abrir(`/mensais/${id}`)
+    return pedidos
+  }
+
+  const pedidoPara = (pedidos: Request[], metodo: string, fim: string) => pedidos.find((pedido) => pedido.method === metodo && pedido.url.endsWith(fim))
+
+  it('admin: menu ⋮ do mensalista remove (com confirmação) e torna admin; o organizador não tem menu', async () => {
+    const pedidos = abrirMensal(mensal, {
+      [`DELETE /mensais/${id}/membros/u3`]: { status: 204 },
+      [`PUT /mensais/${id}/administradores`]: { status: 200, corpo: membros },
+    })
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Ver lista' }))
+    expect(await screen.findByText('Caio')).toBeDefined()
+    // A lista aberta não repete o título "Mensalistas" do cartão.
+    expect(screen.getAllByRole('heading', { name: /^Mensalistas/ })).toHaveLength(1)
+    expect(screen.queryByRole('button', { name: 'Mais ações para Ana' })).toBeNull()
+    expect(screen.getByText('Admin')).toBeDefined()
+
+    clicar('Mais ações para Caio')
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Remover do mensal' }))
+    expect(pedidoPara(pedidos, 'DELETE', '/membros/u3')).toBeUndefined()
+    clicar('Sim, remover')
+    await waitFor(() => expect(pedidoPara(pedidos, 'DELETE', '/membros/u3')).toBeDefined())
+
+    clicar('Mais ações para Caio')
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Tornar admin' }))
+    await waitFor(() => expect(pedidoPara(pedidos, 'PUT', '/administradores')).toBeDefined())
+    expect(await pedidoPara(pedidos, 'PUT', '/administradores')!.json()).toEqual({ usuarioIds: ['u2', 'u3'] })
+  })
+
+  it('admin: Selecionar admins com o organizador travado e Convidar pela busca', async () => {
+    const pedidos = abrirMensal(mensal, {
+      [`PUT /mensais/${id}/administradores`]: { status: 200, corpo: membros },
+      'GET /jogadores': { status: 200, corpo: [{ usuarioId: 'u9', nome: 'Davi', nomeCompleto: 'Davi Lima', posicao: 'ZAG' }] },
+      [`POST /mensais/${id}/membros`]: { status: 200, corpo: membros },
+    })
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Selecionar admins' }))
+    const ana = (await screen.findByRole('checkbox', { name: /Ana/ })) as HTMLInputElement
+    expect(ana.checked && ana.disabled).toBe(true)
+    expect((screen.getByRole('checkbox', { name: /Bruno/ }) as HTMLInputElement).checked).toBe(true)
+    fireEvent.click(screen.getByRole('checkbox', { name: /Bruno/ }))
+    fireEvent.click(screen.getByRole('checkbox', { name: /Caio/ }))
+    clicar('Salvar admins')
+    await waitFor(() => expect(pedidoPara(pedidos, 'PUT', '/administradores')).toBeDefined())
+    expect(await pedidoPara(pedidos, 'PUT', '/administradores')!.json()).toEqual({ usuarioIds: ['u3'] })
+
+    clicar('Convidar')
+    preencher('Buscar por apelido ou nome', 'Dav')
+    fireEvent.click(await screen.findByRole('button', { name: 'Adicionar Davi' }))
+    await waitFor(() => expect(pedidoPara(pedidos, 'POST', '/membros')).toBeDefined())
+    expect(await pedidoPara(pedidos, 'POST', '/membros')!.json()).toEqual({ usuarioId: 'u9' })
+  })
+
+  it('quem não é admin não vê Editar, Convidar nem o menu ⋮', async () => {
+    abrirMensal({ ...mensal, meuPapel: 'mensalista', souAdministrador: false, codigoConvite: null })
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Ver lista' }))
+    expect(await screen.findByText('Caio')).toBeDefined()
+    expect(screen.queryByRole('link', { name: 'Editar' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Convidar' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Mais ações/ })).toBeNull()
+    expect(screen.queryByRole('link', { name: '+ Marcar jogo extra' })).toBeNull()
   })
 
   it('quem não é do mensal vê que ele não foi encontrado', async () => {

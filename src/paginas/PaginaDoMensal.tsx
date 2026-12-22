@@ -1,23 +1,21 @@
-import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import Escudo from '../componentes/Escudo.tsx'
 import Icone from '../componentes/Icone.tsx'
-import { useMembros, useMensal, useNovoCodigoDoMensal, type JogoResumo, type Mensal } from '../jogos/api.ts'
+import { useMensal, type JogoResumo, type Mensal } from '../jogos/api.ts'
 import CompartilharPelada from '../jogos/CompartilharPelada.tsx'
 import { emReais, formatoDoJogo } from '../jogos/detalhes.ts'
 import { divulgacaoDoProximoJogo, linkDoJogo } from '../jogos/divulgacao.ts'
 import { dataEHora, horario, rotuloDaDuracao, seloDaPresenca } from '../jogos/formato.ts'
 import { diasNoPlural, resumoDosHorarios } from '../jogos/horarios.ts'
-import LinkDeConvite from '../jogos/LinkDeConvite.tsx'
 import ListaDeJogos from '../jogos/ListaDeJogos.tsx'
-import ListaDeMembros from '../jogos/ListaDeMembros.tsx'
+import MensalistasDoMensal from '../jogos/MensalistasDoMensal.tsx'
 import PresencaRapida from '../jogos/PresencaRapida.tsx'
 import { RelogioCompacto } from '../jogos/RelogioDoJogo.tsx'
 import { useRelogioDoJogo } from '../jogos/useRelogioDoJogo.ts'
 import { ComMensal } from './PassosDoMensal.tsx'
 
 /**
- * Página do mensal: nome, organizador e Editar (só organizador); o próximo jogo em destaque com a presença,
+ * Página do mensal: nome, organizador e Editar (só admin); o próximo jogo em destaque com a presença,
  * os últimos jogos, os mensalistas com o link de convite, "+ Marcar jogo extra" (o avulso do mensal) e o bloco do ranking (4.4).
  */
 export default function PaginaDoMensal() {
@@ -27,10 +25,7 @@ export default function PaginaDoMensal() {
 }
 
 function ConteudoDoMensal({ mensal }: { mensal: Mensal }) {
-  const organizador = mensal.meuPapel === 'organizador'
-  const [comMembros, setComMembros] = useState(false)
-  const membros = useMembros(mensal.id, comMembros)
-  const novoCodigo = useNovoCodigoDoMensal(mensal.id)
+  const admin = mensal.souAdministrador
   // O próximo jogo em destaque; embaixo, as últimas partidas já terminadas (da mais recente para a mais antiga).
   const proximo = mensal.proximoJogo
   const ultimos = mensal.ultimosJogos
@@ -58,7 +53,7 @@ function ConteudoDoMensal({ mensal }: { mensal: Mensal }) {
           {mensal.precoMensal != null && <li>Mensal {emReais(Number(mensal.precoMensal))}</li>}
           {mensal.precoAvulso != null && <li>Avulso {emReais(Number(mensal.precoAvulso))}</li>}
         </ul>
-        {organizador && (
+        {admin && (
           <Link to={`/mensais/${mensal.id}/editar`} className="botao botao--contorno botao--pequeno pagina-do-mensal__editar" state={{ editando: true }}>
             Editar
           </Link>
@@ -84,17 +79,8 @@ function ConteudoDoMensal({ mensal }: { mensal: Mensal }) {
         </section>
 
         <aside className="pagina-do-mensal__lado">
-          <section className="cartao secao-da-home" aria-labelledby="titulo-mensalistas">
-            <header className="secao-da-home__cabeca">
-              <h2 id="titulo-mensalistas">Mensalistas · {mensal.mensalistas}</h2>
-              <button type="button" className="acao-dourada botao-texto" aria-expanded={comMembros} onClick={() => setComMembros(!comMembros)}>
-                {comMembros ? 'Esconder' : 'Ver lista'}
-              </button>
-            </header>
-            {comMembros && <ListaDeMembros consulta={membros} total={Number(mensal.mensalistas)} />}
-            {mensal.codigoConvite && <LinkDeConvite codigo={mensal.codigoConvite} aoGerarNovo={() => novoCodigo.mutate()} gerando={novoCodigo.isPending} />}
-          </section>
-          {organizador && (
+          <MensalistasDoMensal mensal={mensal} />
+          {admin && (
             <Link to={`/avulsos/novo?mensal=${mensal.id}`} className="botao botao--dourado">
               + Marcar jogo extra
             </Link>

@@ -1,19 +1,18 @@
 import { useNotificar } from '../componentes/notificacoes.ts'
-import { useAjustarPresenca, type JogadorNoJogo, type Jogo } from './api.ts'
-import { avisoDeErro, ORIGENS, rotuloDaPosicao, separarJogadores } from './detalhes.ts'
+import { useAdminsDoJogo, useAjustarPresenca, useRemoverDoJogo, type JogadorNoJogo, type Jogo } from './api.ts'
+import { adminsEscolhidos, avisoDeErro, avulsoSolto, ORIGENS, separarJogadores } from './detalhes.ts'
+import LinhaDoJogador from './LinhaDoJogador.tsx'
+import type { AcaoDoMenu } from './MenuDaLinha.tsx'
 
-type Ajuste = (jogador: JogadorNoJogo, resposta: 'vou' | 'naoVou') => void
+type Props = { jogo: Jogo; podeGerir: boolean }
 
-type Props = { jogo: Jogo; podeAjustar: boolean }
-
-/** Confirmados, Na espera, Não vão e Sem resposta. O organizador ajusta a presença de cada um na própria linha. */
-export default function ListasDoJogo({ jogo, podeAjustar }: Props) {
+/**
+ * Confirmados, Na espera, Não vão e Sem resposta. Para admin (até o fim do jogo), cada linha tem a chave da presença
+ * (ligada = confirmado; a espera fica ligada, na sua lista) e o menu ⋮ com remover e tornar ou tirar admin.
+ */
+export default function ListasDoJogo({ jogo, podeGerir }: Props) {
   const grupos = separarJogadores(jogo.jogadores)
-  const ajustar = useAjustarPresenca(jogo.id)
-  const notificar = useNotificar()
-
-  const aoAjustar: Ajuste = (jogador, resposta) =>
-    ajustar.mutate({ usuarioId: jogador.id, resposta }, { onError: (erro) => notificar(avisoDeErro('Não deu para ajustar a presença', erro)) })
+  const gestao = useGestaoDoJogo(jogo)
 
   const listas = [
     { titulo: 'Confirmados', contagem: `${grupos.confirmados.length} de ${jogo.dados.vagas} vagas`, jogadores: grupos.confirmados, vazia: 'Ninguém confirmou ainda.' },
@@ -35,7 +34,17 @@ export default function ListasDoJogo({ jogo, podeAjustar }: Props) {
           ) : (
             <ul className="lista-do-jogo__itens">
               {lista.jogadores.map((jogador) => (
-                <LinhaDoJogador key={jogador.id} jogador={jogador} aoAjustar={podeAjustar ? aoAjustar : undefined} ocupado={ajustar.isPending} />
+                <LinhaDoJogador
+                  key={jogador.id}
+                  nome={jogador.nome}
+                  posicao={jogador.posicao}
+                  prefixo={jogador.posicaoNaEspera ? `${jogador.posicaoNaEspera}º · ` : ''}
+                  organizador={jogador.origem === 'organizador'}
+                  administrador={jogador.administrador}
+                  selo={ORIGENS[jogador.origem]}
+                  chave={podeGerir ? gestao.chaveDe(jogador) : undefined}
+                  acoes={podeGerir ? gestao.acoesDe(jogador) : undefined}
+                />
               ))}
             </ul>
           )}
@@ -45,33 +54,49 @@ export default function ListasDoJogo({ jogo, podeAjustar }: Props) {
   )
 }
 
-type PropsDaLinha = { jogador: JogadorNoJogo; aoAjustar?: Ajuste; ocupado: boolean }
+/** O que o admin faz em cada linha: a chave da presença e as ações do menu ⋮. */
+function useGestaoDoJogo(jogo: Jogo) {
+  const ajustar = useAjustarPresenca(jogo.id)
+  const remover = useRemoverDoJogo(jogo.id)
+  const admins = useAdminsDoJogo(jogo.id)
+  const notificar = useNotificar()
+  const solto = avulsoSolto(jogo)
+  const escolhidos = adminsEscolhidos(jogo.jogadores)
 
-function LinhaDoJogador({ jogador, aoAjustar, ocupado }: PropsDaLinha) {
-  const origem = ORIGENS[jogador.origem]
-  return (
-    <li className="jogador-no-jogo">
-      <span className="jogador-no-jogo__inicial" aria-hidden="true">
-        {jogador.nome.charAt(0)}
-      </span>
-      <div className="jogador-no-jogo__nome">
-        <strong>
-          {jogador.posicaoNaEspera ? `${jogador.posicaoNaEspera}º · ` : ''}
-          {jogador.nome}
-        </strong>
-        <small>{rotuloDaPosicao(jogador.posicao)}</small>
-      </div>
-      <span className={`selo selo--${origem.tom}`}>{origem.texto}</span>
-      {aoAjustar && (
-        <div className="jogador-no-jogo__ajuste">
-          <button type="button" className="botao botao--pequeno botao--contorno" aria-pressed={jogador.resposta === 'vou'} aria-label={`${jogador.nome} vai`} disabled={ocupado} onClick={() => aoAjustar(jogador, 'vou')}>
-            Vou
-          </button>
-          <button type="button" className="botao botao--pequeno botao--contorno" aria-pressed={jogador.resposta === 'naoVou'} aria-label={`${jogador.nome} não vai`} disabled={ocupado} onClick={() => aoAjustar(jogador, 'naoVou')}>
-            Não vou
-          </button>
-        </div>
-      )}
-    </li>
-  )
+  const chaveDe = (jogador: JogadorNoJogo) => ({
+    ligada: jogador.resposta === 'vou',
+    ocupada: ajustar.isPending,
+    aoTrocar: (ligada: boolean) =>
+      ajustar.mutate(
+        { usuarioId: jogador.id, resposta: ligada ? 'vou' : 'naoVou' },
+        { onError: (erro) => notificar(avisoDeErro('Não deu para ajustar a presença', erro)) },
+      ),
+  })
+
+  const trocarAdmin = (jogador: JogadorNoJogo) => {
+    const novos = jogador.administrador ? escolhidos.filter((id) => id !== jogador.id) : [...escolhidos, jogador.id]
+    admins.mutate(novos, {
+      onSuccess: () => notificar({ tipo: 'sucesso', titulo: 'Admins atualizados', mensagem: `${jogador.nome} ${jogador.administrador ? 'deixou de ser' : 'agora é'} admin.` }),
+      onError: (erro) => notificar(avisoDeErro('Não deu para trocar os admins', erro)),
+    })
+  }
+
+  const acoesDe = (jogador: JogadorNoJogo): AcaoDoMenu[] => {
+    if (jogador.origem === 'organizador') return []
+    const removerDoJogo: AcaoDoMenu = {
+      rotulo: 'Remover do jogo',
+      confirmar: { pergunta: `Remover ${jogador.nome} do jogo?`, botao: 'Sim, remover' },
+      executar: () =>
+        remover.mutate(jogador.id, {
+          onSuccess: () => notificar({ tipo: 'sucesso', titulo: 'Jogador removido', mensagem: `${jogador.nome} saiu do jogo.` }),
+          onError: (erro) => notificar(avisoDeErro('Não deu para remover', erro)),
+        }),
+    }
+    const admin: AcaoDoMenu = solto
+      ? { rotulo: jogador.administrador ? 'Tirar admin' : 'Tornar admin', executar: () => trocarAdmin(jogador) }
+      : { rotulo: 'Admins do mensal', para: `/mensais/${jogo.mensalId}` }
+    return [removerDoJogo, admin]
+  }
+
+  return { chaveDe, acoesDe }
 }

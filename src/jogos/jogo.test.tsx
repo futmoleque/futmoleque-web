@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { abrir, clicar, simularApi } from '../testes/apoio.tsx'
+import { abrir, clicar, preencher, simularApi } from '../testes/apoio.tsx'
 import { congelarRelogio, dadosDoJogo, jogoDoMensal, logar, perfilCompleto } from '../testes/jogos.ts'
 import { fichaDoJogo, formatoDoJogo } from './detalhes.ts'
 
@@ -17,42 +17,55 @@ const jogo = {
   fim: '2026-12-20T11:00:00-03:00',
   situacao: 'agendado',
   souOrganizador: false,
+  souAdministrador: false,
+  encerradoEm: null,
+  avaliacao: { fase: 'aguardando', terminaEm: null, publicadaEm: null },
   codigoConvite: null,
   minhaPresenca: { resposta: 'pendente', posicaoNaEspera: null },
   jogadores: [
-    { id: 'u1', nome: 'Ana', posicao: 'MEI', origem: 'organizador', resposta: 'vou', posicaoNaEspera: null },
-    { id: 'u2', nome: 'Bruno', posicao: 'GOL', origem: 'mensalista', resposta: 'vou', posicaoNaEspera: null },
-    { id: 'u3', nome: 'Caio', posicao: 'ATA', origem: 'convidado', resposta: 'vou', posicaoNaEspera: 2 },
-    { id: 'u4', nome: 'Duda', posicao: null, origem: 'mensalista', resposta: 'vou', posicaoNaEspera: 1 },
-    { id: 'u5', nome: 'Edu', posicao: 'ZAG', origem: 'mensalista', resposta: 'naoVou', posicaoNaEspera: null },
-    { id: 'u6', nome: 'Fábio', posicao: 'ALA', origem: 'convidado', resposta: 'pendente', posicaoNaEspera: null },
+    { id: 'u1', nome: 'Ana', posicao: 'MEI', origem: 'organizador', resposta: 'vou', posicaoNaEspera: null, administrador: true },
+    { id: 'u2', nome: 'Bruno', posicao: 'GOL', origem: 'mensalista', resposta: 'vou', posicaoNaEspera: null, administrador: false },
+    { id: 'u3', nome: 'Caio', posicao: 'ATA', origem: 'convidado', resposta: 'vou', posicaoNaEspera: 2, administrador: false },
+    { id: 'u4', nome: 'Duda', posicao: null, origem: 'mensalista', resposta: 'vou', posicaoNaEspera: 1, administrador: false },
+    { id: 'u5', nome: 'Edu', posicao: 'ZAG', origem: 'mensalista', resposta: 'naoVou', posicaoNaEspera: null, administrador: false },
+    { id: 'u6', nome: 'Fábio', posicao: 'ALA', origem: 'convidado', resposta: 'pendente', posicaoNaEspera: null, administrador: false },
   ],
 }
 
-const avulsoSolto = { ...jogo, mensalId: null, nomeDoMensal: null, tipo: 'avulso', souOrganizador: true, codigoConvite: 'PDA-7K3Q' }
+const comoAdmin = { ...jogo, souAdministrador: true }
+const avulsoSolto = { ...comoAdmin, mensalId: null, nomeDoMensal: null, tipo: 'avulso', souOrganizador: true, codigoConvite: 'PDA-7K3Q' }
 
-const abrirJogo = (corpo: object, extras = {}) => {
+const abrirJogo = (corpo: object, extras = {}, aba = '') => {
   logar()
   const pedidos = simularApi({ ...perfil, [`GET ${rotaDoJogo}`]: { status: 200, corpo }, ...extras })
-  abrir(rotaDoJogo)
+  abrir(aba ? `${rotaDoJogo}?aba=${aba}` : rotaDoJogo)
   return pedidos
 }
 
 const lista = (nome: string) => screen.getByRole('region', { name: nome })
+const chave = (nome: string) => screen.getByRole('switch', { name: `Presença de ${nome}` })
+const pedidoPara = (pedidos: Request[], metodo: string, fim: string) => pedidos.find((pedido) => pedido.method === metodo && new URL(pedido.url).pathname.endsWith(fim))
+/** Espera o botão aparecer e devolve o nome dele, para o clicar(). */
+const nomeDoBotao = async (nome: string) => (await screen.findByRole('button', { name: nome }), nome)
 
 describe('página do jogo', () => {
   // Véspera do jogo de exemplo (20/12 às 09:00): presença aberta.
   beforeEach(() => congelarRelogio())
 
-  it('mostra os dados do jogo e as listas de jogadores', async () => {
+  it('Info mostra os dados do jogo; Jogadores, as listas sem controles para quem não é admin', async () => {
     abrirJogo(jogo)
 
     expect(await screen.findByRole('heading', { name: 'Pelada de Domingo', level: 1 })).toBeDefined()
+    expect(screen.getByRole('tab', { name: 'Info' }).getAttribute('aria-selected')).toBe('true')
     expect(screen.getByText('Domingo, 20/12 · 09:00 às 11:00')).toBeDefined()
     expect(screen.getByText('6x6 · Society')).toBeDefined()
     expect(screen.getByText(/R\$\s25,00/)).toBeDefined()
     expect(screen.getByRole('link', { name: 'Pelada de Domingo' }).getAttribute('href')).toBe(`/mensais/${jogo.mensalId}`)
-    expect(screen.getByText('Responda · 2/14 jogadores')).toBeDefined()
+    expect(screen.getByText('Você ainda não respondeu')).toBeDefined()
+    expect(screen.getByText('2 de 14 vagas preenchidas')).toBeDefined()
+    expect(screen.queryByRole('button', { name: 'Cancelar jogo' })).toBeNull()
+
+    fireEvent.click(screen.getByRole('tab', { name: /Jogadores/ }))
 
     expect(within(lista('Confirmados')).getByText('2 de 14 vagas')).toBeDefined()
     expect(within(lista('Confirmados')).getByText('Organizador')).toBeDefined()
@@ -62,19 +75,65 @@ describe('página do jogo', () => {
     expect(within(lista('Não vão')).getByText('Edu')).toBeDefined()
     expect(within(lista('Sem resposta')).getByText('Fábio')).toBeDefined()
 
-    expect(screen.queryByRole('button', { name: 'Cancelar jogo' })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Ana vai' })).toBeNull()
+    expect(screen.queryByRole('switch')).toBeNull()
+    expect(screen.queryByRole('button', { name: /Mais ações/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Convidar' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Vou' })).toBeNull()
   })
 
-  it('Vou manda a resposta para a API', async () => {
+  it('abas pelo teclado (setas, Home e End) e a aba vinda da URL', async () => {
+    abrirJogo(jogo, {}, 'estatisticas')
+
+    const estatisticas = await screen.findByRole('tab', { name: 'Estatísticas' })
+    expect(estatisticas.getAttribute('aria-selected')).toBe('true')
+    expect(screen.getByRole('tabpanel').getAttribute('aria-labelledby')).toBe(estatisticas.id)
+
+    fireEvent.keyDown(estatisticas, { key: 'ArrowRight' })
+    expect(screen.getByRole('tab', { name: 'Info' }).getAttribute('aria-selected')).toBe('true')
+    expect(document.activeElement).toBe(screen.getByRole('tab', { name: 'Info' }))
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowRight' })
+    expect(screen.getByRole('tab', { name: /Jogadores/ }).getAttribute('aria-selected')).toBe('true')
+    expect(lista('Confirmados')).toBeDefined()
+    fireEvent.keyDown(document.activeElement!, { key: 'Home' })
+    expect(screen.getByRole('tab', { name: 'Info' }).getAttribute('aria-selected')).toBe('true')
+    fireEvent.keyDown(document.activeElement!, { key: 'End' })
+    expect(estatisticas.getAttribute('aria-selected')).toBe('true')
+    expect(screen.getByRole('tab', { name: 'Info' }).tabIndex).toBe(-1)
+  })
+
+  it('sem resposta: Vou e Não vou; Vou manda a resposta para a API', async () => {
     const pedidos = abrirJogo(jogo, { [`PUT ${rotaDoJogo}/presenca`]: { status: 200, corpo: jogo } })
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Vou' }))
+    expect(await screen.findByRole('button', { name: 'Não vou' })).toBeDefined()
+    fireEvent.click(screen.getByRole('button', { name: 'Vou' }))
 
-    await waitFor(() => expect(pedidos.some((pedido) => pedido.method === 'PUT')).toBe(true))
-    const pedido = pedidos.find((item) => item.method === 'PUT')!
-    expect(new URL(pedido.url).pathname).toBe(`${rotaDoJogo}/presenca`)
-    expect(await pedido.json()).toEqual({ resposta: 'vou' })
+    await waitFor(() => expect(pedidoPara(pedidos, 'PUT', '/presenca')).toBeDefined())
+    expect(new URL(pedidoPara(pedidos, 'PUT', '/presenca')!.url).pathname).toBe(`${rotaDoJogo}/presenca`)
+    expect(await pedidoPara(pedidos, 'PUT', '/presenca')!.json()).toEqual({ resposta: 'vou' })
+  })
+
+  it('minha presença mostra o estado com uma ação só, nunca a do estado atual', async () => {
+    const pedidos = abrirJogo({ ...jogo, minhaPresenca: { resposta: 'vou', posicaoNaEspera: null } }, { [`PUT ${rotaDoJogo}/presenca`]: { status: 200, corpo: jogo } })
+
+    expect(await screen.findByText('Você está dentro')).toBeDefined()
+    expect(screen.queryByRole('button', { name: 'Vou' })).toBeNull()
+    clicar('Não vou mais')
+    await waitFor(() => expect(pedidoPara(pedidos, 'PUT', '/presenca')).toBeDefined())
+    expect(await pedidoPara(pedidos, 'PUT', '/presenca')!.json()).toEqual({ resposta: 'naoVou' })
+  })
+
+  it('fora do jogo mostra "Você não vai" e só o Vou', async () => {
+    abrirJogo({ ...jogo, minhaPresenca: { resposta: 'naoVou', posicaoNaEspera: null } })
+    expect(await screen.findByText('Você não vai')).toBeDefined()
+    expect(screen.getByRole('button', { name: 'Vou' })).toBeDefined()
+    expect(screen.queryByRole('button', { name: /Não vou/ })).toBeNull()
+  })
+
+  it('na espera mostra a posição e "Não vou mais"', async () => {
+    abrirJogo({ ...jogo, minhaPresenca: { resposta: 'vou', posicaoNaEspera: 2 } })
+    expect(await screen.findByText('Você está na espera (2º)')).toBeDefined()
+    expect(screen.getByRole('button', { name: 'Não vou mais' })).toBeDefined()
+    expect(screen.queryByRole('button', { name: 'Vou' })).toBeNull()
   })
 
   it('com o jogo já começado (409), mostra a mensagem da API', async () => {
@@ -85,20 +144,127 @@ describe('página do jogo', () => {
     expect((await screen.findByRole('alert')).textContent).toContain('O jogo já começou.')
   })
 
-  it('o organizador ajusta a presença, edita e cancela com confirmação', async () => {
+  it('admin: a chave mostra o estado de cada um e chama a rota certa', async () => {
     const pedidos = abrirJogo(
-      { ...jogo, souOrganizador: true },
+      comoAdmin,
       {
-        [`PUT ${rotaDoJogo}/jogadores/u6/presenca`]: { status: 200, corpo: jogo },
-        [`POST ${rotaDoJogo}/cancelar`]: { status: 409, corpo: { title: 'Conflict', detail: 'O jogo já foi cancelado.' } },
+        [`PUT ${rotaDoJogo}/jogadores/u2/presenca`]: { status: 200, corpo: comoAdmin },
+        [`PUT ${rotaDoJogo}/jogadores/u6/presenca`]: { status: 200, corpo: comoAdmin },
       },
+      'jogadores',
     )
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Fábio vai' }))
-    await waitFor(() => expect(pedidos.some((pedido) => pedido.url.endsWith('/jogadores/u6/presenca'))).toBe(true))
-    expect(await pedidos.find((pedido) => pedido.url.endsWith('/jogadores/u6/presenca'))!.json()).toEqual({ resposta: 'vou' })
+    expect((await screen.findByRole('switch', { name: 'Presença de Bruno' })).getAttribute('aria-checked')).toBe('true')
+    expect(chave('Caio').getAttribute('aria-checked')).toBe('true')
+    expect(chave('Edu').getAttribute('aria-checked')).toBe('false')
+    expect(chave('Fábio').getAttribute('aria-checked')).toBe('false')
+    expect(within(lista('Confirmados')).queryByRole('button', { name: /vai$/ })).toBeNull()
 
-    expect(screen.getByRole('link', { name: 'Editar' }).getAttribute('href')).toBe(`${rotaDoJogo}/editar`)
+    fireEvent.click(chave('Bruno'))
+    await waitFor(() => expect(pedidoPara(pedidos, 'PUT', '/jogadores/u2/presenca')).toBeDefined())
+    expect(await pedidoPara(pedidos, 'PUT', '/jogadores/u2/presenca')!.json()).toEqual({ resposta: 'naoVou' })
+
+    await waitFor(() => expect(chave('Fábio').hasAttribute('disabled')).toBe(false))
+    fireEvent.click(chave('Fábio'))
+    await waitFor(() => expect(pedidoPara(pedidos, 'PUT', '/jogadores/u6/presenca')).toBeDefined())
+    expect(await pedidoPara(pedidos, 'PUT', '/jogadores/u6/presenca')!.json()).toEqual({ resposta: 'vou' })
+  })
+
+  it('admin: remover pede confirmação; o organizador não tem menu', async () => {
+    const pedidos = abrirJogo(comoAdmin, { [`DELETE ${rotaDoJogo}/jogadores/u2`]: { status: 204 } }, 'jogadores')
+
+    expect(await screen.findByRole('button', { name: 'Mais ações para Bruno' })).toBeDefined()
+    expect(screen.queryByRole('button', { name: 'Mais ações para Ana' })).toBeNull()
+
+    clicar('Mais ações para Bruno')
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Remover do jogo' }))
+    expect(screen.getByText('Remover Bruno do jogo?')).toBeDefined()
+    expect(pedidoPara(pedidos, 'DELETE', '/jogadores/u2')).toBeUndefined()
+    clicar('Sim, remover')
+
+    await waitFor(() => expect(pedidoPara(pedidos, 'DELETE', '/jogadores/u2')).toBeDefined())
+    expect(await screen.findByText('Jogador removido')).toBeDefined()
+  })
+
+  it('jogo do mensal: os admins são do mensal (menu e barra levam ao mensal)', async () => {
+    abrirJogo(comoAdmin, {}, 'jogadores')
+
+    clicar(await nomeDoBotao('Mais ações para Bruno'))
+    expect(screen.getByRole('menuitem', { name: 'Admins do mensal' }).getAttribute('href')).toBe(`/mensais/${jogo.mensalId}`)
+    expect(screen.getByRole('link', { name: 'Admins do mensal' }).getAttribute('href')).toBe(`/mensais/${jogo.mensalId}`)
+    expect(screen.queryByRole('button', { name: 'Selecionar admins' })).toBeNull()
+  })
+
+  it('avulso solto: Tornar admin pelo menu e Selecionar admins com o organizador travado', async () => {
+    const pedidos = abrirJogo(avulsoSolto, { [`PUT ${rotaDoJogo}/administradores`]: { status: 200, corpo: avulsoSolto } }, 'jogadores')
+
+    clicar(await nomeDoBotao('Mais ações para Bruno'))
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Tornar admin' }))
+    await waitFor(() => expect(pedidoPara(pedidos, 'PUT', '/administradores')).toBeDefined())
+    expect(await pedidoPara(pedidos, 'PUT', '/administradores')!.json()).toEqual({ usuarioIds: ['u2'] })
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Selecionar admins' }))
+    const ana = screen.getByRole('checkbox', { name: /Ana/ }) as HTMLInputElement
+    expect(ana.checked && ana.disabled).toBe(true)
+    fireEvent.click(screen.getByRole('checkbox', { name: /Edu/ }))
+    fireEvent.click(screen.getByRole('checkbox', { name: /Fábio/ }))
+    clicar('Salvar admins')
+    await waitFor(() => expect(pedidos.filter((pedido) => pedido.url.endsWith('/administradores'))).toHaveLength(2))
+    expect(await pedidos.filter((pedido) => pedido.url.endsWith('/administradores'))[1].json()).toEqual({ usuarioIds: ['u5', 'u6'] })
+  })
+
+  it('Convidar: busca a partir de 3 letras e adiciona; 409 aparece no painel', async () => {
+    const encontrados = [
+      { usuarioId: 'u9', nome: 'Carlão', nomeCompleto: 'Carlos Souza', posicao: 'VOL' },
+      { usuarioId: 'u3', nome: 'Caio', nomeCompleto: 'Caio Lima', posicao: 'ATA' },
+    ]
+    const pedidos = abrirJogo(
+      comoAdmin,
+      {
+        'GET /jogadores': { status: 200, corpo: encontrados },
+        [`POST ${rotaDoJogo}/jogadores`]: { status: 409, corpo: { title: 'Conflict', detail: 'O jogo já terminou.' } },
+      },
+      'jogadores',
+    )
+
+    clicar(await nomeDoBotao('Convidar'))
+    expect(screen.getByText('O link de convite do mensal fica na página do mensal.')).toBeDefined()
+    preencher('Buscar por apelido ou nome', 'Ca')
+    expect(screen.getByText('A busca começa com 3 letras.')).toBeDefined()
+    await new Promise((pronto) => setTimeout(pronto, 400))
+    expect(pedidos.some((pedido) => pedido.url.includes('/jogadores?'))).toBe(false)
+
+    preencher('Buscar por apelido ou nome', 'Car')
+    expect(await screen.findByText('Carlos Souza · Volante')).toBeDefined()
+    expect(new URL(pedidos.find((pedido) => pedido.url.includes('/jogadores?'))!.url).searchParams.get('busca')).toBe('Car')
+    expect(screen.getByRole('button', { name: 'Caio já está' }).hasAttribute('disabled')).toBe(true)
+
+    clicar('Adicionar Carlão')
+    expect((await screen.findByRole('alert')).textContent).toContain('Não dá mais para adicionar')
+    expect(await pedidoPara(pedidos, 'POST', '/jogadores')!.json()).toEqual({ usuarioId: 'u9' })
+  })
+
+  it('avulso solto: Convidar mostra o link, compartilha e gera um código novo', async () => {
+    const copiar = vi.fn(async () => {})
+    vi.stubGlobal('navigator', { ...navigator, share: undefined, clipboard: { writeText: copiar } })
+    const pedidos = abrirJogo(avulsoSolto, { [`POST ${rotaDoJogo}/convite`]: { status: 200, corpo: { codigo: 'NOV-0001' } } }, 'jogadores')
+
+    clicar(await nomeDoBotao('Convidar'))
+    expect(screen.getByText('PDA-7K3Q')).toBeDefined()
+    expect(screen.getByText(/o link anterior deixa de valer/)).toBeDefined()
+    clicar('Compartilhar link de convite')
+    await waitFor(() => expect(copiar).toHaveBeenCalledWith(`${window.location.origin}/convite/PDA-7K3Q`))
+    expect(await screen.findByRole('button', { name: 'Link copiado!' })).toBeDefined()
+
+    clicar('Gerar código novo')
+    expect(await screen.findByText('Código novo gerado')).toBeDefined()
+    expect(pedidos.some((pedido) => pedido.method === 'POST' && pedido.url.endsWith('/convite'))).toBe(true)
+  })
+
+  it('admin edita e cancela com confirmação na aba Info', async () => {
+    const pedidos = abrirJogo(comoAdmin, { [`POST ${rotaDoJogo}/cancelar`]: { status: 409, corpo: { title: 'Conflict', detail: 'O jogo já foi cancelado.' } } })
+
+    expect((await screen.findByRole('link', { name: 'Editar' })).getAttribute('href')).toBe(`${rotaDoJogo}/editar`)
     clicar('Cancelar jogo')
     expect(pedidos.some((pedido) => pedido.url.endsWith('/cancelar'))).toBe(false)
     clicar('Sim, cancelar')
@@ -114,9 +280,9 @@ describe('página do jogo', () => {
     expect(screen.getByRole('button', { name: 'Vou' })).toBeDefined()
   })
 
-  it('com o jogo em andamento mostra AO VIVO, o cronômetro e a barra, sem os botões de presença', async () => {
+  it('em andamento: AO VIVO sem a minha presença; o admin ainda ajusta a lista', async () => {
     congelarRelogio('2026-12-20T10:35:30-03:00')
-    abrirJogo({ ...avulsoSolto, souOrganizador: true })
+    abrirJogo(avulsoSolto)
 
     const relogio = await screen.findByRole('timer', { name: 'Tempo de jogo' })
     expect(relogio.textContent).toContain('AO VIVO')
@@ -125,40 +291,51 @@ describe('página do jogo', () => {
     expect(screen.getByRole('progressbar', { name: 'Andamento do jogo' })).toBeDefined()
     expect(screen.queryByRole('button', { name: 'Vou' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Cancelar jogo' })).toBeNull()
+
+    fireEvent.click(screen.getByRole('tab', { name: /Jogadores/ }))
+    expect(chave('Bruno')).toBeDefined()
+    clicar('Convidar')
     expect(screen.queryByText('PDA-7K3Q')).toBeNull()
   })
 
-  it('depois do fim mostra Encerrado', async () => {
+  it('depois do fim mostra Encerrado e a lista congela', async () => {
     congelarRelogio('2026-12-20T11:00:00-03:00')
-    abrirJogo(jogo)
+    abrirJogo(comoAdmin)
 
     expect(await screen.findByText('Encerrado')).toBeDefined()
     expect(screen.getByText('Terminou às 11:00')).toBeDefined()
     expect(screen.queryByRole('button', { name: 'Vou' })).toBeNull()
+    fireEvent.click(screen.getByRole('tab', { name: /Jogadores/ }))
+    expect(screen.queryByRole('switch')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Convidar' })).toBeNull()
   })
 
-  it('jogo cancelado mostra o aviso e nenhum botão', async () => {
-    abrirJogo({ ...jogo, souOrganizador: true, situacao: 'cancelado' })
+  it('Estatísticas antes do jogo: o vazio, sem chamar a API', async () => {
+    const pedidos = abrirJogo(jogo, {}, 'estatisticas')
+    expect(await screen.findByText(/As estatísticas aparecem quando a bola rolar/)).toBeDefined()
+    expect(pedidos.some((pedido) => pedido.url.endsWith('/estatisticas'))).toBe(false)
+  })
+
+  it('Estatísticas durante o jogo: a súmula só para ler', async () => {
+    congelarRelogio('2026-12-20T10:00:00-03:00')
+    const sumula = [{ usuarioId: 'u2', nome: 'Bruno', posicao: 'GOL', gols: 0, assistencias: 1, defesas: 7, desarmes: 2, avaliou: false }]
+    abrirJogo(jogo, { [`GET ${rotaDoJogo}/estatisticas`]: { status: 200, corpo: sumula } }, 'estatisticas')
+
+    const linha = (await screen.findByText('Bruno')).closest('tr')!
+    expect([...linha.querySelectorAll('td')].map((celula) => celula.textContent)).toEqual(['0', '1', '7', '2'])
+    expect(screen.getByRole('columnheader', { name: 'DEF' })).toBeDefined()
+    expect(screen.queryByRole('spinbutton')).toBeNull()
+  })
+
+  it('jogo cancelado mostra o aviso e nenhuma ação', async () => {
+    abrirJogo({ ...comoAdmin, situacao: 'cancelado' })
 
     expect(await screen.findByText('Jogo cancelado')).toBeDefined()
-    expect(within(screen.getByRole('main')).queryByRole('button')).toBeNull()
+    const info = screen.getByRole('tabpanel')
+    expect(within(info).queryByRole('button', { name: /Vou|Cancelar|Compartilhar/ })).toBeNull()
     expect(screen.queryByRole('link', { name: 'Editar' })).toBeNull()
-  })
-
-  it('no avulso solto, o organizador compartilha o link e gera um código novo', async () => {
-    const copiar = vi.fn(async () => {})
-    vi.stubGlobal('navigator', { ...navigator, share: undefined, clipboard: { writeText: copiar } })
-    const pedidos = abrirJogo(avulsoSolto, { [`POST ${rotaDoJogo}/convite`]: { status: 200, corpo: { codigo: 'NOV-0001' } } })
-
-    expect(await screen.findByText('PDA-7K3Q')).toBeDefined()
-    expect(screen.getByText(/o link anterior deixa de valer/)).toBeDefined()
-    clicar('Compartilhar link de convite')
-    await waitFor(() => expect(copiar).toHaveBeenCalledWith(`${window.location.origin}/convite/PDA-7K3Q`))
-    expect(await screen.findByRole('button', { name: 'Link copiado!' })).toBeDefined()
-
-    clicar('Gerar código novo')
-    expect(await screen.findByText('Código novo gerado')).toBeDefined()
-    expect(pedidos.some((pedido) => pedido.method === 'POST' && pedido.url.endsWith('/convite'))).toBe(true)
+    fireEvent.click(screen.getByRole('tab', { name: /Jogadores/ }))
+    expect(screen.queryByRole('switch')).toBeNull()
   })
 
   it('404 avisa que o jogo não existe ou que você não participa dele', async () => {

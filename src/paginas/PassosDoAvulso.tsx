@@ -72,7 +72,7 @@ export function NovoAvulso() {
   return <PassoGeral mensalInicial={mensal.data} key={mensalId} />
 }
 
-/** /jogos/:id/editar (só o organizador): pré-preenchido; Avançar salva (PUT /jogos/{id}) e segue. */
+/** /jogos/:id/editar (só os admins): pré-preenchido; Avançar salva (PUT /jogos/{id}) e segue. */
 export function EditarJogo() {
   const { id = '' } = useParams()
   return <ComJogo id={id}>{(jogo) => <PassoGeral jogo={jogo} />}</ComJogo>
@@ -141,9 +141,9 @@ function useMensalEscolhido(inicial: string) {
   ] as const
 }
 
-/** Avulso solto ou de um mensal que eu organizo (só o organizador cria avulso do mensal). */
+/** Avulso solto ou de um mensal em que sou admin (só os admins criam avulso do mensal). */
 function EscolhaDoMensal({ valor, aoEscolher }: { valor: string; aoEscolher: (mensalId: string) => void }) {
-  const meus = (useMensais().data ?? []).filter((mensal) => mensal.meuPapel === 'organizador')
+  const meus = (useMensais().data ?? []).filter((mensal) => mensal.meuPapel !== 'mensalista')
   const opcoes = [{ valor: '', rotulo: 'Nenhum (avulso solto)' }, ...meus.map((mensal) => ({ valor: mensal.id, rotulo: mensal.nome }))]
   return (
     <CampoDoForm rotulo="Do mensal" nome="mensalId" dica={valor ? 'Os mensalistas são convidados.' : 'Solto: você chama pelo link.'}>
@@ -211,7 +211,7 @@ export function ConviteDoAvulso() {
             {jogo.codigoConvite ? (
               <LinkDeConvite codigo={jogo.codigoConvite} aoGerarNovo={() => novoCodigo.mutate()} gerando={novoCodigo.isPending} />
             ) : (
-              <p className="estado-da-lista">Só o organizador do avulso solto vê o link de convite.</p>
+              <p className="estado-da-lista">Só os admins do avulso solto veem o link de convite.</p>
             )}
             <p className="estado-da-lista">
               {jogo.jogadores.length} {jogo.jogadores.length === 1 ? 'jogador no jogo' : 'jogadores no jogo'} até agora.

@@ -15,6 +15,11 @@ body,
   height: 100%;
 }
 
+/* Barras de rolagem no tema escuro (as listas e os painéis rolam por dentro). */
+html {
+  scrollbar-color: var(--borda) transparent;
+}
+
 body {
   margin: 0;
   font-family: var(--fonte);

@@ -15,6 +15,8 @@ export type MinhaPresenca = Esquemas['MinhaPresenca']
 export type Resposta = Esquemas['RespostaDePresenca']
 export type PreviaDoConvite = Esquemas['ConviteResposta']
 export type DiaDaSemana = Esquemas['DiaDaSemana']
+export type JogadorEncontrado = Esquemas['JogadorEncontrado']
+export type EstatisticaDoJogador = Esquemas['EstatisticaDoJogador']
 
 /** Chaves do cache: mudar um jogo ou mensal invalida tudo de jogos (home, mensal e página do jogo). */
 const chaves = {
@@ -24,6 +26,8 @@ const chaves = {
   membros: (id: string) => ['jogos', 'mensal', id, 'membros'] as const,
   proximos: ['jogos', 'proximos'] as const,
   jogo: (id: string) => ['jogos', 'jogo', id] as const,
+  estatisticas: (id: string) => ['jogos', 'jogo', id, 'estatisticas'] as const,
+  busca: (termo: string) => ['jogadores', 'busca', termo] as const,
   convite: (codigo: string) => ['jogos', 'convite', codigo] as const,
 }
 
@@ -97,7 +101,7 @@ export const useResponderPresenca = (id: string) =>
     chamar(api.PUT('/jogos/{id}/presenca', { params: { path: { id } }, body: { resposta } })),
   )
 
-/** O organizador ajusta a presença de um jogador. */
+/** Um admin ajusta a presença de um jogador (até o fim do jogo). */
 export const useAjustarPresenca = (id: string) =>
   useMudancaNosJogos(({ usuarioId, resposta }: { usuarioId: string; resposta: 'vou' | 'naoVou' }) =>
     chamar(api.PUT('/jogos/{id}/jogadores/{usuarioId}/presenca', { params: { path: { id, usuarioId } }, body: { resposta } })),
@@ -105,3 +109,44 @@ export const useAjustarPresenca = (id: string) =>
 
 export const useEntrarNoConvite = (codigo: string) =>
   useMudancaNosJogos(() => chamar(api.POST('/convites/{codigo}/entrar', { params: { path: { codigo } } })))
+
+/** Menos de 3 letras não busca: a API devolveria a lista vazia. */
+export const BUSCA_MINIMA = 3
+
+/** Jogadores por apelido ou nome (a partir de 3 letras, até 10), para convidar. */
+export function useBuscarJogadores(termo: string) {
+  const busca = termo.trim()
+  return useQuery({
+    queryKey: chaves.busca(busca),
+    queryFn: () => chamar(api.GET('/jogadores', { params: { query: { busca } } })),
+    enabled: busca.length >= BUSCA_MINIMA,
+  })
+}
+
+/** Súmula do jogo (só leitura aqui); enquanto a rota responde 501, vem vazia. */
+export const useEstatisticas = (id: string, ligado: boolean) =>
+  useQuery({
+    queryKey: chaves.estatisticas(id),
+    queryFn: () => listaOuVazia(api.GET('/jogos/{id}/estatisticas', { params: { path: { id } } })),
+    enabled: ligado,
+  })
+
+export const useAdicionarAoJogo = (id: string) =>
+  useMudancaNosJogos((usuarioId: string) => chamar(api.POST('/jogos/{id}/jogadores', { params: { path: { id } }, body: { usuarioId } })))
+
+export const useRemoverDoJogo = (id: string) =>
+  useMudancaNosJogos((usuarioId: string) => chamar(api.DELETE('/jogos/{id}/jogadores/{usuarioId}', { params: { path: { id, usuarioId } } })))
+
+/** Admins escolhidos do avulso solto (o organizador segue admin de qualquer jeito). */
+export const useAdminsDoJogo = (id: string) =>
+  useMudancaNosJogos((usuarioIds: string[]) => chamar(api.PUT('/jogos/{id}/administradores', { params: { path: { id } }, body: { usuarioIds } })))
+
+export const useAdicionarAoMensal = (id: string) =>
+  useMudancaNosJogos((usuarioId: string) => chamar(api.POST('/mensais/{id}/membros', { params: { path: { id } }, body: { usuarioId } })))
+
+export const useRemoverDoMensal = (id: string) =>
+  useMudancaNosJogos((usuarioId: string) => chamar(api.DELETE('/mensais/{id}/membros/{usuarioId}', { params: { path: { id, usuarioId } } })))
+
+/** Admins escolhidos do mensal: valem para o mensal e todos os jogos dele. */
+export const useAdminsDoMensal = (id: string) =>
+  useMudancaNosJogos((usuarioIds: string[]) => chamar(api.PUT('/mensais/{id}/administradores', { params: { path: { id } }, body: { usuarioIds } })))
