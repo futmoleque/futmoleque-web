@@ -118,7 +118,7 @@
   }
 
   .sumula-do-jogo__topo {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(20rem, 1fr) minmax(0, 1.4fr);
   }
 
   .sumula__linha {
