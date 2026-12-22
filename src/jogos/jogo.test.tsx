@@ -272,6 +272,21 @@ describe('página do jogo', () => {
     expect((await screen.findByRole('alert')).textContent).toContain('O jogo já foi cancelado.')
   })
 
+  it('cancelar dá certo: as ações saem da tela e o aviso aparece mesmo assim', async () => {
+    const cancelado = { ...comoAdmin, situacao: 'cancelado' }
+    abrirJogo(comoAdmin, { [`POST ${rotaDoJogo}/cancelar`]: { status: 200, corpo: cancelado } })
+    fireEvent.click(await screen.findByRole('button', { name: 'Cancelar jogo' }))
+
+    // Depois de cancelar, a API devolve o jogo cancelado.
+    const anterior = globalThis.fetch
+    globalThis.fetch = (async (pedido: Request) =>
+      pedido.method === 'GET' && new URL(pedido.url).pathname === rotaDoJogo ? Response.json(cancelado) : anterior(pedido)) as typeof fetch
+    clicar('Sim, cancelar')
+
+    expect(await screen.findByText('Os jogadores já veem o jogo como cancelado.')).toBeDefined()
+    expect(screen.queryByRole('button', { name: 'Cancelar jogo' })).toBeNull()
+  })
+
   it('no dia do jogo mostra "Começa em" e ainda deixa responder', async () => {
     congelarRelogio('2026-12-20T06:50:00-03:00')
     abrirJogo(jogo)

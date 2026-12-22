@@ -109,6 +109,22 @@
   overflow-y: auto;
 }
 
+/* Admin que jogou, no PC: o andamento ganha a própria coluna à direita, com a altura toda. */
+@media (min-width: 60.01rem) {
+  .avaliacao-do-jogo__corpo--admin:has(.formulario-da-avaliacao) {
+    grid-template-columns: minmax(14rem, 20rem) minmax(0, 1fr) minmax(15rem, 20rem);
+
+    .avaliar-jogadores {
+      grid-column: 2;
+    }
+
+    .painel-da-avaliacao {
+      grid-column: 3;
+      grid-row: 1 / -1;
+    }
+  }
+}
+
 /* Só o andamento rola: em telas baixas os botões Encerrar e Publicar seguem à vista embaixo
    (com a confirmação aberta, o andamento some e o painel todo rola). */
 .painel-da-avaliacao__andamento {

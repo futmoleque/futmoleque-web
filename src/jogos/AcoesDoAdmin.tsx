@@ -10,12 +10,16 @@ export default function AcoesDoAdmin({ jogo }: { jogo: Jogo }) {
   const cancelar = useCancelarJogo(jogo.id)
   const notificar = useNotificar()
 
+  // Pela promessa, e não pelo onSuccess do mutate: com o jogo cancelado estas ações saem da tela, e o onSuccess
+  // não roda depois disso.
   const confirmar = () =>
-    cancelar.mutate(undefined, {
-      onSuccess: () => notificar({ tipo: 'sucesso', titulo: 'Jogo cancelado', mensagem: 'Os jogadores já veem o jogo como cancelado.' }),
-      onError: (erro) => notificar(avisoDeErro('Não deu para cancelar', erro)),
-      onSettled: () => setConfirmando(false),
-    })
+    cancelar
+      .mutateAsync(undefined)
+      .then(
+        () => notificar({ tipo: 'sucesso', titulo: 'Jogo cancelado', mensagem: 'Os jogadores já veem o jogo como cancelado.' }),
+        (erro: Error) => notificar(avisoDeErro('Não deu para cancelar', erro)),
+      )
+      .finally(() => setConfirmando(false))
 
   if (confirmando)
     return (
