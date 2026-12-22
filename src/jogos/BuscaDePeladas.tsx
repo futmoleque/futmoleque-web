@@ -88,8 +88,10 @@ function ItemDaBusca({ pelada, ocupado, aoPedir }: { pelada: PeladaEncontrada; o
   return (
     <li className="pelada-encontrada">
       <div className="pelada-encontrada__dados">
-        <span className={`selo selo--${mensal ? 'azul' : 'dourado'}`}>{mensal ? 'Mensal' : 'Avulso'}</span>
-        <strong>{pelada.nome}</strong>
+        <p className="pelada-encontrada__nome">
+          <span className={`selo selo--${mensal ? 'azul' : 'dourado'}`}>{mensal ? 'Mensal' : 'Avulso'}</span>
+          <strong>{pelada.nome}</strong>
+        </p>
         <span className="pelada-encontrada__quando">
           <Icone nome="relogio" className="icone icone--mini" />
           {quandoDaPelada(pelada)}

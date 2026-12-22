@@ -87,14 +87,25 @@
   color: var(--texto-suave);
 }
 
-.pelada-encontrada__dados strong {
-  flex: 1;
-  min-width: 60%;
+.pelada-encontrada__nome {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.pelada-encontrada__nome .selo {
+  flex: none;
+}
+
+.pelada-encontrada__nome strong {
+  min-width: 0;
   font-size: 1rem;
   color: var(--branco);
 }
 
-.pelada-encontrada__dados > span:not(.selo) {
+.pelada-encontrada__dados > span {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
