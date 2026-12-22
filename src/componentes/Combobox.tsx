@@ -105,7 +105,8 @@ export default function Combobox({ id, name, opcoes, valor, aoEscolher, placehol
       />
       <input type="hidden" name={name} value={valor} />
       {aberta && (
-        <ul id={idDaLista} ref={lista} role="listbox" className="combobox__lista" aria-label={placeholder}>
+        // Sem o preventDefault, um <label> em volta repassa o clique da opção ao campo e a lista reabre.
+        <ul id={idDaLista} ref={lista} role="listbox" className="combobox__lista" aria-label={placeholder} onClick={(evento) => evento.preventDefault()}>
           {visiveis.length === 0 && <li className="combobox__vazio">Nada encontrado.</li>}
           {visiveis.map((opcao, indice) => (
             <li
