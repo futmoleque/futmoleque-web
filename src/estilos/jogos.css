@@ -426,6 +426,14 @@
   grid-column: 1 / -1;
 }
 
+/* No celular o campo é estreito: menos respiro para os dois dígitos aparecerem inteiros. */
+@media (max-width: 52rem) {
+  .campo-horario__partes .combobox input {
+    padding-inline: 0.5rem 1.5rem;
+    background-position-x: right 0.5rem;
+  }
+}
+
 /* No celular, com o seletor de dia na linha: nome e dia em cima, hora e minuto embaixo na largura toda. */
 @media (max-width: 52rem) {
   .linha-de-horario:has(.linha-de-horario__cabeca .seletor) {
