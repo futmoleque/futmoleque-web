@@ -1,0 +1,97 @@
+/* ---------- Jogador sem conta: o botão, a folha e o selo na lista ---------- */
+.botao-inserir {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-2);
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--dourado);
+  cursor: pointer;
+  background: rgb(216 178 92 / 0.12);
+  border: 0;
+  border-radius: var(--raio);
+}
+
+.botao-inserir:hover {
+  background: rgb(216 178 92 / 0.2);
+}
+
+.botao-inserir .icone {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+
+.botao-inserir__explicacao {
+  margin: 0.375rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--texto-suave);
+}
+
+.convidar-outro-jeito {
+  padding-bottom: var(--espaco-3);
+  border-bottom: 1px solid var(--borda);
+}
+
+.nome-do-jogador .nome-do-jogador__sem-conta {
+  justify-self: start;
+  padding: 0.0625rem 0.4375rem;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--texto-sobre-escuro);
+  background: rgb(148 170 210 / 0.18);
+  border-radius: 999px;
+}
+
+.formulario-sem-conta {
+  display: grid;
+  gap: var(--espaco-3);
+}
+
+.formulario-sem-conta .opcao span {
+  display: inline-grid;
+  place-items: center;
+  min-height: 2.75rem;
+}
+
+.ja-jogaram {
+  display: grid;
+  gap: var(--espaco-2);
+}
+
+.ja-jogaram ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ja-jogaram button {
+  min-height: 2.75rem;
+  padding: 0.25rem 0.875rem;
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--branco);
+  cursor: pointer;
+  background: var(--superficie-baixa);
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+}
+
+.ja-jogaram button:hover {
+  border-color: var(--dourado);
+}
+
+.ja-jogaram small {
+  font-weight: 700;
+  color: var(--dourado);
+}

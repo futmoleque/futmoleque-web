@@ -1,5 +1,6 @@
 import Icone from '../componentes/Icone.tsx'
 import Avatar from './Avatar.tsx'
+import NomeDoJogador from './NomeDoJogador.tsx'
 import { ESTATISTICAS, type LinhaDaSumula } from './sumula.ts'
 
 type Props = {
@@ -48,9 +49,7 @@ export default function TabelaDaSumula({ linhas, comAvaliacao = false, aoCorrigi
             ))}
             {comAvaliacao && (
               <td>
-                <span className={linha.avaliou ? 'avaliou avaliou--sim' : 'avaliou'} role="img" aria-label={linha.avaliou ? 'Já avaliou' : 'Ainda não avaliou'}>
-                  {linha.avaliou && <Icone nome="visto" />}
-                </span>
+                <Avaliou linha={linha} />
               </td>
             )}
           </tr>
@@ -60,14 +59,26 @@ export default function TabelaDaSumula({ linhas, comAvaliacao = false, aoCorrigi
   )
 }
 
+/** Quem não tem conta não avalia: fica com o traço. */
+function Avaliou({ linha }: { linha: LinhaDaSumula }) {
+  if (linha.semConta)
+    return (
+      <span role="img" aria-label="Não avalia: sem conta">
+        –
+      </span>
+    )
+  return (
+    <span className={linha.avaliou ? 'avaliou avaliou--sim' : 'avaliou'} role="img" aria-label={linha.avaliou ? 'Já avaliou' : 'Ainda não avaliou'}>
+      {linha.avaliou && <Icone nome="visto" />}
+    </span>
+  )
+}
+
 function Jogador({ linha }: { linha: LinhaDaSumula }) {
   return (
     <>
       <Avatar usuarioId={linha.usuarioId} nome={linha.nome} foto={linha.fotoAtualizadaEm} posicao={linha.posicao} />
-      <span className="nome-do-jogador">
-        <strong>{linha.nome}</strong>
-        <small>{linha.nomeCompleto}</small>
-      </span>
+      <NomeDoJogador jogador={linha} />
     </>
   )
 }

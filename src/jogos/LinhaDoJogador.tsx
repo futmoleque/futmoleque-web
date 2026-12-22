@@ -3,11 +3,12 @@ import Chave from '../componentes/Chave.tsx'
 import type { JogadorNoJogo } from './api.ts'
 import Avatar from './Avatar.tsx'
 import MenuDaLinha, { type AcaoDoMenu } from './MenuDaLinha.tsx'
+import NomeDoJogador from './NomeDoJogador.tsx'
 
 export type Remover = { rotulo: string; pergunta: string; executar: () => void }
 
 type Props = {
-  jogador: Pick<JogadorNoJogo, 'id' | 'nome' | 'nomeCompleto' | 'posicao' | 'fotoAtualizadaEm'>
+  jogador: Pick<JogadorNoJogo, 'id' | 'nome' | 'nomeCompleto' | 'posicao' | 'fotoAtualizadaEm'> & { semConta?: boolean }
   /** Antes do nome completo: Organizador, Admin, Convidado... */
   papel?: string
   /** Antes do apelido (ex.: "1º · " na espera). */
@@ -21,7 +22,7 @@ type Props = {
 }
 
 /** Linha de um jogador no jogo ou no mensal: foto com a posição, apelido, nome e papel e, para admin, a chave e o menu ⋮. */
-export default function LinhaDoJogador({ jogador, papel, prefixo = '', chave, remover, acoes = [] }: Props) {
+export default function LinhaDoJogador({ jogador, papel, prefixo, chave, remover, acoes = [] }: Props) {
   const [confirmando, setConfirmando] = useState(false)
   const { nome } = jogador
   const doMenu = remover ? [...acoes, { rotulo: remover.rotulo, executar: () => setConfirmando(true) }] : acoes
@@ -29,16 +30,7 @@ export default function LinhaDoJogador({ jogador, papel, prefixo = '', chave, re
   return (
     <li className="linha-do-jogador">
       <Avatar usuarioId={jogador.id} nome={nome} foto={jogador.fotoAtualizadaEm} posicao={jogador.posicao} />
-      <span className="nome-do-jogador">
-        <strong>
-          {prefixo}
-          {nome}
-        </strong>
-        <small>
-          {papel && <span className="nome-do-jogador__papel">{papel} · </span>}
-          {jogador.nomeCompleto}
-        </small>
-      </span>
+      <NomeDoJogador jogador={jogador} papel={papel} prefixo={prefixo} />
       {chave && <Chave ligada={chave.ligada} rotulo={`Presença de ${nome}`} aoTrocar={chave.aoTrocar} ocupada={chave.ocupada} />}
       {doMenu.length > 0 && <MenuDaLinha nome={nome} acoes={doMenu} />}
       {remover && confirmando && <ConfirmarRemocao remover={remover} aoFechar={() => setConfirmando(false)} />}

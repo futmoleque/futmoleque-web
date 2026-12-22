@@ -18,12 +18,14 @@ type Props = {
   /** Quem já está não pode ser escolhido. */
   jaEstao: string[]
   aoConcluir: (quantos: number) => void
+  /** Em cima da busca: outro jeito de pôr alguém (no jogo, quem não está no app). */
+  outroJeito?: ReactNode
   /** O link de convite, quando houver. */
   children?: ReactNode
 }
 
 /** Tela Convidar (só admin): o link, a busca por nome ou apelido e os escolhidos, que vão todos de uma vez. */
-export default function ConvidarJogadores({ titulo, ajuda, convidar, jaEstao, aoConcluir, children }: Props) {
+export default function ConvidarJogadores({ titulo, ajuda, convidar, jaEstao, aoConcluir, outroJeito, children }: Props) {
   const [termo, setTermo] = useState('')
   const [escolhidos, setEscolhidos] = useState<JogadorEncontrado[]>([])
   const quantos = escolhidos.length
@@ -48,6 +50,7 @@ export default function ConvidarJogadores({ titulo, ajuda, convidar, jaEstao, ao
       }
     >
       {children}
+      {outroJeito && <div className="convidar-outro-jeito">{outroJeito}</div>}
       <div className="busca-de-jogadores">
         {quantos > 0 && <Escolhidos jogadores={escolhidos} aoTirar={tirar} />}
         <label className="campo busca-de-jogadores__campo">

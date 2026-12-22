@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import Abas, { PainelDaAba } from '../componentes/Abas.tsx'
 import { usePerfilLogado } from '../sessao/sessao.ts'
 import Avatar from './Avatar.tsx'
+import NomeDoJogador from './NomeDoJogador.tsx'
 import PodioDeCartas from './PodioDeCartas.tsx'
 import { RANKINGS, tituloDoRanking, valorDoRanking, type ChaveDoRanking, type LinhaDoRanking, type Rankings } from './resultado.ts'
 
@@ -55,13 +56,7 @@ function Linha({ linha, chave, souEu }: { linha: LinhaDoRanking; chave: ChaveDoR
     <li className={souEu ? 'colocado colocado--eu' : 'colocado'} aria-current={souEu || undefined}>
       <span className="colocado__posicao">{Number(linha.posicao)}º</span>
       <Avatar usuarioId={linha.usuarioId} nome={linha.nome} foto={linha.fotoAtualizadaEm} posicao={linha.posicaoEmCampo} />
-      <span className="nome-do-jogador">
-        <strong>{linha.nome}</strong>
-        <small>
-          {souEu && <span className="nome-do-jogador__papel">Você · </span>}
-          {linha.nomeCompleto}
-        </small>
-      </span>
+      <NomeDoJogador jogador={linha} papel={souEu ? 'Você' : undefined} />
       <strong className="colocado__valor">{valorDoRanking(chave, linha.valor)}</strong>
     </li>
   )

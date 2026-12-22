@@ -11,7 +11,7 @@ export const ESTATISTICAS = [
 
 export type ChaveDaEstatistica = (typeof ESTATISTICAS)[number]['chave']
 export type Valores = Record<ChaveDaEstatistica, number>
-type QuemJogou = Pick<EstatisticaDoJogador, 'usuarioId' | 'nome' | 'nomeCompleto' | 'fotoAtualizadaEm' | 'posicao' | 'avaliou'>
+type QuemJogou = Pick<EstatisticaDoJogador, 'usuarioId' | 'nome' | 'nomeCompleto' | 'fotoAtualizadaEm' | 'posicao' | 'avaliou' | 'semConta'>
 export type LinhaDaSumula = Valores & QuemJogou
 
 /** Cada estatística vai de 0 a 30. */
@@ -40,9 +40,9 @@ export function linhasDaSumula(
   pendentes: Record<string, Valores> = {},
 ): LinhaDaSumula[] {
   const daApi = new Map(sumula.map((linha) => [linha.usuarioId, linha]))
-  const linhas: LinhaDaSumula[] = confirmados.map(({ id, nome, nomeCompleto, fotoAtualizadaEm, posicao }) => {
+  const linhas: LinhaDaSumula[] = confirmados.map(({ id, nome, nomeCompleto, fotoAtualizadaEm, posicao, semConta }) => {
     const lancada = daApi.get(id)
-    return { usuarioId: id, nome, nomeCompleto, fotoAtualizadaEm, posicao, avaliou: lancada?.avaliou ?? false, ...(lancada ? valoresDe(lancada) : ZERADO) }
+    return { usuarioId: id, nome, nomeCompleto, fotoAtualizadaEm, posicao, semConta, avaliou: lancada?.avaliou ?? false, ...(lancada ? valoresDe(lancada) : ZERADO) }
   })
   const jaListados = new Set(linhas.map((linha) => linha.usuarioId))
   for (const linha of sumula) if (!jaListados.has(linha.usuarioId)) linhas.push({ ...linha, ...valoresDe(linha) })
