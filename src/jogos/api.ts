@@ -30,6 +30,7 @@ const chaves = {
   jogo: (id: string) => ['jogos', 'jogo', id] as const,
   estatisticas: (id: string) => ['jogos', 'jogo', id, 'estatisticas'] as const,
   avaliacao: (id: string) => ['jogos', 'jogo', id, 'avaliacao'] as const,
+  organizador: (id: string) => ['jogos', 'jogo', id, 'organizador'] as const,
   resultado: (id: string) => ['jogos', 'jogo', id, 'resultado'] as const,
   busca: (termo: string) => ['jogadores', 'busca', termo] as const,
   peladas: (termo: string) => ['jogos', 'peladas', termo] as const,
@@ -167,7 +168,7 @@ export const useResponderSolicitacao = () =>
     return chamar(resposta === 'aceitar' ? api.POST('/solicitacoes/{id}/aceitar', { params }) : api.POST('/solicitacoes/{id}/recusar', { params }))
   })
 
-/** Súmula do jogo (só leitura aqui); enquanto a rota responde 501, vem vazia. */
+/** Súmula do jogo: os números de cada jogador e quem já avaliou. */
 export const useEstatisticas = (id: string, ligado: boolean) =>
   useQuery({
     queryKey: chaves.estatisticas(id),
@@ -268,8 +269,12 @@ export type Resultado = Esquemas['ResultadoResposta']
 export type FaseDaAvaliacao = Esquemas['FaseDaAvaliacao']
 
 /** A avaliação do jogo: fase, prazo, participantes e o que eu já mandei (só as notas que eu dei). */
-export const useAvaliacao = (id: string) =>
-  useQuery({ queryKey: chaves.avaliacao(id), queryFn: () => chamar(api.GET('/jogos/{id}/avaliacao', { params: { path: { id } } })) })
+export const useAvaliacao = (id: string, ligada = true) =>
+  useQuery({ queryKey: chaves.avaliacao(id), queryFn: () => chamar(api.GET('/jogos/{id}/avaliacao', { params: { path: { id } } })), enabled: ligada })
+
+/** O que acharam dos jogos de quem organiza este (comentários anônimos). */
+export const useAvaliacoesDoOrganizador = (id: string) =>
+  useQuery({ queryKey: chaves.organizador(id), queryFn: () => chamar(api.GET('/jogos/{id}/organizador/avaliacoes', { params: { path: { id } } })) })
 
 /** Rankings, destaques e números da partida, depois de publicado (409 antes). */
 export const useResultado = (id: string) =>

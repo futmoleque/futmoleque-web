@@ -30,6 +30,22 @@ export const dadosDoJogo = {
   intensidade: 'moderado',
 }
 
+/** Jogador de um jogo; confirmado, a não ser que se diga outra coisa. */
+export const jogador = (id: string, nome: string, mudancas: object = {}) => ({
+  id,
+  nome,
+  nomeCompleto: `${nome} Silva`,
+  posicao: 'MEI',
+  fotoAtualizadaEm: null,
+  origem: 'mensalista',
+  resposta: 'vou',
+  posicaoNaEspera: null,
+  administrador: false,
+  ...mudancas,
+})
+
+const semAvaliacao = { fase: 'aguardando', terminaEm: null, publicadaEm: null }
+
 export const jogoDoMensal = {
   id: 'aaaaaaaa-0000-0000-0000-000000000001',
   mensalId: 'bbbbbbbb-0000-0000-0000-000000000001',
@@ -43,6 +59,31 @@ export const jogoDoMensal = {
   vagas: 14,
   confirmados: 14,
   minhaPresenca: { resposta: 'vou', posicaoNaEspera: null },
+  avaliacao: semAvaliacao,
+  jaAvaliei: false,
+  souAdministrador: false,
+  souParticipante: false,
+}
+
+/** O jogo completo (GET /jogos/{id}) da véspera: Ana organiza e Bruno joga; eu ainda não respondi. */
+export const jogoCompleto = {
+  id: jogoDoMensal.id,
+  mensalId: jogoDoMensal.mensalId,
+  nomeDoMensal: 'Pelada de Domingo',
+  tipo: 'mensal',
+  dados: dadosDoJogo,
+  inicio: jogoDoMensal.inicio,
+  fim: jogoDoMensal.fim,
+  situacao: 'agendado',
+  souOrganizador: false,
+  souAdministrador: false,
+  encerradoEm: null,
+  avaliacao: semAvaliacao,
+  codigoConvite: null,
+  minhaPresenca: { resposta: 'pendente', posicaoNaEspera: null },
+  organizador: { id: 'u1', nome: 'Ana', avaliacoes: 0 },
+  precoMensal: null,
+  jogadores: [jogador('u1', 'Ana', { origem: 'organizador', administrador: true }), jogador('u2', 'Bruno', { posicao: 'GOL' })],
 }
 
 export const avulso = {

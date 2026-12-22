@@ -3,7 +3,7 @@ import Escudo from '../componentes/Escudo.tsx'
 import Icone from '../componentes/Icone.tsx'
 import { useMensal, type JogoResumo, type Mensal } from '../jogos/api.ts'
 import ChaveDaMinhaPresenca from '../jogos/ChaveDaMinhaPresenca.tsx'
-import CompartilharPelada from '../jogos/CompartilharPelada.tsx'
+import { BotaoCompartilhar } from '../jogos/Compartilhar.tsx'
 import { emReais, formatoDoJogo } from '../jogos/detalhes.ts'
 import { divulgacaoDoProximoJogo, linkDoJogo } from '../jogos/divulgacao.ts'
 import { dataEHora, horario, rotuloDaDuracao } from '../jogos/formato.ts'
@@ -124,7 +124,9 @@ function ProximoJogo({ jogo, mensal }: { jogo: JogoResumo; mensal: Mensal }) {
       </div>
       <div className="proximo-jogo__acoes">
         {aberto && <ChaveDaMinhaPresenca jogo={jogo} />}
-        {relogio.fase !== 'cancelado' && <CompartilharPelada divulgacao={divulgacaoDoProximoJogo(mensal, jogo)} link={linkDoJogo(jogo.id)} />}
+        {relogio.fase !== 'cancelado' && <BotaoCompartilhar divulgacao={divulgacaoDoProximoJogo(mensal, jogo)} link={linkDoJogo(jogo.id)} className="botao botao--pequeno botao--contorno">
+            Compartilhar
+          </BotaoCompartilhar>}
         <Link to={`/jogos/${jogo.id}`} className="acao-dourada">
           Ver detalhes →
         </Link>

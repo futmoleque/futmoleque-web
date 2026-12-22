@@ -4,7 +4,7 @@ import { ContextoDeNotificacoes, type Notificacao } from './notificacoes.ts'
 /** Tempo na tela: o erro fica mais, para dar tempo de ler. Dá para fechar antes no X. */
 const DURACAO = { sucesso: 5000, erro: 8000 }
 
-/** Notificações no canto inferior esquerdo: verde para sucesso, vermelha para erro, com ícone, título e X. */
+/** Notificações no canto inferior esquerdo: verde para sucesso, vermelha para erro, com ícone, título e X. A nova toma o lugar da de sucesso, para não empilhar sobre a tela. */
 export default function Notificacoes({ children }: { children: ReactNode }) {
   const [lista, setLista] = useState<(Notificacao & { id: number })[]>([])
   const ultimoId = useRef(0)
@@ -14,7 +14,7 @@ export default function Notificacoes({ children }: { children: ReactNode }) {
   const notificar = useCallback(
     (notificacao: Notificacao) => {
       const id = ++ultimoId.current
-      setLista((atual) => [...atual, { ...notificacao, id }])
+      setLista((atual) => [...atual.filter(({ tipo }) => tipo === 'erro'), { ...notificacao, id }])
       setTimeout(() => fechar(id), DURACAO[notificacao.tipo])
     },
     [fechar],

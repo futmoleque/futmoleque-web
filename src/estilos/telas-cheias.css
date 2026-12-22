@@ -1,0 +1,767 @@
+/* ---------- Peças das telas dos jogos: tela cheia, barra fixa, folha, carrossel, capa, cartas e linhas ---------- */
+
+/* ---------- Botões e links destas telas ---------- */
+.botao--grande {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.5rem 1rem;
+  border-radius: var(--raio);
+}
+
+.botao--contorno-dourado,
+.botao--contorno-dourado:hover {
+  color: var(--dourado);
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--dourado);
+}
+
+.botao--contorno-dourado:hover {
+  background: rgb(216 178 92 / 0.1);
+}
+
+.botao--vermelho,
+.botao--vermelho:hover {
+  color: var(--preto);
+  background: #f87171;
+}
+
+.botao-de-icone {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  color: var(--branco);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+}
+
+.botao-de-icone:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.12);
+}
+
+.botao-de-icone:disabled {
+  cursor: default;
+  opacity: 0.25;
+}
+
+/* "Saiba mais >": link pequeno dourado, à direita. */
+.link-da-tela {
+  display: inline-flex;
+  align-items: center;
+  justify-self: end;
+  gap: 0.25rem;
+  min-height: 2.75rem;
+  margin-block: -0.375rem;
+  padding: 0;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--dourado);
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.link-da-tela:hover {
+  color: var(--dourado-claro);
+}
+
+.link-da-tela .icone {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+/* Linha grande com seta, que leva a outra tela ou folha. */
+.linha-grande {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-2);
+  width: 100%;
+  min-height: 3.25rem;
+  margin: 0;
+  padding: 0.75rem var(--espaco-3);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  color: var(--branco);
+  cursor: pointer;
+  background: var(--superficie-escura);
+  border: 0;
+  border-radius: var(--raio);
+}
+
+.linha-grande:hover {
+  text-decoration: none;
+  background: var(--cartao-solido);
+}
+
+.linha-grande .icone {
+  flex: none;
+  color: var(--texto-suave);
+}
+
+.linha-grande--apagada,
+.linha-grande--apagada:hover {
+  font-size: 0.875rem;
+  color: var(--texto-suave);
+  cursor: default;
+  background: var(--superficie-escura);
+}
+
+/* Trecho da tela, separado do anterior por uma linha fina. */
+.bloco {
+  display: grid;
+  align-content: start;
+  gap: var(--espaco-3);
+  min-width: 0;
+  padding-block: var(--espaco-3);
+  border-top: 1px solid var(--borda);
+}
+
+.bloco:first-child {
+  border-top: 0;
+}
+
+/* ---------- Layout das telas cheias: no celular sai o topo do site ---------- */
+@media (max-width: 52rem) {
+  .layout--cheio .topo {
+    display: none;
+  }
+}
+
+.tela-cheia {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 35rem;
+  margin-inline: auto;
+  background: var(--pagina);
+}
+
+.tela-cheia--larga {
+  max-width: 60rem;
+}
+
+.tela-cheia__topo {
+  position: sticky;
+  z-index: 3;
+  top: 0;
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
+  align-items: center;
+  padding: calc(env(safe-area-inset-top) + 0.375rem) 0.5rem 0.375rem;
+  background: var(--pagina);
+}
+
+.tela-cheia__topo h1 {
+  overflow: hidden;
+  font-size: 1.0625rem;
+  text-align: center;
+  text-overflow: ellipsis;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.tela-cheia__conteudo {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: var(--espaco-3);
+  min-width: 0;
+  padding: var(--espaco-2) var(--espaco-3) var(--espaco-4);
+}
+
+/* Palco do pós-jogo: listras do time e um brilho dourado que sobe da base. */
+.tela-cheia--palco {
+  background:
+    radial-gradient(ellipse 90% 45% at 50% 100%, rgb(216 178 92 / 0.28), transparent),
+    repeating-linear-gradient(100deg, rgb(28 100 231 / 0.13) 0 2.5rem, transparent 2.5rem 5rem),
+    var(--pagina);
+}
+
+/* As listras aparecem atrás do topo, mas o que rola por baixo some antes do título. */
+.tela-cheia--palco .tela-cheia__topo {
+  background: linear-gradient(var(--pagina) 80%, transparent);
+}
+
+@media (min-width: 52.01rem) {
+  .tela-cheia {
+    border-inline: 1px solid var(--borda);
+  }
+}
+
+/* ---------- Barra fixa: presa embaixo e dentro do fluxo, para o fim do conteúdo aparecer acima dela ---------- */
+.barra-fixa {
+  position: sticky;
+  z-index: 3;
+  bottom: 0;
+  display: grid;
+  flex: none;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--espaco-2);
+  margin-top: auto;
+  padding: 0.75rem 0.75rem calc(env(safe-area-inset-bottom) + 0.75rem);
+  background: linear-gradient(transparent, var(--pagina) 0.75rem);
+}
+
+.tela-cheia--palco .barra-fixa {
+  background: none;
+}
+
+.barra-fixa .botao,
+.barra-fixa__estado {
+  min-height: 3.25rem;
+  font-size: 0.875rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+/* O contorno passa por cima do conteúdo: o botão precisa de fundo. */
+.barra-fixa .botao--contorno-dourado {
+  background: var(--superficie-escura);
+}
+
+.barra-fixa__estado {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  font-weight: 800;
+  text-align: center;
+  color: var(--dourado-claro);
+  background: #4b4128;
+  border-radius: var(--raio);
+}
+
+/* As notificações sobem para não cobrir a barra. */
+body:has(.barra-fixa) .notificacoes {
+  bottom: calc(env(safe-area-inset-bottom) + 5.5rem);
+}
+
+/* ---------- Folha: sobe de baixo no celular; no PC, janela no centro ---------- */
+.folha {
+  width: 100%;
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  margin: auto 0 0;
+  padding: 0;
+  overflow-y: auto;
+  color: var(--texto);
+  background: var(--cartao-solido);
+  border: 0;
+  border-radius: var(--raio-grande) var(--raio-grande) 0 0;
+  animation: folha-sobe 0.25s ease-out;
+}
+
+.folha::backdrop {
+  background: rgb(2 6 16 / 0.72);
+}
+
+.folha__topo {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
+  align-items: center;
+  padding: 0.5rem;
+  background: var(--cartao-solido);
+  border-bottom: 1px solid var(--borda);
+}
+
+.folha__topo h2 {
+  overflow: hidden;
+  font-size: 1rem;
+  text-align: center;
+  text-overflow: ellipsis;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.folha__conteudo {
+  display: grid;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3) var(--espaco-3) calc(env(safe-area-inset-bottom) + var(--espaco-4));
+}
+
+.folha__conteudo h3 {
+  font-size: 0.9375rem;
+  text-transform: none;
+}
+
+.folha__conteudo p {
+  margin: 0;
+}
+
+.folha__conteudo > h3 + p {
+  margin-top: -0.5rem;
+}
+
+@keyframes folha-sobe {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@media (min-width: 40rem) {
+  .folha {
+    width: min(30rem, calc(100vw - 4rem));
+    margin: auto;
+    border: 1px solid var(--moldura-dourada);
+    border-radius: var(--raio-grande);
+    animation-name: folha-aparece;
+  }
+
+  @keyframes folha-aparece {
+    from {
+      opacity: 0;
+      transform: translateY(1rem);
+    }
+  }
+}
+
+/* ---------- Abas com a linha embaixo da ativa ---------- */
+.abas-da-pagina {
+  display: flex;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--borda);
+  scrollbar-width: none;
+}
+
+.abas-da-pagina__aba {
+  flex: none;
+  min-height: 2.75rem;
+  padding: 0 1.125rem;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--texto-suave);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+}
+
+.abas-da-pagina__aba:hover {
+  color: var(--branco);
+}
+
+.abas-da-pagina__aba[aria-selected='true'] {
+  font-size: 0.8125rem;
+  font-weight: 800;
+  color: var(--branco);
+  border-bottom-color: var(--dourado);
+}
+
+.abas-da-pagina__aba:focus-visible {
+  outline: 2px solid var(--dourado-claro);
+  outline-offset: -3px;
+}
+
+/* ---------- Carrossel: um item por vez, com os vizinhos à espreita ---------- */
+.carrossel {
+  --largura-do-item: 64%;
+  display: grid;
+  gap: var(--espaco-2);
+  min-width: 0;
+  border-radius: var(--raio);
+}
+
+.carrossel__janela {
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.carrossel__trilho {
+  display: flex;
+  transform: translateX(calc((100% - var(--largura-do-item)) / 2 - var(--indice) * var(--largura-do-item) + var(--arrasto)));
+  transition: transform 0.3s ease-out;
+}
+
+.carrossel__trilho--arrastando {
+  transition: none;
+}
+
+.carrossel__item {
+  display: grid;
+  flex: 0 0 var(--largura-do-item);
+  justify-items: center;
+  min-width: 0;
+  transition: opacity 0.3s, transform 0.3s;
+  user-select: none;
+}
+
+.carrossel__item[inert] {
+  opacity: 0.35;
+  transform: scale(0.86);
+}
+
+.carrossel__controles {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-2);
+}
+
+.carrossel__pontos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.375rem;
+}
+
+.carrossel__ponto {
+  width: 0.4375rem;
+  height: 0.4375rem;
+  background: rgb(255 255 255 / 0.28);
+  border-radius: 999px;
+  transition: width 0.2s, background 0.2s;
+}
+
+.carrossel__ponto--atual {
+  width: 1.25rem;
+  background: var(--dourado);
+}
+
+/* ---------- Capa: as listras do time, as linhas do campo e o escudo ---------- */
+.capa {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  background:
+    linear-gradient(to top, rgb(6 14 34 / 0.95), rgb(6 14 34 / 0.1) 70%),
+    repeating-linear-gradient(90deg, #12357f 0 12.5%, #0e2a68 12.5% 25%);
+}
+
+.capa__campo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: rgb(255 255 255 / 0.2);
+  stroke-width: 1.5;
+}
+
+.capa__escudo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: auto;
+  height: 56%;
+  opacity: 0.9;
+  transform: translate(-50%, -70%);
+  filter: drop-shadow(0 8px 18px rgb(0 0 0 / 0.5));
+}
+
+.capa__texto {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  align-self: end;
+  gap: 0.125rem;
+  min-width: 0;
+  padding: var(--espaco-3);
+}
+
+.capa__texto h1 {
+  overflow-wrap: anywhere;
+  font-size: clamp(1.375rem, 6vw, 2rem);
+  text-shadow: 0 2px 10px rgb(0 0 0 / 0.6);
+}
+
+.capa__texto p {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--texto-sobre-escuro);
+}
+
+.capa__etiqueta {
+  justify-self: start;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--dourado-claro);
+}
+
+/* ---------- Foto do jogador: quadrado arredondado com o selo da posição ---------- */
+.foto-do-jogador {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  background: rgb(255 255 255 / 0.08);
+  border-radius: 0.75rem;
+}
+
+.foto-do-jogador__imagem {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  border-radius: inherit;
+}
+
+.foto-do-jogador__iniciais {
+  font-size: 1rem;
+  color: var(--texto-sobre-escuro);
+}
+
+.foto-do-jogador__posicao {
+  position: absolute;
+  bottom: -0.4375rem;
+  left: 50%;
+  padding: 0.0625rem 0.4375rem;
+  font-size: 0.5625rem;
+  font-weight: 800;
+  line-height: 1.4;
+  color: var(--preto);
+  background: var(--dourado);
+  border-radius: 999px;
+  transform: translateX(-50%);
+}
+
+.nome-do-jogador {
+  display: grid;
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: left;
+}
+
+.nome-do-jogador strong,
+.nome-do-jogador small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nome-do-jogador strong {
+  font-weight: 600;
+  color: var(--branco);
+}
+
+.nome-do-jogador small {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--texto-suave);
+}
+
+.nome-do-jogador__papel {
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* ---------- Carta da partida: escudo com a foto, a posição e o nome, no metal do lugar ---------- */
+.carta {
+  --metal: linear-gradient(160deg, #5b75ae, #22376a 45%, #7d93c4);
+  --fundo: linear-gradient(165deg, #1d3470, #0b1737 70%);
+  --letra: var(--branco);
+  position: relative;
+  width: var(--largura-da-carta, 11rem);
+  aspect-ratio: 5 / 7;
+  margin: 0;
+  container-type: inline-size;
+  filter: drop-shadow(0 12px 22px rgb(0 0 0 / 0.45));
+}
+
+.carta--ouro {
+  --metal: linear-gradient(160deg, var(--ouro-claro), var(--ouro-escuro) 50%, var(--ouro-claro));
+  --fundo: linear-gradient(165deg, #6b4e14, #1f1705 75%);
+  --letra: var(--ouro-claro);
+}
+
+.carta--prata {
+  --metal: linear-gradient(160deg, var(--prata-claro), var(--prata-escuro) 50%, var(--prata-claro));
+  --fundo: linear-gradient(165deg, #59657a, #171d28 75%);
+  --letra: var(--prata-claro);
+}
+
+.carta--bronze {
+  --metal: linear-gradient(160deg, var(--bronze-claro), var(--bronze-escuro) 50%, var(--bronze-claro));
+  --fundo: linear-gradient(165deg, #74421f, #1f1008 75%);
+  --letra: var(--bronze-claro);
+}
+
+.carta__moldura {
+  height: 100%;
+  padding: 2.6cqw;
+  background: var(--metal);
+  clip-path: var(--recorte);
+}
+
+.carta__miolo {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto auto;
+  justify-items: center;
+  height: 100%;
+  padding: 5cqw 7cqw 6cqw;
+  background: var(--fundo);
+  clip-path: var(--recorte);
+}
+
+.carta__imagem {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 0;
+}
+
+.carta__imagem img,
+.carta__imagem svg {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  object-position: bottom;
+}
+
+.carta__iniciais {
+  font-size: 34cqw;
+  font-weight: 300;
+  letter-spacing: 0.02em;
+  color: var(--letra);
+}
+
+.carta__posicao {
+  padding: 0.8cqw 4.5cqw;
+  font-size: 6.5cqw;
+  font-weight: 800;
+  color: var(--letra);
+  background: rgb(255 255 255 / 0.14);
+  border-radius: 999px;
+}
+
+.carta__nome {
+  max-width: 100%;
+  padding-block: 1.5cqw;
+  overflow: hidden;
+  font-family: var(--fonte-titulo);
+  font-size: 9.5cqw;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--letra);
+}
+
+.carta__escudo {
+  width: auto;
+  height: 13cqw;
+}
+
+/* ---------- Linha de jogador: foto, apelido, nome e papel e, para admin, a chave e o ⋮ ---------- */
+.linha-do-jogador {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.625rem;
+  min-height: 4rem;
+  padding: 0.5rem 0.25rem 0.625rem 0.75rem;
+  background: var(--superficie-escura);
+  border-radius: var(--raio);
+}
+
+.linha-do-jogador__confirmar {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  padding: 0.5rem;
+}
+
+.linha-do-jogador__confirmar p {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--branco);
+}
+
+/* Sem o menu ⋮ (organizador), a chave fica na mesma coluna das outras. */
+.linha-do-jogador > .chave:last-child {
+  margin-right: 3.375rem;
+}
+
+/* Menu ⋮: as opções abrem embaixo do botão, por cima do resto. */
+.menu-da-linha {
+  position: relative;
+  flex: none;
+}
+
+.menu-da-linha__botao {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  color: var(--branco);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+}
+
+.menu-da-linha__botao:hover,
+.menu-da-linha__botao[aria-expanded='true'] {
+  background: rgb(255 255 255 / 0.12);
+}
+
+.menu-da-linha__itens {
+  position: absolute;
+  z-index: 4;
+  top: calc(100% + 0.25rem);
+  right: 0;
+  display: grid;
+  min-width: 12rem;
+  margin: 0;
+  padding: 0.25rem;
+  list-style: none;
+  background: var(--cartao-solido);
+  border: 1px solid var(--moldura-dourada);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+}
+
+.menu-da-linha__item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.75rem;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  color: var(--branco);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--raio-botao);
+}
+
+.menu-da-linha__item:hover,
+.menu-da-linha__item:focus-visible {
+  text-decoration: none;
+  background: var(--azul-suave);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .folha {
+    animation: none;
+  }
+
+  .carrossel__trilho,
+  .carrossel__item,
+  .carrossel__ponto {
+    transition: none;
+  }
+}

@@ -1,10 +1,10 @@
 import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react'
 
-export type Aba<T extends string> = { id: T; rotulo: string; contagem?: number }
+export type Aba<T extends string> = { id: T; rotulo: string }
 
 type Props<T extends string> = {
   rotulo: string
-  abas: Aba<T>[]
+  abas: readonly Aba<T>[]
   ativa: T
   aoTrocar: (aba: T) => void
   /** Prefixo dos ids da aba e do painel (aria-controls / aria-labelledby). */
@@ -59,7 +59,6 @@ export default function Abas<T extends string>({ rotulo, abas, ativa, aoTrocar, 
             onKeyDown={(evento) => aoTeclar(evento, indice)}
           >
             {aba.rotulo}
-            {aba.contagem !== undefined && <span className="abas-da-pagina__contagem">{aba.contagem}</span>}
           </button>
         )
       })}

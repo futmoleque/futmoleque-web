@@ -1,32 +1,19 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { abrir, clicar, simularApi } from '../testes/apoio.tsx'
-import { congelarRelogio, dadosDoJogo, jogoDoMensal, logar, perfilCompleto } from '../testes/jogos.ts'
+import { congelarRelogio, jogador, jogoCompleto, jogoDoMensal, logar, perfilCompleto } from '../testes/jogos.ts'
 import { formatarNota } from './avaliacao.ts'
 
 const rotaDoJogo = `/jogos/${jogoDoMensal.id}`
 const TERMINA = '2026-12-21T11:00:00-03:00'
 
 const jogo = {
-  id: jogoDoMensal.id,
-  mensalId: jogoDoMensal.mensalId,
-  nomeDoMensal: 'Pelada de Domingo',
-  tipo: 'mensal',
-  dados: dadosDoJogo,
-  inicio: '2026-12-20T09:00:00-03:00',
-  fim: '2026-12-20T11:00:00-03:00',
+  ...jogoCompleto,
   situacao: 'finalizado',
-  souOrganizador: false,
-  souAdministrador: false,
-  encerradoEm: null,
   avaliacao: { fase: 'aberta', terminaEm: TERMINA, publicadaEm: null },
-  codigoConvite: null,
   minhaPresenca: { resposta: 'vou', posicaoNaEspera: null },
-  jogadores: [
-    { id: 'u1', nome: 'Ana', posicao: 'MEI', origem: 'mensalista', resposta: 'vou', posicaoNaEspera: null, administrador: false },
-    { id: 'u2', nome: 'Bruno', posicao: 'GOL', origem: 'organizador', resposta: 'vou', posicaoNaEspera: null, administrador: true },
-    { id: 'u3', nome: 'Caio', posicao: 'ATA', origem: 'convidado', resposta: 'vou', posicaoNaEspera: null, administrador: false },
-  ],
+  organizador: { id: 'u2', nome: 'Bruno', avaliacoes: 0 },
+  jogadores: [jogador('u1', 'Ana'), jogador('u2', 'Bruno', { posicao: 'GOL', origem: 'organizador', administrador: true }), jogador('u3', 'Caio', { posicao: 'ATA', origem: 'convidado' })],
 }
 const jogoDoAdmin = { ...jogo, souAdministrador: true }
 
@@ -97,7 +84,7 @@ describe('avaliação do jogo', () => {
     abrirJogo(jogo)
 
     expect(await screen.findByRole('form', { name: 'Sua avaliação' })).toBeDefined()
-    expect(screen.getByRole('tab', { name: 'Avaliação' }).getAttribute('aria-selected')).toBe('true')
+    expect(screen.getByRole('heading', { name: 'Avaliação', level: 1 })).toBeDefined()
     expect(valorDe('Meus gols')).toBe('1')
     expect(valorDe('Meus desarmes')).toBe('2')
     expect(escolhida('Bruno')).toBe('4 estrelas')
@@ -184,13 +171,12 @@ describe('avaliação do jogo', () => {
     expect(screen.queryByRole('radiogroup')).toBeNull()
   })
 
-  it('quem não é admin não vê o andamento, encerrar nem publicar', async () => {
-    abrirJogo(jogo)
-    await screen.findByRole('form', { name: 'Sua avaliação' })
+  it('quem não é admin confere os números e avalia, sem encerrar nem publicar', async () => {
+    abrirJogo(jogo, {}, 'estatisticas')
 
-    expect(screen.queryByRole('heading', { name: 'Andamento' })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Encerrar avaliação' })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Aprovar e publicar ranking' })).toBeNull()
+    expect(await screen.findByText('Período de avaliação...')).toBeDefined()
+    expect(screen.getByRole('link', { name: 'Avaliar jogadores' }).getAttribute('href')).toBe(`${rotaDoJogo}/avaliar`)
+    expect(screen.queryByRole('button', { name: /encerrar|publicar/i })).toBeNull()
   })
 
   it('nunca mostra média nem nota de outro antes da publicação', async () => {
@@ -202,19 +188,18 @@ describe('avaliação do jogo', () => {
     expect(texto).not.toMatch(/\d,\d/)
   })
 
-  it('a aba Avaliação só existe depois do fim: antes, ?aba=avaliacao abre a Info', async () => {
+  it('antes do fim, o link antigo ?aba=avaliacao abre a Info', async () => {
     congelarRelogio('2026-12-20T08:00:00-03:00')
     abrirJogo({ ...jogo, situacao: 'agendado', avaliacao: { fase: 'aguardando', terminaEm: null, publicadaEm: null } })
 
     expect((await screen.findByRole('tab', { name: 'Info' })).getAttribute('aria-selected')).toBe('true')
-    expect(screen.queryByRole('tab', { name: 'Avaliação' })).toBeNull()
-    expect(screen.queryByRole('tab', { name: 'Resultados' })).toBeNull()
+    expect(screen.getAllByRole('tab')).toHaveLength(3)
   })
 
-  it('na Info, "Avaliar agora" leva à aba Avaliação', async () => {
+  it('na Info, "Avaliar jogadores" leva à avaliação', async () => {
     abrirJogo(jogo, {}, '')
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Avaliar agora' }))
+    fireEvent.click(await screen.findByRole('link', { name: 'Avaliar jogadores' }))
 
     expect(await screen.findByRole('form', { name: 'Sua avaliação' })).toBeDefined()
   })
@@ -223,66 +208,55 @@ describe('avaliação do jogo', () => {
 describe('avaliação: ações dos admins', () => {
   beforeEach(() => congelarRelogio('2026-12-20T11:30:00-03:00'))
 
-  it('mostra quantos avaliaram e quem falta', async () => {
-    abrirJogo(jogoDoAdmin)
+  const encerrada = { ...jogoDoAdmin, avaliacao: { ...jogo.avaliacao, fase: 'encerrada' } }
+  const numeros = { [`GET ${rotaDoJogo}/estatisticas`]: { status: 200, corpo: [] } }
+  const abrirFolha = async (nome: RegExp) => fireEvent.click(await screen.findByRole('button', { name: nome }))
 
-    expect(await screen.findByRole('heading', { name: 'Andamento' })).toBeDefined()
-    expect(screen.getByText('1 de 3')).toBeDefined()
-    const faltam = screen.getByRole('list', { name: 'Quem não avaliou' })
-    expect(within(faltam).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Ana', 'Caio'])
-    expect(screen.getByText(/o ranking sai sozinho às 11:00 · 21\/12/)).toBeDefined()
-  })
+  it('encerrar avaliação explica na folha antes de chamar a API', async () => {
+    const pedidos = abrirJogo(jogoDoAdmin, { ...numeros, [`POST ${rotaDoJogo}/avaliacao/encerrar`]: { status: 200, corpo: { ...avaliacao, fase: 'encerrada' } } }, 'estatisticas')
 
-  it('encerrar avaliação pede confirmação antes de chamar a API', async () => {
-    const pedidos = abrirJogo(jogoDoAdmin, { [`POST ${rotaDoJogo}/avaliacao/encerrar`]: { status: 200, corpo: { ...avaliacao, fase: 'encerrada' } } })
-
-    fireEvent.click(await screen.findByRole('button', { name: 'Encerrar avaliação' }))
-    expect(screen.getByRole('group', { name: 'Confirmar: Encerrar avaliação' })).toBeDefined()
+    await abrirFolha(/Clique para encerrar o período de avaliações/)
+    expect(within(screen.getByRole('dialog', { name: 'Encerrar avaliação' })).getByText(/não poderá mais avaliar/)).toBeDefined()
     expect(postsPara(pedidos, '/avaliacao/encerrar')).toHaveLength(0)
-    clicar('Sim, encerrar')
+    clicar('Encerrar período de avaliação')
 
     await waitFor(() => expect(postsPara(pedidos, '/avaliacao/encerrar')).toHaveLength(1))
-    expect((await screen.findAllByText('Avaliação encerrada')).length).toBeGreaterThan(0)
+    expect(await screen.findByText('Agora é só aprovar e publicar o ranking.')).toBeDefined()
   })
 
-  it('aprovar e publicar pede confirmação; Voltar desiste; 409 avisa no lugar', async () => {
-    const pedidos = abrirJogo(jogoDoAdmin, { [`POST ${rotaDoJogo}/ranking/publicar`]: { status: 409 } })
+  it('aprovar e publicar: fechar a folha desiste; 409 avisa nela', async () => {
+    const pedidos = abrirJogo(encerrada, { ...numeros, [`POST ${rotaDoJogo}/ranking/publicar`]: { status: 409 } }, 'estatisticas')
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Aprovar e publicar ranking' }))
-    clicar('Voltar')
+    await abrirFolha(/Aprovar e publicar ranking/)
+    clicar('Fechar: Aprovar estatísticas')
     expect(postsPara(pedidos, '/ranking/publicar')).toHaveLength(0)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Aprovar e publicar ranking' }))
-    clicar('Sim, publicar')
+    await abrirFolha(/Aprovar e publicar ranking/)
+    clicar('Publicar ranking')
 
     expect((await screen.findByRole('alert')).textContent).toBe('O jogo ainda não terminou ou o ranking já saiu.')
     expect(postsPara(pedidos, '/ranking/publicar')).toHaveLength(1)
   })
 
-  it('publicar chama a rota e a página passa aos resultados', async () => {
+  it('publicar chama a rota, avisa e abre os resultados', async () => {
     const publicado = { ...jogoDoAdmin, avaliacao: { fase: 'publicada', terminaEm: TERMINA, publicadaEm: '2026-12-20T11:30:00-03:00' } }
-    const pedidos = abrirJogo(jogoDoAdmin, { [`POST ${rotaDoJogo}/ranking/publicar`]: { status: 200, corpo: resultado } })
-    fireEvent.click(await screen.findByRole('button', { name: 'Aprovar e publicar ranking' }))
+    const pedidos = abrirJogo(encerrada, { ...numeros, [`POST ${rotaDoJogo}/ranking/publicar`]: { status: 200, corpo: resultado } }, 'estatisticas')
+    await abrirFolha(/Aprovar e publicar ranking/)
 
     // Depois de publicar, a API devolve o jogo publicado e o resultado.
     simularDepoisDePublicar(publicado)
-    clicar('Sim, publicar')
+    clicar('Publicar ranking')
 
-    expect(await screen.findByRole('tab', { name: 'Resultados' })).toBeDefined()
-    expect(await screen.findByRole('list', { name: 'Destaques da partida' })).toBeDefined()
-    // O painel sai da tela com a troca de aba, mas o aviso aparece mesmo assim.
+    expect(await screen.findByRole('heading', { name: 'Resultados', level: 1 })).toBeDefined()
     expect(await screen.findByText('Ranking publicado')).toBeDefined()
     expect(postsPara(pedidos, '/ranking/publicar')).toHaveLength(1)
   })
 
-  it('avaliação encerrada: aviso para todos e, para o admin, só publicar', async () => {
-    const encerrada = { ...avaliacao, fase: 'encerrada' }
-    abrirJogo({ ...jogoDoAdmin, avaliacao: { ...jogo.avaliacao, fase: 'encerrada' } }, { [`GET ${rotaDoJogo}/avaliacao`]: { status: 200, corpo: encerrada } })
+  it('avaliação encerrada: quem não é admin espera a publicação', async () => {
+    abrirJogo({ ...encerrada, souAdministrador: false }, numeros, 'estatisticas')
 
-    expect(await screen.findByText('A avaliação fechou')).toBeDefined()
-    expect(screen.queryByRole('form', { name: 'Sua avaliação' })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Encerrar avaliação' })).toBeNull()
-    expect(screen.getByRole('button', { name: 'Aprovar e publicar ranking' })).toBeDefined()
+    expect(await screen.findByText('Ranking aguardando publicação')).toBeDefined()
+    expect(screen.queryByRole('button', { name: /publicar/i })).toBeNull()
   })
 })
 
@@ -348,8 +322,7 @@ describe('resultados do jogo', () => {
   it('o link antigo ?aba=avaliacao abre os resultados depois da publicação', async () => {
     abrirJogo(publicado, { [`GET ${rotaDoJogo}/resultado`]: { status: 200, corpo: resultado } }, 'avaliacao')
 
-    expect((await screen.findByRole('tab', { name: 'Resultados' })).getAttribute('aria-selected')).toBe('true')
-    expect(screen.queryByRole('tab', { name: 'Avaliação' })).toBeNull()
+    expect(await screen.findByRole('heading', { name: 'Resultados', level: 1 })).toBeDefined()
   })
 
   it('ainda não publicado (409): avisa no lugar', async () => {

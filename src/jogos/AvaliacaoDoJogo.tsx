@@ -1,13 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useAgora } from '../componentes/useAgora.ts'
 import { useAvaliacao, type Avaliacao, type Jogo } from './api.ts'
 import { prazoDaAvaliacao } from './avaliacao.ts'
 import EstadoDaLista from './EstadoDaLista.tsx'
 import FormularioDaAvaliacao from './FormularioDaAvaliacao.tsx'
-import PainelDoAdminDaAvaliacao from './PainelDoAdminDaAvaliacao.tsx'
 
 /**
- * Aba Avaliação (do fim do jogo até a publicação do ranking). Com ela aberta, o participante manda as próprias
- * estatísticas e dá de 1 a 5 estrelas a cada um dos outros; os admins veem o andamento, encerram e publicam.
+ * A avaliação de quem jogou, até ela fechar: as próprias estatísticas e de 1 a 5 estrelas para cada um dos outros.
  * As notas são secretas: a tela nunca mostra nota de outro nem média antes da publicação.
  */
 export default function AvaliacaoDoJogo({ jogo }: { jogo: Jogo }) {
@@ -20,13 +18,12 @@ export default function AvaliacaoDoJogo({ jogo }: { jogo: Jogo }) {
         {dados && (
           <>
             <FaixaDaAvaliacao avaliacao={dados} />
-            <div className={jogo.souAdministrador ? 'avaliacao-do-jogo__corpo avaliacao-do-jogo__corpo--admin' : 'avaliacao-do-jogo__corpo'}>
+            <div className="avaliacao-do-jogo__corpo">
               {dados.fase === 'aberta' && dados.souParticipante ? (
                 <FormularioDaAvaliacao key={jogo.id} jogoId={jogo.id} avaliacao={dados} />
               ) : (
                 <SemFormulario avaliacao={dados} />
               )}
-              {jogo.souAdministrador && <PainelDoAdminDaAvaliacao jogoId={jogo.id} avaliacao={dados} />}
             </div>
           </>
         )}
@@ -35,19 +32,9 @@ export default function AvaliacaoDoJogo({ jogo }: { jogo: Jogo }) {
   )
 }
 
-/** A hora de agora, de minuto em minuto (para o "faltam ..." andar sozinho). */
-function useAgoraPorMinuto() {
-  const [agora, setAgora] = useState(Date.now)
-  useEffect(() => {
-    const relogio = setInterval(() => setAgora(Date.now()), 60_000)
-    return () => clearInterval(relogio)
-  }, [])
-  return agora
-}
-
 /** Faixa do topo: a fase, o prazo com a contagem regressiva e o aviso de sigilo. */
 function FaixaDaAvaliacao({ avaliacao }: { avaliacao: Avaliacao }) {
-  const agora = useAgoraPorMinuto()
+  const agora = useAgora(avaliacao.terminaEm)
   const prazo = avaliacao.terminaEm ? prazoDaAvaliacao(avaliacao.terminaEm, agora) : null
   const aberta = avaliacao.fase === 'aberta'
 

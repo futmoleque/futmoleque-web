@@ -40,17 +40,8 @@ export default function EscolherAdmins({ candidatos, salvar, ajuda, aoFechar }: 
   }
 
   return (
-    <form className="cartao painel-lateral" aria-labelledby="titulo-admins" onSubmit={enviar}>
-      <header className="painel-lateral__cabeca">
-        <div>
-          <span className="eyebrow">Administradores</span>
-          <h2 id="titulo-admins">Selecionar admins</h2>
-        </div>
-        <button type="button" className="botao-texto painel-lateral__fechar" onClick={aoFechar}>
-          Fechar
-        </button>
-      </header>
-      <p className="painel-lateral__ajuda">{ajuda} Admins editam, convidam, ajustam a presença e removem jogadores.</p>
+    <form className="formulario-de-admins" aria-label="Selecionar admins" onSubmit={enviar}>
+      <p className="formulario-de-admins__ajuda">{ajuda} Admins editam, convidam, ajustam a presença e removem jogadores.</p>
       <ul className="escolher-admins">
         {candidatos.map((pessoa) => (
           <li key={pessoa.id}>
@@ -77,7 +68,7 @@ export default function EscolherAdmins({ candidatos, salvar, ajuda, aoFechar }: 
           </li>
         ))}
       </ul>
-      <button type="submit" className="botao botao--dourado" disabled={salvar.isPending}>
+      <button type="submit" className="botao botao--grande botao--dourado" disabled={salvar.isPending}>
         {salvar.isPending ? 'Salvando...' : 'Salvar admins'}
       </button>
     </form>

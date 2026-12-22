@@ -16,11 +16,10 @@ type Props = {
   jaEstao: string[]
   /** O link de convite, quando houver. */
   children?: ReactNode
-  aoFechar: () => void
 }
 
 /** Painel Convidar (só admin): o link de convite e a busca por apelido ou nome, com Adicionar em cada resultado. */
-export default function ConvidarJogadores({ destino, adicionar, jaEstao, children, aoFechar }: Props) {
+export default function ConvidarJogadores({ destino, adicionar, jaEstao, children }: Props) {
   const [termo, setTermo] = useState('')
   const busca = useBuscarJogadores(useComAtraso(termo, 300))
   const [erro, setErro] = useState<string | null>(null)
@@ -36,16 +35,7 @@ export default function ConvidarJogadores({ destino, adicionar, jaEstao, childre
   }
 
   return (
-    <section className="cartao painel-lateral" aria-labelledby="titulo-convidar">
-      <header className="painel-lateral__cabeca">
-        <div>
-          <span className="eyebrow">Convidar</span>
-          <h2 id="titulo-convidar">Chame a galera</h2>
-        </div>
-        <button type="button" className="botao-texto painel-lateral__fechar" onClick={aoFechar}>
-          Fechar
-        </button>
-      </header>
+    <section className="convidar-jogadores" aria-label="Convidar">
       {children}
       <label className="campo busca-de-jogadores">
         <span className="campo__rotulo">Buscar por apelido ou nome</span>

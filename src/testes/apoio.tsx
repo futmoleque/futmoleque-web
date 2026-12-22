@@ -6,6 +6,17 @@ import App from '../App.tsx'
 
 type Resposta = { status: number; corpo?: unknown; cabecalhos?: Record<string, string> }
 
+// O jsdom não abre <dialog> como janela.
+HTMLDialogElement.prototype.showModal ??= function () {
+  this.open = true
+}
+HTMLDialogElement.prototype.close ??= function () {
+  this.open = false
+}
+
+// Fora do simularApi ninguém responde: um pedido que sobra de um teste não chega à API que estiver rodando no PC.
+globalThis.fetch = () => new Promise(() => {})
+
 afterEach(() => {
   cleanup()
   localStorage.clear()

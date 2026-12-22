@@ -20,6 +20,16 @@ async function buscarFoto() {
   return response.ok && data ? lerComoDataUrl(data as Blob) : null
 }
 
+/** Foto de outro jogador de um jogo ou mensal meu; a versão é o fotoAtualizadaEm dele (sem foto, nem busca). */
+export function useFotoDoJogador(usuarioId: string, versao: string | null | undefined) {
+  return useQuery({ queryKey: ['foto', usuarioId, versao], queryFn: () => buscarFotoDoJogador(usuarioId), enabled: Boolean(versao), staleTime: Infinity })
+}
+
+async function buscarFotoDoJogador(usuarioId: string) {
+  const { data, response } = await api.GET('/jogadores/{usuarioId}/foto', { params: { path: { usuarioId } }, parseAs: 'blob' })
+  return response.ok && data ? lerComoDataUrl(data as Blob) : null
+}
+
 export function lerComoDataUrl(arquivo: Blob) {
   return new Promise<string>((resolver, falhar) => {
     const leitor = new FileReader()

@@ -27,15 +27,20 @@ function ler(): Historico {
   }
 }
 
-/** Acompanha as telas abertas (uma vez, no Layout) e devolve a ação do botão Voltar. */
-export function useVoltar() {
+/** Acompanha as telas abertas (uma vez, no Layout). */
+export function useRegistrarTelas() {
   const { key: chave, pathname: caminho } = useLocation()
   const tipo = useNavigationType()
-  const navegar = useNavigate()
 
   useEffect(() => {
     sessionStorage.setItem(GUARDADO, JSON.stringify(registrar(ler(), tipo, { chave, caminho })))
   }, [tipo, chave, caminho])
+}
+
+/** A ação do botão Voltar e do X das telas cheias. */
+export function useVoltar() {
+  const caminho = useLocation().pathname
+  const navegar = useNavigate()
 
   return () => {
     const { entradas, atual } = ler()

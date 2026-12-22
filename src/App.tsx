@@ -18,6 +18,7 @@ import { ConviteDoAvulso, DetalhesDoJogo, EditarJogo, NovoAvulso } from './pagin
 import PaginaDoMensal from './paginas/PaginaDoMensal.tsx'
 import { ConviteDoMensal, DetalhesDoMensal, EditarMensal, NovoMensal } from './paginas/PassosDoMensal.tsx'
 import PaginaDoJogo from './paginas/PaginaDoJogo.tsx'
+import { AvaliarOJogo, ConvidarParaOJogo, ResultadosDaPartida } from './paginas/TelasDoJogo.tsx'
 import Perfil from './paginas/Perfil.tsx'
 import RecuperarSenha from './paginas/RecuperarSenha.tsx'
 import RedefinirSenha from './paginas/RedefinirSenha.tsx'
@@ -51,6 +52,9 @@ export default function App() {
             <Route path="jogos/:id/detalhes" element={<DetalhesDoJogo />} />
             <Route path="jogos/:id/convite" element={<ConviteDoAvulso />} />
             <Route path="jogos/:id" element={<PaginaDoJogo />} />
+            <Route path="jogos/:id/convidar" element={<ConvidarParaOJogo />} />
+            <Route path="jogos/:id/avaliar" element={<AvaliarOJogo />} />
+            <Route path="jogos/:id/resultados" element={<ResultadosDaPartida />} />
             <Route path="convite/:codigo" element={<Convite />} />
             <Route path="cadastro/dados" element={<CadastroDados />} />
             <Route path="cadastro/pe" element={<CadastroPe />} />

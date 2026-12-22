@@ -1,50 +1,34 @@
-import { useState } from 'react'
+import { Link } from 'react-router'
 import Icone from '../componentes/Icone.tsx'
+import { BarraFixa } from '../componentes/TelaCheia.tsx'
 import { useEstatisticas, useLancarEstatisticas, type Jogo } from './api.ts'
-import Contador from './Contador.tsx'
+import Avatar from './Avatar.tsx'
+import ContadoresDaSumula from './ContadoresDaSumula.tsx'
 import CronometroDaPartida from './CronometroDaPartida.tsx'
-import { rotuloDaPosicao, separarJogadores } from './detalhes.ts'
+import { separarJogadores } from './detalhes.ts'
 import EncerrarPartida from './EncerrarPartida.tsx'
 import EstadoDaLista from './EstadoDaLista.tsx'
-import { ConvidarNoJogo } from './JogadoresDoJogo.tsx'
-import { ESTATISTICAS, limitar, linhasDaSumula, mensagemDaSumula, valoresDe, type ChaveDaEstatistica, type LinhaDaSumula } from './sumula.ts'
+import { linhasDaSumula, mensagemDaSumula } from './sumula.ts'
 import TotaisDoJogo from './TotaisDoJogo.tsx'
 
-type Props = {
-  jogo: Jogo
-  /** Do início ao fim: cronômetro, Adicionar jogador e Encerrar partida. Depois do fim, até a publicação, só os contadores. */
-  aoVivo: boolean
-  consulta: ReturnType<typeof useEstatisticas>
-}
-
-/** Súmula para os admins: os totais, o cronômetro e, por jogador confirmado, os quatro contadores com − e +. */
-export default function SumulaAoVivo({ jogo, aoVivo, consulta }: Props) {
+/** Súmula dos admins com o jogo rolando: os totais, o cronômetro e, por jogador confirmado, os quatro contadores com − e +. */
+export default function SumulaAoVivo({ jogo }: { jogo: Jogo }) {
+  const consulta = useEstatisticas(jogo.id, true)
   const { pendentes, lancar, erro } = useLancarEstatisticas(jogo.id)
-  const [convidando, setConvidando] = useState(false)
   const linhas = linhasDaSumula(separarJogadores(jogo.jogadores).confirmados, consulta.data ?? [], pendentes)
 
-  function mudar(linha: LinhaDaSumula, chave: ChaveDaEstatistica, passo: number) {
-    const valor = limitar(linha[chave] + passo)
-    if (valor !== linha[chave]) lancar(linha.usuarioId, { ...valoresDe(linha), [chave]: valor })
-  }
-
   return (
-    <div className="sumula-do-jogo">
-      <header className="sumula-do-jogo__topo">
-        <TotaisDoJogo linhas={linhas} />
-        {aoVivo && <CronometroDaPartida jogoId={jogo.id} />}
-        {aoVivo && (
-          <div className="sumula-do-jogo__acoes" role="toolbar" aria-label="Ações da partida">
-            <button type="button" className="botao botao--pequeno botao--dourado" aria-expanded={convidando} onClick={() => setConvidando(!convidando)}>
-              <Icone nome="adicionar" className="icone icone--mini" />
-              Adicionar jogador
-            </button>
-            <EncerrarPartida jogoId={jogo.id} />
-          </div>
-        )}
-      </header>
-      <div className={convidando && aoVivo ? 'pagina-do-jogo__corpo pagina-do-jogo__corpo--com-painel' : 'pagina-do-jogo__corpo'}>
-        <section className="cartao sumula" aria-label="Súmula">
+    <>
+      <div className="sumula-do-jogo">
+        <header className="sumula-do-jogo__topo">
+          <TotaisDoJogo linhas={linhas} />
+          <CronometroDaPartida jogoId={jogo.id} />
+        </header>
+        <Link to={`/jogos/${jogo.id}/convidar`} className="link-da-tela">
+          Adicionar jogador
+          <Icone nome="avancar" />
+        </Link>
+        <section className="sumula" aria-label="Súmula">
           {erro && (
             <p className="aviso aviso--erro" role="alert">
               {mensagemDaSumula(erro)}
@@ -53,35 +37,24 @@ export default function SumulaAoVivo({ jogo, aoVivo, consulta }: Props) {
           <EstadoDaLista consulta={consulta} vazia={!linhas.length} marca="bola" ajuda="Nenhum jogador confirmado. Adicione quem está jogando.">
             <ul className="sumula__linhas">
               {linhas.map((linha) => (
-                <LinhaDaSumulaAoVivo key={linha.usuarioId} linha={linha} aoMudar={(chave, passo) => mudar(linha, chave, passo)} />
+                <li key={linha.usuarioId} className="sumula__linha">
+                  <div className="sumula__jogador">
+                    <Avatar usuarioId={linha.usuarioId} nome={linha.nome} foto={linha.fotoAtualizadaEm} posicao={linha.posicao} />
+                    <span className="nome-do-jogador">
+                      <strong>{linha.nome}</strong>
+                      <small>{linha.nomeCompleto}</small>
+                    </span>
+                  </div>
+                  <ContadoresDaSumula linha={linha} lancar={lancar} />
+                </li>
               ))}
             </ul>
           </EstadoDaLista>
         </section>
-        {aoVivo && convidando && <ConvidarNoJogo jogo={jogo} comLink={false} aoFechar={() => setConvidando(false)} />}
       </div>
-    </div>
-  )
-}
-
-type PropsDaLinha = { linha: LinhaDaSumula; aoMudar: (chave: ChaveDaEstatistica, passo: number) => void }
-
-function LinhaDaSumulaAoVivo({ linha, aoMudar }: PropsDaLinha) {
-  return (
-    <li className="sumula__linha">
-      <div className="sumula__jogador">
-        <strong>{linha.nome}</strong>
-        <small>{rotuloDaPosicao(linha.posicao)}</small>
-      </div>
-      {ESTATISTICAS.map((estatistica) => (
-        <Contador
-          key={estatistica.chave}
-          titulo={estatistica.titulo}
-          rotulo={`${estatistica.titulo} de ${linha.nome}`}
-          valor={linha[estatistica.chave]}
-          aoMudar={(passo) => aoMudar(estatistica.chave, passo)}
-        />
-      ))}
-    </li>
+      <BarraFixa>
+        <EncerrarPartida jogoId={jogo.id} />
+      </BarraFixa>
+    </>
   )
 }

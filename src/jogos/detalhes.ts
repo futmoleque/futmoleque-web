@@ -25,17 +25,19 @@ export function formatoDoJogo(dados: Pick<DadosDoJogo, 'jogadoresPorLado' | 'pis
 /** 25 vira "R$ 25,00". */
 export const emReais = (valor: number) => valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 
-/** Ficha do jogo (rótulo e valor), só com o que foi preenchido. */
-export function fichaDoJogo(dados: DadosDoJogo): [string, string][] {
+/** Ficha do jogo (rótulo e valor), só com o que foi preenchido; o preço do mensalista só nos jogos de mensal. */
+export function fichaDoJogo({ dados, precoMensal }: Pick<Jogo, 'dados' | 'precoMensal'>): [string, string][] {
   const duracao = numero(dados.duracaoMinutos)
-  const vagas = numero(dados.vagas)
-  const preco = numero(dados.precoAvulso)
+  const porLado = numero(dados.jogadoresPorLado)
+  const avulso = numero(dados.precoAvulso)
+  const mensal = numero(precoMensal)
   const linhas: [string, string | null][] = [
-    ['Formato', formatoDoJogo(dados) || null],
-    ['Duração', duracao ? rotuloDaDuracao(duracao) : null],
-    ['Vagas', vagas ? String(vagas) : null],
-    ['Preço avulso', preco === null ? null : emReais(preco)],
+    ['Tipo da quadra', dados.piso && PISOS[dados.piso]],
+    ['Configuração', porLado ? `${porLado}x${porLado}` : null],
+    ['Preço avulso', avulso === null ? null : emReais(avulso)],
+    ['Preço mensalista', mensal === null ? null : emReais(mensal)],
     ['Intensidade', dados.intensidade && INTENSIDADES[dados.intensidade]],
+    ['Duração', duracao ? rotuloDaDuracao(duracao) : null],
   ]
   return linhas.filter((linha): linha is [string, string] => Boolean(linha[1]))
 }
@@ -58,13 +60,10 @@ export const avulsoSolto = (jogo: Pick<Jogo, 'tipo' | 'mensalId'>) => jogo.tipo 
 export const adminsEscolhidos = (jogadores: JogadorNoJogo[]) =>
   jogadores.filter((jogador) => jogador.administrador && jogador.origem !== 'organizador').map((jogador) => jogador.id)
 
-export const rotuloDaPosicao = (posicao: JogadorNoJogo['posicao']) => POSICOES.find((item) => item.valor === posicao)?.rotulo ?? 'Sem posição'
+/** "TE": as duas primeiras letras do nome, para quem não tem foto. */
+export const iniciais = (nome: string) => nome.trim().slice(0, 2).toUpperCase()
 
-export const ORIGENS = {
-  organizador: { texto: 'Organizador', tom: 'dourado' },
-  mensalista: { texto: 'Mensalista', tom: 'azul' },
-  convidado: { texto: 'Convidado', tom: 'escuro' },
-} as const
+export const rotuloDaPosicao = (posicao: JogadorNoJogo['posicao']) => POSICOES.find((item) => item.valor === posicao)?.rotulo ?? 'Sem posição'
 
 /** Para onde levar depois de entrar por um convite (ou ao abrir um em que já participo). */
 export const destinoDoConvite = (tipo: Jogo['tipo'], id: string) => (tipo === 'mensal' ? `/mensais/${id}` : `/jogos/${id}`)
