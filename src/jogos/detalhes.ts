@@ -1,9 +1,10 @@
 import { ErroDaApi } from '../api/cliente.ts'
 import { POSICOES } from '../cadastro/passos.ts'
 import type { Notificacao } from '../componentes/notificacoes.ts'
-import type { DadosDoJogo, JogadorNoJogo, Jogo } from './api.ts'
+import type { DadosDoJogo, JogadorNoJogo, Jogo, Mensal } from './api.ts'
 import { INTENSIDADES as OPCOES_DE_INTENSIDADE, PISOS as OPCOES_DE_PISO } from './campos.ts'
 import { dataEHora, partesDe, rotuloDaDuracao } from './formato.ts'
+import { resumoDosHorarios } from './horarios.ts'
 
 /** Rótulos das opções do formulário (campos.ts), por valor. */
 const porValor = (lista: { valor: string; rotulo: string }[]) => Object.fromEntries(lista.map(({ valor, rotulo }) => [valor, rotulo])) as Record<string, string>
@@ -25,8 +26,10 @@ export function formatoDoJogo(dados: Pick<DadosDoJogo, 'jogadoresPorLado' | 'pis
 /** 25 vira "R$ 25,00". */
 export const emReais = (valor: number) => valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 
+type DadosDaFicha = Pick<DadosDoJogo, 'duracaoMinutos' | 'jogadoresPorLado' | 'piso' | 'precoAvulso' | 'intensidade'>
+
 /** Ficha do jogo (rótulo e valor), só com o que foi preenchido; o preço do mensalista só nos jogos de mensal. */
-export function fichaDoJogo({ dados, precoMensal }: Pick<Jogo, 'dados' | 'precoMensal'>): [string, string][] {
+export function fichaDoJogo({ dados, precoMensal }: { dados: DadosDaFicha } & Pick<Jogo, 'precoMensal'>): [string, string][] {
   const duracao = numero(dados.duracaoMinutos)
   const porLado = numero(dados.jogadoresPorLado)
   const avulso = numero(dados.precoAvulso)
@@ -41,6 +44,14 @@ export function fichaDoJogo({ dados, precoMensal }: Pick<Jogo, 'dados' | 'precoM
   ]
   return linhas.filter((linha): linha is [string, string] => Boolean(linha[1]))
 }
+
+/** Ficha do mensal: dias e horários, local, vagas e o mesmo da ficha do jogo. */
+export const fichaDoMensal = (mensal: Mensal): [string, string][] => [
+  ['Dias e horários', resumoDosHorarios(mensal.horarios)],
+  ['Local', mensal.local],
+  ['Vagas por jogo', String(mensal.vagas)],
+  ...fichaDoJogo({ dados: mensal, precoMensal: mensal.precoMensal }),
+]
 
 /** As listas da página do jogo: confirmados, espera (pela ordem), não vão e sem resposta. */
 export function separarJogadores(jogadores: JogadorNoJogo[]) {

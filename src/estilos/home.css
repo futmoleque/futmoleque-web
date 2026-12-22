@@ -106,17 +106,6 @@
   background: var(--azul-suave);
 }
 
-.acao-dourada {
-  font-size: 0.875rem;
-  font-weight: 800;
-  white-space: nowrap;
-  color: var(--dourado);
-}
-
-.acao-dourada:hover {
-  color: var(--dourado-claro);
-}
-
 .botao--dourado,
 .botao--dourado:hover {
   color: var(--preto);
@@ -129,9 +118,6 @@
 
 /* ---------- Home: painel do jogador à esquerda; Mensais, Avulsos e Próximas peladas à direita ---------- */
 .home {
-  display: flex;
-  flex: 1 1 0;
-  min-height: 30rem;
   background:
     linear-gradient(90deg, transparent calc(50% - 1px), rgb(255 255 255 / 0.035) 0 calc(50% + 1px), transparent 0),
     radial-gradient(circle at 50% 50%, transparent 9.9rem, rgb(255 255 255 / 0.035) 10rem, transparent 10.15rem),
@@ -145,12 +131,15 @@
 
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
   gap: clamp(0.75rem, 2vh, 1.25rem) clamp(1rem, 2vw, 1.5rem);
   max-width: 88rem;
   padding-block: clamp(0.75rem, 2.5vh, 1.5rem);
 }
 
 .painel-jogador {
+  position: sticky;
+  top: clamp(0.75rem, 2.5vh, 1.5rem);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -263,17 +252,11 @@
   width: 100%;
 }
 
-/*
- * Direita: Mensais e Avulsos lado a lado e as Próximas peladas na largura toda (só as listas rolam).
- * Em cima, a busca. A linha seguinte cresce: sem pelada, Mensais e Avulsos em cima e o vazio compacto das Próximas embaixo;
- * com pelada (home__jogos--peladas-primeiro), as Próximas em cima e Mensais e Avulsos embaixo.
- */
+/* Direita (no celular, embaixo): a busca com as solicitações, os Mensais e os Avulsos. */
 .home__jogos {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  gap: inherit;
-  min-height: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-3);
 }
 
 .secao-da-home {
@@ -288,60 +271,35 @@
   grid-column: 1 / -1;
 }
 
-.secao-da-home__cabeca {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--espaco-2);
-}
-
-.secao-da-home__cabeca h2 {
-  font-size: clamp(1rem, 2.6vh, 1.25rem);
-}
-
-.itens-da-secao {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.5rem;
-  max-height: clamp(5rem, 22vh, 12rem);
-  margin: 0;
-  padding: 0;
-  overflow-y: auto;
-  list-style: none;
-}
-
-.item-da-secao {
-  display: grid;
-  gap: 0.125rem;
-  padding: 0.625rem 0.75rem;
-  overflow-wrap: anywhere;
-  color: var(--texto);
-  background: var(--superficie-baixa);
-  border: 1px solid var(--borda);
-  border-radius: var(--raio);
-}
-
-.item-da-secao:hover {
-  text-decoration: none;
-  border-color: var(--moldura-dourada);
-}
-
-.item-da-secao strong {
-  color: var(--branco);
-}
-
-.item-da-secao span {
-  font-size: 0.875rem;
-}
-
-.item-da-secao small {
-  font-size: 0.75rem;
-  color: var(--texto-suave);
-}
-
 .estado-da-lista {
   margin: 0;
   color: var(--texto-suave);
+}
+
+/* Vazio numa linha: o texto e o ícone à direita. */
+.estado-da-lista--compacta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espaco-3);
+  padding: var(--espaco-3);
+  background: var(--superficie-escura);
+  border-radius: var(--raio);
+}
+
+.estado-da-lista--compacta p {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.estado-da-lista--compacta .estado-da-lista__marca {
+  position: static;
+  flex: none;
+  order: 1;
+  width: 1.75rem;
+  height: 1.75rem;
+  opacity: 0.7;
+  transform: none;
 }
 
 .estado-da-lista--erro {
@@ -386,130 +344,6 @@
   color: var(--dourado);
   opacity: 0.22;
   transform: translateY(-50%);
-}
-
-.secao-da-home--proximas .estado-da-lista--vazia,
-.home__jogos .estado-da-lista--vazia {
-  flex: 1;
-}
-
-/* Vazio compacto (Próximas peladas na home): o ícone e o texto numa linha, alinhados no meio. */
-.estado-da-lista--compacta {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  padding: 0.625rem 0.875rem;
-  background: rgb(4 10 26 / 0.45);
-  border: 1px dashed var(--borda);
-  border-radius: var(--raio);
-}
-
-.estado-da-lista--compacta p {
-  margin: 0;
-  font-size: 0.875rem;
-  color: var(--texto);
-}
-
-.estado-da-lista--compacta .estado-da-lista__marca {
-  position: static;
-  transform: none;
-  flex: none;
-  width: 2rem;
-  height: 2rem;
-  color: var(--dourado);
-  opacity: 0.6;
-}
-
-/*
- * Cartões da home com marca-d'água (modelo de 19/12/2026): o ícone grande e bem apagado à direita, atrás do texto
- * e cortado pela borda do cartão. O cartão isola as camadas: a marca (z-index -1) fica entre o fundo e o texto.
- */
-.home__jogos .secao-da-home {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-}
-
-.home__jogos .secao-da-home__cabeca {
-  padding-bottom: clamp(0.5rem, 1.4vh, 0.875rem);
-  border-bottom: 1px solid var(--borda);
-}
-
-.home__jogos .estado-da-lista--vazia,
-.home__jogos .estado-da-lista--compacta {
-  position: static;
-  overflow: visible;
-  background: none;
-  border: 0;
-  border-radius: 0;
-}
-
-/* Vazio de Mensais e Avulsos: texto e selo à esquerda, o botão redondo "+" à direita, no meio da altura. */
-.home__jogos .estado-da-lista--vazia {
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: var(--espaco-3);
-  min-height: 0;
-  padding: 0;
-}
-
-.home__jogos .estado-da-lista--vazia p,
-.home__jogos .estado-da-lista--vazia .selo {
-  grid-column: 1;
-}
-
-.home__jogos .estado-da-lista--vazia .botao-redondo {
-  justify-self: end;
-  grid-column: 2;
-  grid-row: 1 / span 2;
-}
-
-.home__jogos .estado-da-lista__marca {
-  position: absolute;
-  top: auto;
-  right: -2.5rem;
-  bottom: -2.5rem;
-  z-index: -1;
-  width: auto;
-  height: clamp(8rem, 26vh, 12rem);
-  aspect-ratio: 1;
-  color: var(--dourado);
-  opacity: 0.08;
-  transform: none;
-  stroke-width: 1;
-}
-
-/* Vazio compacto das Próximas peladas: o texto no meio e o calendário apagado à direita. */
-.home__jogos .estado-da-lista--compacta {
-  padding: 0.25rem 5rem 0.25rem 0;
-}
-
-.home__jogos .estado-da-lista--compacta .estado-da-lista__marca {
-  right: -1.5rem;
-  bottom: -2rem;
-  height: 7rem;
-}
-
-.botao-redondo {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--dourado);
-  background: rgb(4 10 26 / 0.6);
-  border: 1px solid var(--moldura-dourada);
-  border-radius: 50%;
-}
-
-.botao-redondo:hover {
-  color: var(--preto);
-  text-decoration: none;
-  background: var(--dourado);
 }
 
 /* Próximas peladas: uma linha por jogo. */
@@ -628,7 +462,13 @@
   flex: 1;
 }
 
-/* Lista estreita (PC com pouca largura ou coluna da página do mensal): a linha do jogo quebra em duas. */
+/* Área de toque de 44 px, também nos botões pequenos. */
+.painel-jogador__perfil,
+.pagina-de-jogos .botao--pequeno {
+  min-height: 2.75rem;
+}
+
+/* Lista estreita (PC com pouca largura): a linha do jogo quebra em duas. */
 @container (max-width: 52rem) {
   .linha-do-jogo {
     grid-template-columns: auto minmax(0, 1fr) auto;
@@ -721,6 +561,7 @@
   }
 
   .abas--home .abas__aba {
+    min-height: 2.75rem;
     font-size: 0.75rem;
   }
 
@@ -730,6 +571,7 @@
 
   /* A faixa do jogador: cartinha pequena à esquerda e, à direita, a nota, os atributos e o botão. */
   .painel-jogador {
+    position: static;
     flex-direction: row;
     gap: var(--espaco-3);
     background:
@@ -759,17 +601,8 @@
     font-size: 0.8125rem;
   }
 
-  .home__jogos {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-  }
-
   .secao-da-home--proximas {
     grid-column: auto;
-  }
-
-  .itens-da-secao {
-    max-height: none;
   }
 
   .linha-do-jogo {
@@ -786,10 +619,6 @@
   .linha-do-jogo__detalhes {
     grid-column: 2;
     grid-row: auto;
-    justify-self: start;
-  }
-
-  .linha-do-jogo__detalhes {
     justify-self: stretch;
   }
 }

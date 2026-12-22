@@ -26,6 +26,7 @@ const chaves = {
   mensais: ['jogos', 'mensais'] as const,
   mensal: (id: string) => ['jogos', 'mensal', id] as const,
   membros: (id: string) => ['jogos', 'mensal', id, 'membros'] as const,
+  ranking: (id: string) => ['jogos', 'mensal', id, 'ranking'] as const,
   proximos: ['jogos', 'proximos'] as const,
   jogo: (id: string) => ['jogos', 'jogo', id] as const,
   estatisticas: (id: string) => ['jogos', 'jogo', id, 'estatisticas'] as const,
@@ -63,6 +64,10 @@ export const useMembros = (id: string, ligado = true) =>
     queryFn: () => listaOuVazia(api.GET('/mensais/{id}/membros', { params: { path: { id } } })),
     enabled: ligado,
   })
+
+/** Ranking do ano atual do mensal: só os jogos já publicados contam. */
+export const useRankingDoAno = (id: string) =>
+  useQuery({ queryKey: chaves.ranking(id), queryFn: () => chamar(api.GET('/mensais/{id}/ranking', { params: { path: { id } } })) })
 
 export const useJogo = (id: string) =>
   useQuery({ queryKey: chaves.jogo(id), queryFn: () => chamar(api.GET('/jogos/{id}', { params: { path: { id } } })) })
@@ -176,8 +181,24 @@ export const useEstatisticas = (id: string, ligado: boolean) =>
     enabled: ligado,
   })
 
+/** Os escolhidos em Convidar; `aoEntrar` avisa cada um que já entrou, onde a rota recebe um por vez. */
+export type Convite = { usuarioIds: string[]; aoEntrar: (usuarioId: string) => void }
+
+/** Um pedido por jogador, na ordem; para no primeiro erro (quem já entrou fica). */
+const umPorVez = (adicionar: (usuarioId: string) => Promise<unknown>) => async ({ usuarioIds, aoEntrar }: Convite) => {
+  for (const usuarioId of usuarioIds) {
+    await adicionar(usuarioId)
+    aoEntrar(usuarioId)
+  }
+}
+
+/** Antes do início: os escolhidos entram de uma vez em Convidados e respondem do lado deles. */
+export const useConvidarParaOJogo = (id: string) =>
+  useMudancaConcorrente(({ usuarioIds }: Convite) => chamar(api.POST('/jogos/{id}/convidados', { params: { path: { id } }, body: { usuarioIds } })))
+
+/** Com o jogo rolando: cada escolhido entra confirmado. */
 export const useAdicionarAoJogo = (id: string) =>
-  useMudancaNosJogos((usuarioId: string) => chamar(api.POST('/jogos/{id}/jogadores', { params: { path: { id } }, body: { usuarioId } })))
+  useMudancaConcorrente(umPorVez((usuarioId) => chamar(api.POST('/jogos/{id}/jogadores', { params: { path: { id } }, body: { usuarioId } }))))
 
 export const useRemoverDoJogo = (id: string) =>
   useMudancaNosJogos((usuarioId: string) => chamar(api.DELETE('/jogos/{id}/jogadores/{usuarioId}', { params: { path: { id, usuarioId } } })))
@@ -187,7 +208,7 @@ export const useAdminsDoJogo = (id: string) =>
   useMudancaNosJogos((usuarioIds: string[]) => chamar(api.PUT('/jogos/{id}/administradores', { params: { path: { id } }, body: { usuarioIds } })))
 
 export const useAdicionarAoMensal = (id: string) =>
-  useMudancaNosJogos((usuarioId: string) => chamar(api.POST('/mensais/{id}/membros', { params: { path: { id } }, body: { usuarioId } })))
+  useMudancaConcorrente(umPorVez((usuarioId) => chamar(api.POST('/mensais/{id}/membros', { params: { path: { id } }, body: { usuarioId } }))))
 
 export const useRemoverDoMensal = (id: string) =>
   useMudancaNosJogos((usuarioId: string) => chamar(api.DELETE('/mensais/{id}/membros/{usuarioId}', { params: { path: { id, usuarioId } } })))

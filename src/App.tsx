@@ -8,6 +8,7 @@ import CadastroPe from './paginas/CadastroPe.tsx'
 import CadastroPosicoes from './paginas/CadastroPosicoes.tsx'
 import ConfirmarEmail from './paginas/ConfirmarEmail.tsx'
 import Convite from './paginas/Convite.tsx'
+import { ConvidarParaOJogo, ConvidarParaOMensal } from './paginas/Convidar.tsx'
 import Entrar from './paginas/Entrar.tsx'
 import GuiaDeEstilo from './paginas/GuiaDeEstilo.tsx'
 import Inicio from './paginas/Inicio.tsx'
@@ -17,8 +18,9 @@ import NaoEncontrada from './paginas/NaoEncontrada.tsx'
 import { ConviteDoAvulso, DetalhesDoJogo, EditarJogo, NovoAvulso } from './paginas/PassosDoAvulso.tsx'
 import PaginaDoMensal from './paginas/PaginaDoMensal.tsx'
 import { ConviteDoMensal, DetalhesDoMensal, EditarMensal, NovoMensal } from './paginas/PassosDoMensal.tsx'
+import PaginaDosMensalistas from './paginas/PaginaDosMensalistas.tsx'
 import PaginaDoJogo from './paginas/PaginaDoJogo.tsx'
-import { AvaliarOJogo, ConvidarParaOJogo, ResultadosDaPartida } from './paginas/TelasDoJogo.tsx'
+import { AvaliarOJogo, ResultadosDaPartida } from './paginas/TelasDoJogo.tsx'
 import Perfil from './paginas/Perfil.tsx'
 import RecuperarSenha from './paginas/RecuperarSenha.tsx'
 import RedefinirSenha from './paginas/RedefinirSenha.tsx'
@@ -44,6 +46,8 @@ export default function App() {
             <Route path="jogos" element={<Jogos />} />
             <Route path="mensais/novo" element={<NovoMensal />} />
             <Route path="mensais/:id" element={<PaginaDoMensal />} />
+            <Route path="mensais/:id/mensalistas" element={<PaginaDosMensalistas />} />
+            <Route path="mensais/:id/convidar" element={<ConvidarParaOMensal />} />
             <Route path="mensais/:id/editar" element={<EditarMensal />} />
             <Route path="mensais/:id/detalhes" element={<DetalhesDoMensal />} />
             <Route path="mensais/:id/convite" element={<ConviteDoMensal />} />

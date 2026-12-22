@@ -101,8 +101,8 @@ function useGestaoDoJogo(jogo: Jogo) {
   }
 
   const acoesDe = (jogador: JogadorNoJogo): AcaoDoMenu[] => {
-    if (jogador.origem === 'organizador') return []
-    if (!solto) return [{ rotulo: 'Admins do mensal', para: `/mensais/${jogo.mensalId}` }]
+    if (jogador.origem === 'organizador' || jogador.semConta) return []
+    if (!solto) return [{ rotulo: 'Admins do mensal', para: `/mensais/${jogo.mensalId}/mensalistas` }]
     return [{ rotulo: jogador.administrador ? 'Tirar admin' : 'Tornar admin', executar: () => trocarAdmin(jogador) }]
   }
 
