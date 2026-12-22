@@ -27,7 +27,7 @@ const TELAS: Tela[] = [
   { rota: '/confirmar-email', titulo: 'Confirmar e-mail', pai: '/entrar', conta: true, dePassagem: true },
   { rota: '/perfil', titulo: 'Perfil', pai: '/' },
   { rota: '/cartinha', titulo: 'Minha cartinha', pai: '/' },
-  { rota: '/jogos', titulo: 'Próximas peladas', pai: '/' },
+  { rota: '/jogos', titulo: 'Meus jogos', pai: '/' },
   { rota: '/mensais/novo', titulo: 'Novo mensal', pai: '/', dePassagem: true },
   { rota: '/mensais/:id', titulo: 'Mensal', pai: '/', cheia: true },
   { rota: '/mensais/:id/mensalistas', titulo: 'Mensalistas', pai: '/mensais/:id', cheia: true },

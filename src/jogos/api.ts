@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useRef, useState } from 'react'
 import { api, chamar, ErroDaApi } from '../api/cliente.ts'
 import type { components } from '../api/esquema.ts'
@@ -10,6 +10,7 @@ export type MensalResumo = Esquemas['MensalResumo']
 export type Mensal = Esquemas['MensalResposta']
 export type MembroDoMensal = Esquemas['MembroDoMensal']
 export type JogoResumo = Esquemas['JogoResumo']
+export type JogoAnterior = Esquemas['JogoAnterior']
 export type Jogo = Esquemas['JogoResposta']
 export type JogadorNoJogo = Esquemas['JogadorNoJogo']
 export type MinhaPresenca = Esquemas['MinhaPresenca']
@@ -31,6 +32,7 @@ const chaves = {
   mensal: (id: string) => ['jogos', 'mensal', id] as const,
   membros: (id: string) => ['jogos', 'mensal', id, 'membros'] as const,
   proximos: ['jogos', 'proximos'] as const,
+  anteriores: ['jogos', 'anteriores'] as const,
   minhaCarta: ['jogos', 'minha-carta'] as const,
   totais: ['jogos', 'meus-totais'] as const,
   jogo: (id: string) => ['jogos', 'jogo', id] as const,
@@ -79,6 +81,20 @@ export const useMeusTotais = (mensalId?: string, ligada = true) =>
   })
 
 export const useProximosJogos = () => useQuery({ queryKey: chaves.proximos, queryFn: () => listaOuVazia(api.GET('/jogos/proximos')) })
+
+const paginaDeAnteriores = (query: { soAvulsos?: boolean; pagina?: number }) => chamar(api.GET('/jogos/anteriores', { params: { query } }))
+
+/** Todos os jogos que já joguei, do mais recente ao mais antigo, uma página por vez. */
+export const useJogosAnteriores = () =>
+  useInfiniteQuery({
+    queryKey: chaves.anteriores,
+    queryFn: ({ pageParam }) => paginaDeAnteriores({ pagina: pageParam }),
+    initialPageParam: 1,
+    getNextPageParam: ({ temMais }, _paginas, atual) => (temMais ? atual + 1 : undefined),
+  })
+
+/** Os últimos avulsos que joguei, para a home. */
+export const useAvulsosAnteriores = () => useQuery({ queryKey: [...chaves.anteriores, 'avulsos'], queryFn: () => paginaDeAnteriores({ soAvulsos: true }) })
 
 export const useMensal = (id: string) =>
   useQuery({ queryKey: chaves.mensal(id), queryFn: () => chamar(api.GET('/mensais/{id}', { params: { path: { id } } })), enabled: Boolean(id) })
