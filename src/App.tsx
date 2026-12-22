@@ -21,10 +21,11 @@ import PaginaDoMensal from './paginas/PaginaDoMensal.tsx'
 import { ConviteDoMensal, DetalhesDoMensal, EditarMensal, NovoMensal } from './paginas/PassosDoMensal.tsx'
 import PaginaDosMensalistas from './paginas/PaginaDosMensalistas.tsx'
 import PaginaDoJogo from './paginas/PaginaDoJogo.tsx'
-import { ResultadosDaPartida } from './paginas/TelasDoJogo.tsx'
 import Perfil from './paginas/Perfil.tsx'
+import RankingDoMensal from './paginas/RankingDoMensal.tsx'
 import RecuperarSenha from './paginas/RecuperarSenha.tsx'
 import RedefinirSenha from './paginas/RedefinirSenha.tsx'
+import { AberturaDosResultados, DestaquesDaPartida, ResultadoCompleto } from './paginas/Resultados.tsx'
 import RotaProtegida from './sessao/RotaProtegida.tsx'
 import { useFimDaSessao } from './sessao/sessao.ts'
 
@@ -52,6 +53,7 @@ export default function App() {
             <Route path="mensais/:id/editar" element={<EditarMensal />} />
             <Route path="mensais/:id/detalhes" element={<DetalhesDoMensal />} />
             <Route path="mensais/:id/convite" element={<ConviteDoMensal />} />
+            <Route path="mensais/:id/ranking" element={<RankingDoMensal />} />
             <Route path="avulsos/novo" element={<NovoAvulso />} />
             <Route path="jogos/:id/editar" element={<EditarJogo />} />
             <Route path="jogos/:id/detalhes" element={<DetalhesDoJogo />} />
@@ -59,7 +61,9 @@ export default function App() {
             <Route path="jogos/:id" element={<PaginaDoJogo />} />
             <Route path="jogos/:id/convidar" element={<ConvidarParaOJogo />} />
             <Route path="jogos/:id/avaliar" element={<AvaliarJogo />} />
-            <Route path="jogos/:id/resultados" element={<ResultadosDaPartida />} />
+            <Route path="jogos/:id/resultados" element={<AberturaDosResultados />} />
+            <Route path="jogos/:id/resultados/destaques" element={<DestaquesDaPartida />} />
+            <Route path="jogos/:id/resultados/ranking" element={<ResultadoCompleto />} />
             <Route path="convite/:codigo" element={<Convite />} />
             <Route path="cadastro/dados" element={<CadastroDados />} />
             <Route path="cadastro/pe" element={<CadastroPe />} />

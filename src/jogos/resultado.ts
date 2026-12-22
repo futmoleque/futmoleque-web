@@ -1,42 +1,60 @@
-import type { Resultado } from './api.ts'
+import type { NomeDoIcone } from '../componentes/Icone.tsx'
+import type { RankingDoAno, Resultado } from './api.ts'
 import { formatarNota } from './avaliacao.ts'
-import { ESTATISTICAS, type ChaveDaEstatistica } from './sumula.ts'
+import { ESTATISTICAS } from './sumula.ts'
 
 type ChaveDoDestaque = keyof Resultado['destaques']
-export type ChaveDoRanking = keyof Resultado['rankings']
+export type Rankings = RankingDoAno['rankings']
+export type ChaveDoRanking = keyof Rankings
+export type LinhaDoRanking = Rankings['nota'][number]
 
-/** "1 gol", "3 gols", "2 assistências". */
-function contagem(chave: ChaveDaEstatistica, valor: number | string) {
-  const estatistica = ESTATISTICAS.find((item) => item.chave === chave)!
-  const numero = Number(valor)
-  return `${numero} ${numero === 1 ? estatistica.singular : estatistica.titulo.toLowerCase()}`
-}
-
-const nota = (valor: number | string) => `Nota ${formatarNota(valor)}`
-
-/**
- * Os destaques da partida, na ordem da tela. O Melhor da partida tem a carta inform (preta com detalhes dourados);
- * a Bola Bucha (menor nota) é de resenha.
- */
-export const DESTAQUES: { chave: ChaveDoDestaque; titulo: string; legenda: string; tom?: 'inform' | 'bucha'; valor: (valor: number | string) => string }[] = [
-  { chave: 'melhorDaPartida', titulo: 'Melhor da partida', legenda: 'Maior nota', tom: 'inform', valor: nota },
-  { chave: 'artilheiro', titulo: 'Artilheiro', legenda: 'Mais gols', valor: (valor) => contagem('gols', valor) },
-  { chave: 'garcom', titulo: 'Garçom', legenda: 'Mais assistências', valor: (valor) => contagem('assistencias', valor) },
-  { chave: 'paredao', titulo: 'Paredão', legenda: 'Mais defesas', valor: (valor) => contagem('defesas', valor) },
-  { chave: 'xerife', titulo: 'Xerife', legenda: 'Mais desarmes', valor: (valor) => contagem('desarmes', valor) },
-  { chave: 'bolaBucha', titulo: 'Bola Bucha', legenda: 'O pior da partida · é resenha!', tom: 'bucha', valor: nota },
-]
-
-/** As listas do ranking, na ordem do seletor. */
+/** As listas do ranking, na ordem das abas. */
 export const RANKINGS: { chave: ChaveDoRanking; titulo: string }[] = [
   { chave: 'nota', titulo: 'Nota' },
   ...ESTATISTICAS.map(({ chave, titulo }) => ({ chave, titulo })),
 ]
 
-/** Valor de uma linha do ranking: a nota com uma casa ("9,0"); as estatísticas, inteiras. */
+export const tituloDoRanking = (chave: ChaveDoRanking) => RANKINGS.find((ranking) => ranking.chave === chave)!.titulo
+
+/** Valor de uma lista: a nota com uma casa ("9,0"); as estatísticas, inteiras. */
 export const valorDoRanking = (chave: ChaveDoRanking, valor: number | string) => (chave === 'nota' ? formatarNota(valor) : String(Number(valor)))
 
-/** Pódio (os 3 primeiros) e o resto da lista. */
-export function separarPodio<T>(linhas: T[]) {
-  return { podio: linhas.slice(0, 3), resto: linhas.slice(3) }
+/** "nota 9,0", "1 gol", "3 gols". */
+function valorPorExtenso(chave: ChaveDoRanking, valor: number | string) {
+  const estatistica = ESTATISTICAS.find((item) => item.chave === chave)
+  if (!estatistica) return `nota ${formatarNota(valor)}`
+  const numero = Number(valor)
+  return `${numero} ${numero === 1 ? estatistica.singular : estatistica.titulo.toLowerCase()}`
+}
+
+/** Os destaques da partida, na ordem em que passam na tela; `ranking` diz de que lista vem o valor. */
+const DESTAQUES: { chave: ChaveDoDestaque; titulo: string; ranking: ChaveDoRanking; icone: NomeDoIcone }[] = [
+  { chave: 'paredao', titulo: 'Paredão', ranking: 'defesas', icone: 'defesas' },
+  { chave: 'xerife', titulo: 'Xerife', ranking: 'desarmes', icone: 'desarmes' },
+  { chave: 'artilheiro', titulo: 'Artilheiro', ranking: 'gols', icone: 'gols' },
+  { chave: 'garcom', titulo: 'Garçom', ranking: 'assistencias', icone: 'assistencias' },
+  { chave: 'melhorDaPartida', titulo: 'Melhor da partida', ranking: 'nota', icone: 'coroa' },
+  { chave: 'bolaBucha', titulo: 'Bola Bucha', ranking: 'nota', icone: 'negativa' },
+]
+
+/** Só os destaques que existem (a API manda nulo quando ninguém levou). */
+export const destaquesPresentes = (destaques: Resultado['destaques']) =>
+  DESTAQUES.flatMap((destaque) => {
+    const quem = destaques[destaque.chave]
+    return quem ? [{ ...destaque, quem, porExtenso: valorPorExtenso(destaque.ranking, quem.valor) }] : []
+  })
+
+export type DestaquePresente = ReturnType<typeof destaquesPresentes>[number]
+
+/** Texto para o grupo: um destaque por linha e o link dos resultados. */
+export const textoDosDestaques = (nomeDoJogo: string, destaques: DestaquePresente[], link: string) =>
+  [`Destaques de ${nomeDoJogo}`, '', ...destaques.map(({ titulo, quem, porExtenso }) => `${titulo}: ${quem.nome} (${porExtenso})`), '', link].join('\n')
+
+/** Antes disto não havia partidas no FutMoleque: a troca de ano para aqui. */
+export const PRIMEIRO_ANO = 2026
+
+/** O ano do endereço (?ano=2027); sem ele, ou fora do que a API aceita (2000 a 2100), o atual. */
+export function anoDoEndereco(texto: string | null, atual: number) {
+  const ano = Number(texto)
+  return Number.isInteger(ano) && ano >= 2000 && ano <= 2100 ? ano : atual
 }

@@ -16,6 +16,10 @@ describe('para onde o Voltar leva', () => {
     ['mensal aberto por link, ao início', '/mensais/9', [], { caminho: '/' }],
     ['editar aberto direto, à tela do item', '/jogos/1/editar', [], { caminho: '/jogos/1' }],
     ['no passo 2, sempre ao passo 1', '/mensais/9/detalhes', ['/', '/mensais/novo'], { caminho: '/mensais/9/editar' }],
+    ['dos destaques abertos pelo jogo, ao jogo', '/jogos/1/resultados/destaques', ['/', '/jogos/1', '/jogos/1/resultados'], { passos: -2 }],
+    ['do resultado aberto pela home, ao jogo, e não à home', '/jogos/1/resultados/ranking', ['/', '/jogos/1/resultados'], { caminho: '/jogos/1' }],
+    ['do jogo depois dos resultados, pula os resultados', '/jogos/1', ['/', '/jogos/1/resultados', '/jogos/1/resultados/ranking'], { passos: -3 }],
+    ['do ranking do ano, ao mensal', '/mensais/9/ranking', [], { caminho: '/mensais/9' }],
     ['no cadastro, ao passo anterior', '/cadastro/posicoes', ['/perfil'], { caminho: '/cadastro/pe' }],
   ])('%s', (_, caminho, anteriores, volta) => {
     expect(voltaDe(caminho, anteriores)).toEqual(volta)

@@ -10,6 +10,8 @@ type Tela = {
   passoAnterior?: string
   /** Formulário ou convite: já usado, não é destino do Voltar de outra tela. */
   dePassagem?: true
+  /** O X leva sempre à tela de cima, mesmo com outras no caminho (as três dos resultados saem para o jogo). */
+  fechaNoPai?: true
   /** Tem o próprio X: no celular sai o topo do site e, em qualquer tamanho, a barra de baixo e o rodapé. */
   cheia?: true
   /** Tela de quem não entrou. */
@@ -33,11 +35,14 @@ const TELAS: Tela[] = [
   { rota: '/mensais/:id/editar', titulo: 'Editar mensal', pai: '/mensais/:id', dePassagem: true },
   { rota: '/mensais/:id/detalhes', titulo: 'Detalhes do mensal', pai: '/mensais/:id', passoAnterior: '/mensais/:id/editar', dePassagem: true },
   { rota: '/mensais/:id/convite', titulo: 'Convite do mensal', pai: '/mensais/:id', passoAnterior: '/mensais/:id/detalhes', dePassagem: true },
+  { rota: '/mensais/:id/ranking', titulo: 'Ranking do ano', pai: '/mensais/:id', cheia: true },
   { rota: '/avulsos/novo', titulo: 'Novo avulso', pai: '/', dePassagem: true },
   { rota: '/jogos/:id', titulo: 'Jogo', pai: '/jogos', cheia: true },
   { rota: '/jogos/:id/convidar', titulo: 'Convidar jogadores', pai: '/jogos/:id', cheia: true, dePassagem: true },
   { rota: '/jogos/:id/avaliar', titulo: 'Avaliação', pai: '/jogos/:id', cheia: true, dePassagem: true },
-  { rota: '/jogos/:id/resultados', titulo: 'Resultados', pai: '/jogos/:id', cheia: true },
+  { rota: '/jogos/:id/resultados', titulo: 'Resultados', pai: '/jogos/:id', cheia: true, dePassagem: true, fechaNoPai: true },
+  { rota: '/jogos/:id/resultados/destaques', titulo: 'Destaques', pai: '/jogos/:id', cheia: true, dePassagem: true, fechaNoPai: true },
+  { rota: '/jogos/:id/resultados/ranking', titulo: 'Resultado completo', pai: '/jogos/:id', cheia: true, dePassagem: true, fechaNoPai: true },
   { rota: '/jogos/:id/editar', titulo: 'Editar jogo', pai: '/jogos/:id', dePassagem: true },
   { rota: '/jogos/:id/detalhes', titulo: 'Detalhes do jogo', pai: '/jogos/:id', passoAnterior: '/jogos/:id/editar', dePassagem: true },
   { rota: '/jogos/:id/convite', titulo: 'Convite do jogo', pai: '/jogos/:id', passoAnterior: '/jogos/:id/detalhes', dePassagem: true },
@@ -71,11 +76,13 @@ export function voltaDe(caminho: string, anteriores: string[]): Volta {
   const { tela, id } = acharTela(caminho)
   if (tela.passoAnterior) return { caminho: tela.passoAnterior.replace(':id', id) }
 
+  const pai = tela.pai.replace(':id', id)
   const indice = anteriores.findLastIndex((anterior) => {
+    if (tela.fechaNoPai) return anterior === pai
     if (anterior === caminho) return false
     if (anterior === '/') return true
     const outra = acharTela(anterior).tela
     return !outra.dePassagem && Boolean(outra.conta) === Boolean(tela.conta)
   })
-  return indice === -1 ? { caminho: tela.pai.replace(':id', id) } : { passos: indice - anteriores.length }
+  return indice === -1 ? { caminho: pai } : { passos: indice - anteriores.length }
 }
