@@ -206,6 +206,14 @@ export const useSemConta = (id: string) =>
 export const useInserirSemConta = (id: string) =>
   useMudancaNosJogos((corpo: Esquemas['JogadorSemContaRequisicao']) => chamar(api.POST('/jogos/{id}/sem-conta', { params: { path: { id } }, body: corpo })))
 
+/** Sorteia os times sem gravar: quem confirma manda em useSalvarTimes. */
+export const useSortearTimes = (id: string) =>
+  useMutation({ mutationFn: (quantidade: number) => chamar(api.POST('/jogos/{id}/times/sortear', { params: { path: { id } }, body: { quantidade } })) })
+
+/** Grava os times (a ordem da lista é o número); a lista vazia desfaz. */
+export const useSalvarTimes = (id: string) =>
+  useMudancaNosJogos((corpo: Esquemas['TimesRequisicao']) => chamar(api.PUT('/jogos/{id}/times', { params: { path: { id } }, body: corpo })))
+
 export const useRemoverDoJogo = (id: string) =>
   useMudancaNosJogos((usuarioId: string) => chamar(api.DELETE('/jogos/{id}/jogadores/{usuarioId}', { params: { path: { id, usuarioId } } })))
 

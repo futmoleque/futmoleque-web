@@ -39,6 +39,7 @@ const TELAS: Tela[] = [
   { rota: '/avulsos/novo', titulo: 'Novo avulso', pai: '/', dePassagem: true },
   { rota: '/jogos/:id', titulo: 'Jogo', pai: '/jogos', cheia: true },
   { rota: '/jogos/:id/convidar', titulo: 'Convidar jogadores', pai: '/jogos/:id', cheia: true, dePassagem: true },
+  { rota: '/jogos/:id/times', titulo: 'Separar times', pai: '/jogos/:id', cheia: true, dePassagem: true },
   { rota: '/jogos/:id/avaliar', titulo: 'Avaliação', pai: '/jogos/:id', cheia: true, dePassagem: true },
   { rota: '/jogos/:id/resultados', titulo: 'Resultados', pai: '/jogos/:id', cheia: true, dePassagem: true, fechaNoPai: true },
   { rota: '/jogos/:id/resultados/destaques', titulo: 'Destaques', pai: '/jogos/:id', cheia: true, dePassagem: true, fechaNoPai: true },

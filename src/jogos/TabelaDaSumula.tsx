@@ -2,6 +2,7 @@ import Icone from '../componentes/Icone.tsx'
 import Avatar from './Avatar.tsx'
 import NomeDoJogador from './NomeDoJogador.tsx'
 import { ESTATISTICAS, type LinhaDaSumula } from './sumula.ts'
+import { agruparPorTime } from './times.ts'
 
 type Props = {
   linhas: LinhaDaSumula[]
@@ -11,8 +12,9 @@ type Props = {
   aoCorrigir?: (usuarioId: string) => void
 }
 
-/** Os números de cada jogador na partida. */
+/** Os números de cada jogador na partida, por time quando há times. */
 export default function TabelaDaSumula({ linhas, comAvaliacao = false, aoCorrigir }: Props) {
+  const colunas = ESTATISTICAS.length + (comAvaliacao ? 2 : 1)
   return (
     <table className="tabela-da-sumula">
       <thead>
@@ -30,31 +32,40 @@ export default function TabelaDaSumula({ linhas, comAvaliacao = false, aoCorrigi
           )}
         </tr>
       </thead>
-      <tbody>
-        {linhas.map((linha) => (
-          <tr key={linha.usuarioId}>
-            <th scope="row">
-              {aoCorrigir ? (
-                <button type="button" className="tabela-da-sumula__jogador" aria-label={`Corrigir ${linha.nome}`} onClick={() => aoCorrigir(linha.usuarioId)}>
-                  <Jogador linha={linha} />
-                </button>
-              ) : (
-                <span className="tabela-da-sumula__jogador">
-                  <Jogador linha={linha} />
-                </span>
+      {(agruparPorTime(linhas) ?? [{ titulo: '', itens: linhas }]).map((grupo) => (
+        <tbody key={grupo.titulo}>
+          {grupo.titulo && (
+            <tr>
+              <th colSpan={colunas} scope="rowgroup" className="tabela-da-sumula__time">
+                {grupo.titulo}
+              </th>
+            </tr>
+          )}
+          {grupo.itens.map((linha) => (
+            <tr key={linha.usuarioId}>
+              <th scope="row">
+                {aoCorrigir ? (
+                  <button type="button" className="tabela-da-sumula__jogador" aria-label={`Corrigir ${linha.nome}`} onClick={() => aoCorrigir(linha.usuarioId)}>
+                    <Jogador linha={linha} />
+                  </button>
+                ) : (
+                  <span className="tabela-da-sumula__jogador">
+                    <Jogador linha={linha} />
+                  </span>
+                )}
+              </th>
+              {ESTATISTICAS.map((coluna) => (
+                <td key={coluna.chave}>{linha[coluna.chave]}</td>
+              ))}
+              {comAvaliacao && (
+                <td>
+                  <Avaliou linha={linha} />
+                </td>
               )}
-            </th>
-            {ESTATISTICAS.map((coluna) => (
-              <td key={coluna.chave}>{linha[coluna.chave]}</td>
-            ))}
-            {comAvaliacao && (
-              <td>
-                <Avaliou linha={linha} />
-              </td>
-            )}
-          </tr>
-        ))}
-      </tbody>
+            </tr>
+          ))}
+        </tbody>
+      ))}
     </table>
   )
 }

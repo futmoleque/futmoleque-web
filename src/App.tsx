@@ -21,6 +21,7 @@ import PaginaDoMensal from './paginas/PaginaDoMensal.tsx'
 import { ConviteDoMensal, DetalhesDoMensal, EditarMensal, NovoMensal } from './paginas/PassosDoMensal.tsx'
 import PaginaDosMensalistas from './paginas/PaginaDosMensalistas.tsx'
 import PaginaDoJogo from './paginas/PaginaDoJogo.tsx'
+import TimesDoJogo from './paginas/TimesDoJogo.tsx'
 import Perfil from './paginas/Perfil.tsx'
 import RankingDoMensal from './paginas/RankingDoMensal.tsx'
 import RecuperarSenha from './paginas/RecuperarSenha.tsx'
@@ -64,6 +65,7 @@ export default function App() {
             <Route path="jogos/:id/resultados" element={<AberturaDosResultados />} />
             <Route path="jogos/:id/resultados/destaques" element={<DestaquesDaPartida />} />
             <Route path="jogos/:id/resultados/ranking" element={<ResultadoCompleto />} />
+            <Route path="jogos/:id/times" element={<TimesDoJogo />} />
             <Route path="convite/:codigo" element={<Convite />} />
             <Route path="cadastro/dados" element={<CadastroDados />} />
             <Route path="cadastro/pe" element={<CadastroPe />} />

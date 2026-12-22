@@ -60,8 +60,8 @@ export function BotaoCompartilhar({ divulgacao, link, className, rotulo = 'Compa
   )
 }
 
-/** "Compartilhar lista de jogadores": o texto da lista, pelo menu do aparelho ou copiado. */
-export function BotaoCompartilharLista({ titulo, lista }: { titulo: string; lista: string }) {
+/** Compartilha um texto (a lista de jogadores ou os times), pelo menu do aparelho ou copiado. */
+export function BotaoCompartilharLista({ titulo, lista, children }: { titulo: string; lista: string; children: ReactNode }) {
   const notificar = useNotificar()
 
   async function compartilhar() {
@@ -76,7 +76,7 @@ export function BotaoCompartilharLista({ titulo, lista }: { titulo: string; list
 
   return (
     <button type="button" className="botao botao--grande botao--contorno-dourado" onClick={compartilhar}>
-      Compartilhar lista de jogadores
+      {children}
     </button>
   )
 }
