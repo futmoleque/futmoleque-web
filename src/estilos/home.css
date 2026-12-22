@@ -301,6 +301,7 @@
 
 .itens-da-secao {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.5rem;
   max-height: clamp(5rem, 22vh, 12rem);
   margin: 0;
@@ -313,6 +314,7 @@
   display: grid;
   gap: 0.125rem;
   padding: 0.625rem 0.75rem;
+  overflow-wrap: anywhere;
   color: var(--texto);
   background: var(--superficie-baixa);
   border: 1px solid var(--borda);

@@ -831,6 +831,25 @@
     flex: 1 0 auto;
   }
 
+  /* As cinco listas do ranking não cabem numa linha: quebram em duas. */
+  .ranking-da-partida .abas-da-pagina {
+    flex-wrap: wrap;
+    border-radius: var(--raio);
+  }
+
+  /* Sem largura para os rótulos ao lado da nota, as estatísticas descem. */
+  .meu-resultado__corpo {
+    flex-wrap: wrap;
+  }
+
+  .meu-resultado__estatisticas {
+    flex-basis: 12.5rem;
+  }
+
+  .numeros-da-partida__lista {
+    grid-template-columns: repeat(auto-fit, minmax(6.75rem, 1fr));
+  }
+
   .avaliacao-do-jogo__corpo,
   .resultados-do-jogo__corpo {
     grid-template-columns: minmax(0, 1fr);
@@ -894,5 +913,17 @@
 
   .topo-do-jogo .abas-da-pagina__contagem {
     display: none;
+  }
+}
+
+/* 360 px ou menos: as abas ainda mais compactas, para nenhuma ficar cortada. */
+@media (max-width: 23rem) {
+  .topo-do-jogo .abas-da-pagina {
+    gap: 0.125rem;
+  }
+
+  .topo-do-jogo .abas-da-pagina__aba {
+    padding-inline: 0.2rem;
+    font-size: 0.625rem;
   }
 }
