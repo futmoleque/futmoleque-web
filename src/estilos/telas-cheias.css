@@ -642,7 +642,7 @@ a.capa__etiqueta::after {
   overflow: hidden;
   font-family: var(--fonte-titulo);
   /* O nome comprido diminui até caber. */
-  font-size: min(9.5cqw, calc(150cqw / var(--letras, 1)));
+  font-size: min(9.5cqw, calc(120cqw / var(--letras, 1)));
   font-weight: 800;
   text-overflow: ellipsis;
   white-space: nowrap;
