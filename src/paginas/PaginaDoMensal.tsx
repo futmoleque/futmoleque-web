@@ -1,4 +1,6 @@
+import type { ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
+import CartinhaDoJogador from '../cartinha/CartinhaDoJogador.tsx'
 import Icone from '../componentes/Icone.tsx'
 import { useAgora } from '../componentes/useAgora.ts'
 import { useProximosJogos, type JogoResumo, type Mensal } from '../jogos/api.ts'
@@ -15,10 +17,11 @@ import MinhaPresenca from '../jogos/MinhaPresenca.tsx'
 import type { Momento } from '../jogos/momento.ts'
 import ResumoDoRanking from '../jogos/ResumoDoRanking.tsx'
 import SolicitacoesPendentes from '../jogos/SolicitacoesPendentes.tsx'
-import { SuaCartaNoMensal } from '../jogos/SuaCarta.tsx'
+import { SeusNumerosNoMensal } from '../jogos/SuaCarta.tsx'
 import { useMomentoDoJogo } from '../jogos/useMomentoDoJogo.ts'
+import { usePerfilLogado } from '../sessao/sessao.ts'
 
-/** /mensais/:id: a capa, o jogo da vez em cartão, o ranking do ano, os mensalistas, os últimos jogos e, no fim, a minha carta. */
+/** /mensais/:id: a capa, o jogo da vez ao lado da minha cartinha, os meus números, o ranking do ano, os mensalistas e os últimos jogos. */
 export default function PaginaDoMensal() {
   const { id = '' } = useParams()
   return <ComMensal id={id}>{(mensal) => <ConteudoDoMensal mensal={mensal} />}</ComMensal>
@@ -47,9 +50,11 @@ function ConteudoDoMensal({ mensal }: { mensal: Mensal }) {
         {daVez ? (
           <JogoDaVez jogo={daVez} mensal={mensal} />
         ) : (
-          <section className="bloco" aria-label="Próximo jogo">
+          <section className="bloco jogo-da-vez" aria-label="Próximo jogo">
             <h2 className="titulo-do-bloco">Próximo jogo</h2>
-            <p className="estado-da-lista">Nenhum jogo agendado nas próximas semanas.</p>
+            <JogoComCartinha mensalId={mensal.id}>
+              <p className="jogo-da-vez__sem-jogo">Nenhum jogo agendado nas próximas semanas.</p>
+            </JogoComCartinha>
           </section>
         )}
 
@@ -83,8 +88,6 @@ function ConteudoDoMensal({ mensal }: { mensal: Mensal }) {
             ))}
           </dl>
         </section>
-
-        <SuaCartaNoMensal mensalId={mensal.id} />
       </div>
     </article>
   )
@@ -116,6 +119,19 @@ function tituloDoJogo(momento: Momento) {
   return momento.tipo === 'aoVivo' ? 'Jogo em andamento' : 'Última partida'
 }
 
+/** O jogo e a minha cartinha na mesma linha, do mesmo tamanho; embaixo, os meus números no mensal. */
+function JogoComCartinha({ mensalId, children }: { mensalId: string; children: ReactNode }) {
+  return (
+    <>
+      <div className="jogo-da-vez__cartoes">
+        {children}
+        <CartinhaDoJogador perfil={usePerfilLogado()} />
+      </div>
+      <SeusNumerosNoMensal mensalId={mensalId} />
+    </>
+  )
+}
+
 /** O cartão do jogo da vez; antes do início, com a minha presença e compartilhar. */
 function JogoDaVez({ jogo, mensal }: { jogo: JogoResumo; mensal: Mensal }) {
   const momento = useMomentoDoJogo(jogo)
@@ -125,7 +141,9 @@ function JogoDaVez({ jogo, mensal }: { jogo: JogoResumo; mensal: Mensal }) {
       <h2 id="titulo-do-jogo-da-vez" className="titulo-do-bloco">
         {tituloDoJogo(momento)} <small>· {confirmados === 1 ? '1 confirmado' : `${confirmados} confirmados`}</small>
       </h2>
-      <CartaoDoJogo jogo={jogo} />
+      <JogoComCartinha mensalId={mensal.id}>
+        <CartaoDoJogo jogo={jogo} />
+      </JogoComCartinha>
       {antesDoJogo(momento) && (
         <div className="jogo-da-vez__acoes">
           <MinhaPresenca jogo={jogo} />

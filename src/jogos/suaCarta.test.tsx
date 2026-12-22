@@ -22,10 +22,10 @@ const pediu = (pedidos: Request[], fim: string) => pedidos.some(({ url }) => url
 
 const avulsoSolto = { mensalId: null, nomeDoMensal: null, tipo: 'avulso', minhaPresenca: { resposta: 'vou', posicaoNaEspera: null } }
 
-describe('sua carta no fim da página', () => {
+describe('sua carta no mensal e no jogo', () => {
   beforeEach(() => congelarRelogio())
 
-  it('no mensal: a carta, os 7 atributos e a soma só dele', async () => {
+  it('no mensal: a carta ao lado do jogo e a soma só dele, sem repetir os atributos', async () => {
     const { data: _data, horarioInicio: _horario, ...dados } = dadosDoJogo
     const pedidos = abrirCom(`/mensais/${mensalId}`, {
       [`GET /mensais/${mensalId}`]: {
@@ -34,26 +34,31 @@ describe('sua carta no fim da página', () => {
       },
     })
 
-    expect(await screen.findByRole('heading', { name: 'Sua carta · neste mensal, 3 jogos' })).toBeDefined()
-    const secao = within(screen.getByRole('region', { name: /^Sua carta/ }))
-    expect(secao.getByRole('figure')).toBeDefined()
-    expect(within(secao.getByRole('list', { name: 'Atributos' })).getAllByRole('listitem')).toHaveLength(7)
+    expect(await screen.findByRole('heading', { name: 'Seus números · neste mensal, 3 jogos' })).toBeDefined()
+    const secao = within(screen.getByRole('region', { name: /^(Próximo jogo|Última partida|Jogo em andamento)/ }))
+    const cartinha = secao.getByRole('figure')
+    expect(secao.getByRole('article').nextElementSibling).toBe(cartinha)
+    expect(screen.queryByRole('list', { name: 'Atributos' })).toBeNull()
     expect(numerosDe('Seus números neste mensal, 3 jogos')).toEqual(['Gols5', 'Assist.2', 'Def.0', 'Des.9'])
     expect(pediu(pedidos, `/meus-totais?mensalId=${mensalId}`)).toBe(true)
   })
 
-  it.each(['mensal', 'avulso'])('no jogo %s de um mensal: a soma do mensal', async (tipo) => {
+  it.each(['mensal', 'avulso'])('no jogo %s de um mensal: sem a carta, que fica na página do mensal', async (tipo) => {
     const pedidos = abrirJogo({ tipo })
 
-    expect(await screen.findByRole('heading', { name: 'Sua carta · neste mensal, 3 jogos' })).toBeDefined()
-    expect(pediu(pedidos, `/meus-totais?mensalId=${mensalId}`)).toBe(true)
+    await screen.findByRole('region', { name: 'Detalhes do jogo' })
+    expect(screen.queryByRole('region', { name: /^Sua carta/ })).toBeNull()
+    expect(pediu(pedidos, '/estatisticas')).toBe(false)
   })
 
-  it('no avulso solto: só os meus números daquele jogo', async () => {
+  it('no avulso solto: a carta no alto, com os meus números só daquele jogo', async () => {
     const pedidos = abrirJogo(avulsoSolto, [linha('u2', 8), linha(perfilCompleto.id, 2)])
 
     expect(await screen.findByRole('heading', { name: 'Sua carta · neste jogo' })).toBeDefined()
     expect(await screen.findByText('2', { selector: 'dd' })).toBeDefined()
+    const carta = screen.getByRole('region', { name: /^Sua carta/ })
+    expect(carta.compareDocumentPosition(screen.getByRole('region', { name: 'Momento do jogo' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(screen.queryByRole('list', { name: 'Atributos' })).toBeNull()
     expect(numerosDe('Seus números neste jogo')).toEqual(['Gols2', 'Assist.1', 'Def.0', 'Des.4'])
     expect(pedidos.some(({ url }) => url.includes('meus-totais'))).toBe(false)
   })
