@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import type { Perfil } from '../api/cliente.ts'
 import Icone, { type NomeDoIcone } from '../componentes/Icone.tsx'
 import { useAgora } from '../componentes/useAgora.ts'
-import { useMensais, useProximosJogos, type JogoResumo, type MensalResumo } from '../jogos/api.ts'
+import { useAvulsosAnteriores, useMensais, useProximosJogos, type JogoResumo, type MensalResumo } from '../jogos/api.ts'
 import BuscaDePeladas from '../jogos/BuscaDePeladas.tsx'
 import { jogoDaVez, porUrgencia } from '../jogos/falaDoCartao.ts'
 import CartaoDoJogo, { CartaoDaPelada } from '../jogos/CartaoDoJogo.tsx'
@@ -13,15 +13,19 @@ import PainelDoJogador from '../jogos/PainelDoJogador.tsx'
 import SolicitacoesPendentes from '../jogos/SolicitacoesPendentes.tsx'
 import AbasDosJogos from '../layout/AbasDosJogos.tsx'
 
+/** Quantos avulsos já jogados entram na home, depois dos próximos. */
+const ULTIMOS_AVULSOS = 5
+
 type Consulta = { isPending: boolean; isError: boolean; refetch: () => unknown }
 
 /**
  * Home de quem está logado: o painel do jogador (no PC, à esquerda), as abas, a busca com as solicitações pendentes
- * e os cartões dos Mensais e dos Avulsos, cada um com o botão da ação da vez.
+ * e os cartões dos Mensais e dos Avulsos (os próximos e os últimos jogados), cada um com o botão da ação da vez.
  */
 export default function InicioDoJogador({ perfil }: { perfil: Perfil }) {
   const mensais = useMensais()
   const proximos = useProximosJogos()
+  const jaJogados = useAvulsosAnteriores().data?.jogos ?? []
   const agora = useAgora()
   const jogos = porUrgencia(proximos.data ?? [], agora)
   const meusMensais = mensais.data ?? []
@@ -30,7 +34,10 @@ export default function InicioDoJogador({ perfil }: { perfil: Perfil }) {
   const lugar = (jogo?: JogoResumo) => (jogo ? naOrdem.indexOf(jogo) : naOrdem.length)
   const souMensalista = (jogo: JogoResumo) => meusMensais.some((mensal) => mensal.id === jogo.mensalId)
   // Convidado num jogo de mensal que não é meu: aparece como avulso.
-  const avulsos = jogos.filter((jogo) => jogo.tipo === 'avulso' || !souMensalista(jogo))
+  const proximosAvulsos = jogos.filter((jogo) => jogo.tipo === 'avulso' || !souMensalista(jogo))
+  // O que acabou de terminar ainda vem entre os próximos: não repete.
+  const ultimosAvulsos = jaJogados.map(({ jogo }) => jogo).filter(({ id }) => !jogos.some((jogo) => jogo.id === id)).slice(0, ULTIMOS_AVULSOS)
+  const avulsos = [...proximosAvulsos, ...ultimosAvulsos]
 
   return (
     <section className="home">
@@ -65,6 +72,7 @@ export default function InicioDoJogador({ perfil }: { perfil: Perfil }) {
             vazia={!avulsos.length}
             marca="campo"
             ajuda="Um jogo numa data só: crie o seu no botão acima ou ache uma pelada pela busca."
+            verTodos
           >
             {avulsos.map((jogo) => (
               <CartaoDoJogo key={jogo.id} jogo={jogo} etiqueta={etiquetaDoAvulso(jogo)} />
@@ -85,11 +93,13 @@ type PropsDaSecao = {
   vazia: boolean
   marca: NomeDoIcone
   ajuda: string
+  /** Embaixo, o caminho para todos os jogos, com os anteriores. */
+  verTodos?: boolean
   children: ReactNode
 }
 
 /** Título com o botão de criar e a fila de cartões: de lado no celular, em grade no PC. */
-function Secao({ titulo, novo, consulta, vazia, marca, ajuda, children }: PropsDaSecao) {
+function Secao({ titulo, novo, consulta, vazia, marca, ajuda, verTodos = false, children }: PropsDaSecao) {
   const idDoTitulo = `titulo-${titulo.toLowerCase()}`
   return (
     <section className="secao-de-cartoes" aria-labelledby={idDoTitulo}>
@@ -103,6 +113,12 @@ function Secao({ titulo, novo, consulta, vazia, marca, ajuda, children }: PropsD
       <EstadoDaLista consulta={consulta} vazia={vazia} marca={marca} ajuda={ajuda} compacta>
         <div className="fila-de-cartoes">{children}</div>
       </EstadoDaLista>
+      {verTodos && (
+        <Link to="/jogos" className="link-da-tela">
+          Ver todos os jogos
+          <Icone nome="avancar" />
+        </Link>
+      )}
     </section>
   )
 }

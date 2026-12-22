@@ -525,13 +525,99 @@
   gap: var(--espaco-2);
 }
 
-.pagina-de-jogos .secao-da-home {
-  flex: 1;
+.pagina-de-jogos .secao-da-home h2 {
+  font-size: 1.125rem;
+  text-transform: none;
+}
+
+/* Jogos anteriores: nome e data, os meus números e os caminhos para as estatísticas e o resultado. */
+.lista-de-anteriores {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jogo-anterior {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 20rem) 17rem;
+  align-items: center;
+  gap: 0.75rem var(--espaco-3);
+  padding: 0.75rem 0.875rem;
+  background: var(--superficie-baixa);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+}
+
+.jogo-anterior__nome {
+  display: grid;
+  min-width: 0;
+}
+
+.jogo-anterior__nome strong {
+  overflow-wrap: anywhere;
+  color: var(--branco);
+}
+
+.jogo-anterior__nome span {
+  font-size: 0.8125rem;
+  color: var(--texto-suave);
+}
+
+.jogo-anterior__numeros {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 0;
+  text-align: center;
+}
+
+.jogo-anterior__numeros dt {
+  font-size: 0.75rem;
+  color: var(--texto-suave);
+}
+
+.jogo-anterior__numeros abbr {
+  text-decoration: none;
+}
+
+.jogo-anterior__numeros dd {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--branco);
+}
+
+.jogo-anterior__nota dd {
+  color: var(--dourado);
+}
+
+.jogo-anterior__acoes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+.jogo-anterior__acoes .botao {
+  padding-inline: 0.5rem;
+}
+
+.jogo-anterior__acoes .selo {
+  justify-self: center;
+  text-align: center;
+}
+
+@media (max-width: 64rem) {
+  .jogo-anterior {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* Área de toque de 44 px, também nos botões pequenos. */
 .painel-jogador__perfil,
-.pagina-de-jogos .botao--pequeno {
+.pagina-de-jogos .botao {
   min-height: 2.75rem;
 }
 

@@ -416,6 +416,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/jogos/anteriores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Os jogos terminados em que eu estava confirmado, do mais recente ao mais antigo, 20 por página, com os meus números e a minha nota. */
+        get: operations["ListarJogosAnteriores"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/jogos/minha-carta": {
         parameters: {
             query?: never;
@@ -1286,6 +1303,12 @@ export interface components {
             nome: string;
             posicao: null | components["schemas"]["Posicao"];
         };
+        JogoAnterior: {
+            jogo: components["schemas"]["JogoResumo"];
+            minhasEstatisticas: components["schemas"]["Estatisticas"];
+            /** Format: double */
+            minhaNota: null | number | string;
+        };
         JogoRequisicao: {
             jogo: components["schemas"]["DadosDoJogo"];
         };
@@ -1467,6 +1490,10 @@ export interface components {
         };
         /** @enum {unknown} */
         OrigemNoJogo: "organizador" | "mensalista" | "convidado";
+        PaginaDeJogosAnteriores: {
+            jogos: components["schemas"]["JogoAnterior"][];
+            temMais: boolean;
+        };
         /** @enum {unknown} */
         PapelNoMensal: "organizador" | "mensalista" | "administrador";
         ParticipanteDaAvaliacao: {
@@ -2759,6 +2786,47 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JogoResumo"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListarJogosAnteriores: {
+        parameters: {
+            query?: {
+                soAvulsos?: boolean;
+                pagina?: number | string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginaDeJogosAnteriores"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
                 };
             };
             /** @description Unauthorized */
