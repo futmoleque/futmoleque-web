@@ -1,5 +1,6 @@
 /** Ícones de linha (24x24, traço da cor do texto). Decorativos: quem usa põe o nome no botão ou link. */
 const desenhos = {
+  voltar: <path d="m15 5-7 7 7 7" />,
   inicio: <path d="M3 11 12 4l9 7v9h-6v-6H9v6H3v-9Z" />,
   explorar: (
     <>

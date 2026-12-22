@@ -50,6 +50,8 @@
   --verde-borda: rgb(134 239 172 / 0.45);
   --verde-texto: #86efac;
   --verde-claro: #86efac;
+  /* Chave ligada: o verde do seletor do modelo. */
+  --verde-chave: #34c759;
   --ambar-fundo: rgb(251 191 36 / 0.12);
   --ambar-borda: rgb(252 211 77 / 0.45);
   --ambar-texto: #fcd34d;

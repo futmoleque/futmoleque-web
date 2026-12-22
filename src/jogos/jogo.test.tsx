@@ -43,6 +43,7 @@ const abrirJogo = (corpo: object, extras = {}, aba = '') => {
 }
 
 const lista = (nome: string) => screen.getByRole('region', { name: nome })
+const minhaChave = () => screen.getByRole('switch', { name: 'Vou jogar' })
 const chave = (nome: string) => screen.getByRole('switch', { name: `Presença de ${nome}` })
 const pedidoPara = (pedidos: Request[], metodo: string, fim: string) => pedidos.find((pedido) => pedido.method === metodo && new URL(pedido.url).pathname.endsWith(fim))
 /** Espera o botão aparecer e devolve o nome dele, para o clicar(). */
@@ -78,7 +79,7 @@ describe('página do jogo', () => {
     expect(screen.queryByRole('switch')).toBeNull()
     expect(screen.queryByRole('button', { name: /Mais ações/ })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Convidar' })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Vou' })).toBeNull()
+    expect(screen.queryByRole('switch', { name: 'Vou jogar' })).toBeNull()
   })
 
   it('abas pelo teclado (setas, Home e End) e a aba vinda da URL', async () => {
@@ -101,45 +102,46 @@ describe('página do jogo', () => {
     expect(screen.getByRole('tab', { name: 'Info' }).tabIndex).toBe(-1)
   })
 
-  it('sem resposta: Vou e Não vou; Vou manda a resposta para a API', async () => {
+  it('sem resposta: chave desligada; ligar manda Vou para a API', async () => {
     const pedidos = abrirJogo(jogo, { [`PUT ${rotaDoJogo}/presenca`]: { status: 200, corpo: jogo } })
 
-    expect(await screen.findByRole('button', { name: 'Não vou' })).toBeDefined()
-    fireEvent.click(screen.getByRole('button', { name: 'Vou' }))
+    expect(await screen.findByRole('button', { name: 'Avisar que não vou' })).toBeDefined()
+    expect(minhaChave().getAttribute('aria-checked')).toBe('false')
+    fireEvent.click(minhaChave())
 
     await waitFor(() => expect(pedidoPara(pedidos, 'PUT', '/presenca')).toBeDefined())
     expect(new URL(pedidoPara(pedidos, 'PUT', '/presenca')!.url).pathname).toBe(`${rotaDoJogo}/presenca`)
     expect(await pedidoPara(pedidos, 'PUT', '/presenca')!.json()).toEqual({ resposta: 'vou' })
   })
 
-  it('minha presença mostra o estado com uma ação só, nunca a do estado atual', async () => {
+  it('dentro do jogo a chave fica ligada, sem botões; desligar manda Não vou', async () => {
     const pedidos = abrirJogo({ ...jogo, minhaPresenca: { resposta: 'vou', posicaoNaEspera: null } }, { [`PUT ${rotaDoJogo}/presenca`]: { status: 200, corpo: jogo } })
 
     expect(await screen.findByText('Você está dentro')).toBeDefined()
-    expect(screen.queryByRole('button', { name: 'Vou' })).toBeNull()
-    clicar('Não vou mais')
+    expect(minhaChave().getAttribute('aria-checked')).toBe('true')
+    expect(screen.queryByRole('button', { name: /vou/i })).toBeNull()
+    fireEvent.click(minhaChave())
     await waitFor(() => expect(pedidoPara(pedidos, 'PUT', '/presenca')).toBeDefined())
     expect(await pedidoPara(pedidos, 'PUT', '/presenca')!.json()).toEqual({ resposta: 'naoVou' })
   })
 
-  it('fora do jogo mostra "Você não vai" e só o Vou', async () => {
+  it('fora do jogo mostra "Você não vai" e a chave desligada', async () => {
     abrirJogo({ ...jogo, minhaPresenca: { resposta: 'naoVou', posicaoNaEspera: null } })
     expect(await screen.findByText('Você não vai')).toBeDefined()
-    expect(screen.getByRole('button', { name: 'Vou' })).toBeDefined()
-    expect(screen.queryByRole('button', { name: /Não vou/ })).toBeNull()
+    expect(minhaChave().getAttribute('aria-checked')).toBe('false')
+    expect(screen.queryByRole('button', { name: /não vou/i })).toBeNull()
   })
 
-  it('na espera mostra a posição e "Não vou mais"', async () => {
+  it('na espera mostra a posição e a chave ligada', async () => {
     abrirJogo({ ...jogo, minhaPresenca: { resposta: 'vou', posicaoNaEspera: 2 } })
     expect(await screen.findByText('Você está na espera (2º)')).toBeDefined()
-    expect(screen.getByRole('button', { name: 'Não vou mais' })).toBeDefined()
-    expect(screen.queryByRole('button', { name: 'Vou' })).toBeNull()
+    expect(minhaChave().getAttribute('aria-checked')).toBe('true')
   })
 
   it('com o jogo já começado (409), mostra a mensagem da API', async () => {
     abrirJogo(jogo, { [`PUT ${rotaDoJogo}/presenca`]: { status: 409, corpo: { title: 'Conflict', detail: 'O jogo já começou.' } } })
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Não vou' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Avisar que não vou' }))
 
     expect((await screen.findByRole('alert')).textContent).toContain('O jogo já começou.')
   })
@@ -292,7 +294,7 @@ describe('página do jogo', () => {
     abrirJogo(jogo)
 
     expect(await screen.findByText('Começa em 2 h 10 min')).toBeDefined()
-    expect(screen.getByRole('button', { name: 'Vou' })).toBeDefined()
+    expect(minhaChave()).toBeDefined()
   })
 
   it('em andamento: AO VIVO sem a minha presença; o admin ainda ajusta a lista', async () => {
@@ -304,7 +306,7 @@ describe('página do jogo', () => {
     expect(relogio.textContent).toContain('95:30')
     expect(relogio.textContent).toContain('faltam 25 min · fim às 11:00')
     expect(screen.getByRole('progressbar', { name: 'Andamento do jogo' })).toBeDefined()
-    expect(screen.queryByRole('button', { name: 'Vou' })).toBeNull()
+    expect(screen.queryByRole('switch', { name: 'Vou jogar' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Cancelar jogo' })).toBeNull()
 
     fireEvent.click(screen.getByRole('tab', { name: /Jogadores/ }))
@@ -319,7 +321,7 @@ describe('página do jogo', () => {
 
     expect(await screen.findByText('Encerrado')).toBeDefined()
     expect(screen.getByText('Terminou às 11:00')).toBeDefined()
-    expect(screen.queryByRole('button', { name: 'Vou' })).toBeNull()
+    expect(screen.queryByRole('switch', { name: 'Vou jogar' })).toBeNull()
     fireEvent.click(screen.getByRole('tab', { name: /Jogadores/ }))
     expect(screen.queryByRole('switch')).toBeNull()
     expect(screen.queryByRole('button', { name: 'Convidar' })).toBeNull()

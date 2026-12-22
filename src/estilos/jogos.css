@@ -173,23 +173,6 @@
   list-style: none;
 }
 
-/* Presença direto no cartão */
-.presenca-rapida {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.375rem;
-}
-
-/* O estado em maiúsculas pequenas, na cor do estado (verde dentro, âmbar na espera, azul sem resposta). */
-.presenca-rapida__estado {
-  flex-basis: 100%;
-  font-family: var(--fonte-titulo);
-  font-size: 0.75rem;
-  font-weight: 900;
-  text-transform: uppercase;
-}
-
 /* ---------- Página do mensal ---------- */
 .pagina-do-mensal {
   flex: 1 1 0;
