@@ -1,22 +1,6 @@
 import { useParams } from 'react-router'
 import TelaCheia from '../componentes/TelaCheia.tsx'
-import AvaliacaoDoJogo from '../jogos/AvaliacaoDoJogo.tsx'
-import ComJogo from '../jogos/ComJogo.tsx'
 import ResultadosDoJogo from '../jogos/ResultadosDoJogo.tsx'
-
-/** /jogos/:id/avaliar */
-export function AvaliarOJogo() {
-  const { id = '' } = useParams()
-  return (
-    <ComJogo id={id}>
-      {(jogo) => (
-        <TelaCheia titulo="Avaliação" larga>
-          <AvaliacaoDoJogo jogo={jogo} />
-        </TelaCheia>
-      )}
-    </ComJogo>
-  )
-}
 
 /** /jogos/:id/resultados */
 export function ResultadosDaPartida() {

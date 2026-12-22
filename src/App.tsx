@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router'
 import Layout from './layout/Layout.tsx'
+import AvaliarJogo from './paginas/AvaliarJogo.tsx'
 import Cadastro from './paginas/Cadastro.tsx'
 import Notificacoes from './componentes/Notificacoes.tsx'
 import CadastroAtributos from './paginas/CadastroAtributos.tsx'
@@ -20,7 +21,7 @@ import PaginaDoMensal from './paginas/PaginaDoMensal.tsx'
 import { ConviteDoMensal, DetalhesDoMensal, EditarMensal, NovoMensal } from './paginas/PassosDoMensal.tsx'
 import PaginaDosMensalistas from './paginas/PaginaDosMensalistas.tsx'
 import PaginaDoJogo from './paginas/PaginaDoJogo.tsx'
-import { AvaliarOJogo, ResultadosDaPartida } from './paginas/TelasDoJogo.tsx'
+import { ResultadosDaPartida } from './paginas/TelasDoJogo.tsx'
 import Perfil from './paginas/Perfil.tsx'
 import RecuperarSenha from './paginas/RecuperarSenha.tsx'
 import RedefinirSenha from './paginas/RedefinirSenha.tsx'
@@ -57,7 +58,7 @@ export default function App() {
             <Route path="jogos/:id/convite" element={<ConviteDoAvulso />} />
             <Route path="jogos/:id" element={<PaginaDoJogo />} />
             <Route path="jogos/:id/convidar" element={<ConvidarParaOJogo />} />
-            <Route path="jogos/:id/avaliar" element={<AvaliarOJogo />} />
+            <Route path="jogos/:id/avaliar" element={<AvaliarJogo />} />
             <Route path="jogos/:id/resultados" element={<ResultadosDaPartida />} />
             <Route path="convite/:codigo" element={<Convite />} />
             <Route path="cadastro/dados" element={<CadastroDados />} />

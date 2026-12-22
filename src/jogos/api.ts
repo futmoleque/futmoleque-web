@@ -301,9 +301,16 @@ export const useAvaliacoesDoOrganizador = (id: string) =>
 export const useResultado = (id: string) =>
   useQuery({ queryKey: chaves.resultado(id), queryFn: () => chamar(api.GET('/jogos/{id}/resultado', { params: { path: { id } } })) })
 
-/** Minhas estatísticas e as notas que dei (pode reenviar até fechar). Atualiza a home ("Avaliação enviada") e o jogo. */
+/**
+ * Minhas estatísticas, as notas que dei e a experiência (pode reenviar até fechar). Busca tudo de novo também no erro:
+ * a avaliação pode ter fechado, ou alguém pode ter saído dela com "Não fui".
+ */
 export const useEnviarAvaliacao = (id: string) =>
-  useMudancaNosJogos((corpo: CorpoDaAvaliacao) => chamar(api.PUT('/jogos/{id}/avaliacao', { params: { path: { id } }, body: corpo })))
+  useMudancaConcorrente((corpo: CorpoDaAvaliacao) => chamar(api.PUT('/jogos/{id}/avaliacao', { params: { path: { id } }, body: corpo })))
+
+/** Não fui ao jogo: saio dos participantes, e as minhas notas e estatísticas são apagadas. Sem volta. */
+export const useNaoFui = (id: string) =>
+  useMudancaConcorrente(() => chamar(api.POST('/jogos/{id}/avaliacao/nao-fui', { params: { path: { id } } })))
 
 /** Encerrar a avaliação antes das 24 h (só admin, com ela aberta). */
 export const useEncerrarAvaliacao = (id: string) =>

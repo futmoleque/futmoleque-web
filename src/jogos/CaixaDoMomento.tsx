@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import Folha from '../componentes/Folha.tsx'
 import Icone from '../componentes/Icone.tsx'
-import type { Jogo } from './api.ts'
+import { useAvaliacao, type Jogo } from './api.ts'
 import { partesDe } from './formato.ts'
 import { contagem, tempoQueFalta, type Momento } from './momento.ts'
 import { RelogioDoJogo } from './RelogioDoJogo.tsx'
@@ -52,6 +52,12 @@ function Agora({ jogo, momento, verEstatisticas }: Props) {
         </Link>
       )
     case 'aguardando':
+      return (
+        <>
+          <Contagem>{contagem(momento.falta)} para publicação do ranking...</Contagem>
+          <ReverAvaliacao jogoId={jogo.id} />
+        </>
+      )
     case 'encerrada':
       return <Contagem>{contagem(momento.falta)} para publicação do ranking...</Contagem>
     case 'publicado':
@@ -66,6 +72,17 @@ function Agora({ jogo, momento, verEstatisticas }: Props) {
 }
 
 const Contagem = ({ children }: { children: ReactNode }) => <p className="momento__contagem">{children}</p>
+
+/** Quem já avaliou pode mudar até a avaliação fechar. */
+function ReverAvaliacao({ jogoId }: { jogoId: string }) {
+  if (!useAvaliacao(jogoId).data?.souParticipante) return null
+  return (
+    <Link to={`/jogos/${jogoId}/avaliar`} className="link-da-tela">
+      Rever minha avaliação
+      <Icone nome="avancar" />
+    </Link>
+  )
+}
 
 function AoVivo({ jogo }: { jogo: Jogo }) {
   return <RelogioDoJogo estado={useRelogioDoJogo(jogo)} fimAs={partesDe(jogo.fim).hora} />

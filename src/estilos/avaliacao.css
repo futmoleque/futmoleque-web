@@ -1,5 +1,4 @@
-/* ---------- Abas Avaliação e Resultados da página do jogo (pós-jogo) ---------- */
-.avaliacao-do-jogo,
+/* ---------- Resultados da partida ---------- */
 .resultados-do-jogo {
   display: flex;
   flex: 1;
@@ -8,123 +7,15 @@
   min-height: 0;
 }
 
-.avaliacao-do-jogo h2,
 .resultados-do-jogo h2 {
   margin: 0;
   font-size: clamp(1rem, 2.6vh, 1.25rem);
 }
 
-/* Faixa do topo: fase e prazo à esquerda, o cadeado do sigilo à direita. */
-.faixa-da-avaliacao {
-  display: flex;
-  flex: none;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--espaco-2) var(--espaco-4);
-  padding: clamp(0.5rem, 1.4vh, 0.75rem) var(--espaco-3);
-  background:
-    linear-gradient(90deg, rgb(216 178 92 / 0.14), transparent 60%),
-    var(--cartao);
-  border: 1px solid var(--moldura-dourada);
-  border-radius: var(--raio);
-}
-
-.faixa-da-avaliacao__fase {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--espaco-2) var(--espaco-3);
-}
-
-.faixa-da-avaliacao p {
-  margin: 0;
-}
-
-.faixa-da-avaliacao__prazo {
-  color: var(--texto);
-}
-
-.faixa-da-avaliacao__prazo strong {
-  font-family: var(--fonte-titulo);
-  font-weight: 900;
-  font-variant-numeric: tabular-nums;
-  color: var(--dourado-claro);
-}
-
-.faixa-da-avaliacao__prazo span {
-  margin-left: 0.375rem;
-  font-size: 0.8125rem;
-  white-space: nowrap;
-  color: var(--texto-suave);
-}
-
-.faixa-da-avaliacao__sigilo {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.875rem;
-  font-weight: 700;
-  color: var(--branco);
-}
-
-.faixa-da-avaliacao__sigilo .icone {
-  flex: none;
-  width: 1.25rem;
-  height: 1.25rem;
-  fill: none;
-  stroke: var(--dourado);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-/* Corpo da avaliação no PC: minhas estatísticas (e o painel do admin) à esquerda; as estrelas à direita, rolando por dentro. */
-.avaliacao-do-jogo__corpo {
-  display: grid;
-  flex: 1;
-  grid-template-columns: minmax(17rem, 24rem) minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: clamp(0.5rem, 1.6vh, 1rem);
-  min-height: 0;
-}
-
-.formulario-da-avaliacao {
-  display: contents;
-}
-
-.minhas-estatisticas {
-  grid-column: 1;
-  grid-row: 1;
-}
-
-/* Admin que jogou, no PC largo: o andamento ganha a própria coluna à direita, com a altura toda. */
-@media (min-width: 75.01rem) {
-  .avaliacao-do-jogo__corpo--admin:has(.formulario-da-avaliacao) {
-    grid-template-columns: clamp(17rem, 22vw, 20rem) minmax(0, 1fr) clamp(17rem, 22vw, 20rem);
-
-    .avaliar-jogadores {
-      grid-column: 2;
-    }
-  }
-}
-
-/* No PC estreito não cabem três colunas: o andamento fica inteiro embaixo das estatísticas e o corpo rola. */
-@media (min-width: 52.01rem) and (max-width: 75rem) {
-  .avaliacao-do-jogo__corpo--admin:has(.formulario-da-avaliacao) {
-  }
-}
-
-.avaliar-jogadores,
 .avaliacao-sem-formulario {
   grid-column: -2;
   grid-row: 1 / -1;
   min-height: 0;
-}
-
-.avaliacao-do-jogo .cartao {
-  gap: clamp(0.375rem, 1.2vh, 0.75rem);
-  padding: clamp(0.625rem, 1.8vh, 1.125rem);
 }
 
 .avaliacao-sem-formulario {
@@ -134,202 +25,6 @@
 
 .avaliacao-sem-formulario p {
   max-width: var(--largura-texto);
-  margin: 0;
-}
-
-.minhas-estatisticas__ajuda {
-  margin: 0;
-  font-size: 0.8125rem;
-  color: var(--texto-suave);
-}
-
-.minhas-estatisticas__contadores {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(0.5rem, 1.6vh, 1rem) var(--espaco-3);
-  padding: clamp(0.375rem, 1.2vh, 0.75rem);
-  background: var(--superficie-baixa);
-  border-radius: var(--raio-botao);
-}
-
-/* Estrelas: cabeça com o progresso, lista que rola e o rodapé com Enviar. */
-.avaliar-jogadores {
-  border-color: var(--moldura-dourada);
-}
-
-.avaliar-jogadores__cabeca {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--espaco-2) var(--espaco-3);
-}
-
-.progresso-da-avaliacao {
-  display: grid;
-  gap: 0.25rem;
-  min-width: 11rem;
-}
-
-.progresso-da-avaliacao p {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-  margin: 0;
-  font-size: 0.875rem;
-}
-
-.progresso-da-avaliacao strong {
-  font-family: var(--fonte-titulo);
-  font-weight: 900;
-  color: var(--branco);
-}
-
-.progresso-da-avaliacao__barra {
-  display: block;
-  height: 0.375rem;
-  overflow: hidden;
-  background: var(--superficie-baixa);
-  border-radius: 999px;
-}
-
-.progresso-da-avaliacao__barra > span {
-  display: block;
-  height: 100%;
-  background: linear-gradient(90deg, var(--dourado), var(--dourado-claro));
-  border-radius: inherit;
-  transition: width 0.2s;
-}
-
-.avaliar-jogadores__lista {
-  display: grid;
-  flex: 1;
-  grid-auto-rows: max-content;
-  min-height: 0;
-  margin: 0;
-  padding: 0;
-  overflow-y: auto;
-  list-style: none;
-}
-
-.avaliar-jogadores__vazio {
-  flex: 1;
-  margin: 0;
-  color: var(--texto-suave);
-}
-
-.linha-de-nota {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--espaco-3);
-  padding: 0.25rem 0.5rem;
-  border-bottom: 1px solid var(--borda);
-}
-
-.linha-de-nota:nth-child(even) {
-  background: var(--superficie-baixa);
-}
-
-.linha-de-nota__inicial {
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  font-family: var(--fonte-titulo);
-  font-weight: 900;
-  text-transform: uppercase;
-  color: var(--dourado);
-  background: var(--preto);
-  border: 1px solid var(--moldura-dourada);
-  border-radius: 50%;
-}
-
-.linha-de-nota--feita .linha-de-nota__inicial {
-  color: var(--preto);
-  background: var(--dourado);
-}
-
-.linha-de-nota__nome {
-  display: grid;
-  min-width: 0;
-}
-
-.linha-de-nota__nome strong {
-  overflow: hidden;
-  font-family: var(--fonte-titulo);
-  font-weight: 900;
-  text-overflow: ellipsis;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: var(--branco);
-}
-
-.linha-de-nota__nome small {
-  font-size: 0.75rem;
-  color: var(--texto-suave);
-}
-
-/* Estrelas de 44 px: apagadas com contorno dourado; as escolhidas cheias e brilhando. */
-.estrelas {
-  display: inline-flex;
-  gap: 0.125rem;
-}
-
-.estrela {
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  padding: 0.375rem;
-  background: none;
-  border: 0;
-  border-radius: 50%;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-
-.estrela svg {
-  width: 100%;
-  height: 100%;
-  fill: transparent;
-  stroke: var(--moldura-dourada);
-  stroke-width: 1.5;
-  stroke-linejoin: round;
-  transition:
-    fill 0.15s,
-    transform 0.15s;
-}
-
-.estrela:hover svg {
-  stroke: var(--dourado-claro);
-  transform: scale(1.1);
-}
-
-.estrela--acesa svg {
-  fill: var(--dourado);
-  stroke: var(--dourado-claro);
-  filter: drop-shadow(0 0 6px rgb(216 178 92 / 0.45));
-}
-
-.estrela:focus-visible {
-  outline: 2px solid var(--dourado-claro);
-  outline-offset: -2px;
-}
-
-.avaliar-jogadores__rodape {
-  display: flex;
-  flex: none;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--espaco-2);
-  padding-top: clamp(0.375rem, 1.2vh, 0.75rem);
-  border-top: 1px solid var(--borda);
-}
-
-.avaliar-jogadores__rodape .aviso {
-  flex: 1 1 16rem;
   margin: 0;
 }
 
@@ -743,43 +438,19 @@
     grid-template-columns: repeat(auto-fit, minmax(6.75rem, 1fr));
   }
 
-  .avaliacao-do-jogo__corpo,
   .resultados-do-jogo__corpo {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
   }
 
-  .minhas-estatisticas,
-  .avaliar-jogadores,
   .avaliacao-sem-formulario {
     grid-column: auto;
     grid-row: auto;
   }
 
-  .avaliar-jogadores__lista,
   .resultados-do-jogo__lado,
   .ranking-da-partida__lista {
     overflow: visible;
-  }
-
-  /* Nome em cima, as cinco estrelas embaixo, com a largura toda. */
-  .linha-de-nota {
-    grid-template-columns: auto minmax(0, 1fr);
-    padding-block: 0.5rem;
-  }
-
-  .linha-de-nota .estrelas {
-    grid-column: 1 / -1;
-    justify-content: space-between;
-  }
-
-  .estrela {
-    width: 3rem;
-    height: 3rem;
-  }
-
-  .avaliar-jogadores__rodape .botao {
-    width: 100%;
   }
 
   .destaques-da-partida {
@@ -788,11 +459,5 @@
 }
 
 /* Janela baixa no PC: sem a ajuda das estatísticas, para sobrar altura às listas. */
-@media (min-width: 52.01rem) and (max-height: 45rem) {
-  .minhas-estatisticas__ajuda {
-    display: none;
-  }
-}
-
 /* Celular estreito: as quatro abas do jogo cabem numa linha (letra menor, sem a contagem). */
 /* 360 px ou menos: as abas ainda mais compactas, para nenhuma ficar cortada. */
