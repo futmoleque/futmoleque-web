@@ -1,5 +1,6 @@
+import type { NumeroDaCarta } from '../cartinha/MolduraDaCarta.tsx'
 import type { NomeDoIcone } from '../componentes/Icone.tsx'
-import type { RankingDoAno, Resultado } from './api.ts'
+import type { CartaDoInicio, RankingDoAno, Resultado } from './api.ts'
 import { formatarNota } from './avaliacao.ts'
 import { ESTATISTICAS } from './sumula.ts'
 
@@ -21,9 +22,15 @@ export const valorDoRanking = (chave: ChaveDoRanking, valor: number | string) =>
 
 const SIGLAS: Record<Exclude<ChaveDoRanking, 'nota'>, string> = { gols: 'GOL', assistencias: 'AST', defesas: 'DEF', desarmes: 'DES' }
 
+/** Os quatro números do período, com as siglas da carta. */
+export const numerosDas = (estatisticas: CartaDoInicio['estatisticas']): NumeroDaCarta[] =>
+  ESTATISTICAS.map(({ chave }) => ({ sigla: SIGLAS[chave], valor: Number(estatisticas?.[chave] ?? 0) }))
+
 /** Os quatro números de um jogador nas listas; fora de uma lista é 0. */
-export const numerosDaCarta = (rankings: Rankings, usuarioId: string) =>
-  ESTATISTICAS.map(({ chave }) => ({ sigla: SIGLAS[chave], valor: Number(rankings[chave].find((linha) => linha.usuarioId === usuarioId)?.valor ?? 0) }))
+export const numerosDaCarta = (rankings: Rankings, usuarioId: string) => {
+  const valorEm = (chave: Exclude<ChaveDoRanking, 'nota'>) => rankings[chave].find((linha) => linha.usuarioId === usuarioId)?.valor ?? 0
+  return numerosDas({ gols: valorEm('gols'), assistencias: valorEm('assistencias'), defesas: valorEm('defesas'), desarmes: valorEm('desarmes') })
+}
 
 /** "nota 9,0", "1 gol", "3 gols". */
 function valorPorExtenso(chave: ChaveDoRanking, valor: number | string) {
@@ -42,6 +49,14 @@ const DESTAQUES: { chave: ChaveDoDestaque; titulo: string; ranking: ChaveDoRanki
   { chave: 'melhorDaPartida', titulo: 'Melhor da partida', ranking: 'nota', icone: 'coroa' },
   { chave: 'bolaBucha', titulo: 'Bola Bucha', ranking: 'nota', icone: 'negativa' },
 ]
+
+type Premio = CartaDoInicio['premios'][number]['premio']
+
+/** Título e ícone de um prêmio da carta da home. */
+export function rotuloDoPremio(premio: Premio): { titulo: string; icone: NomeDoIcone; ranking: ChaveDoRanking } {
+  if (premio === 'melhorDoMes') return { titulo: 'Melhor do mês', icone: 'coroa', ranking: 'nota' }
+  return DESTAQUES.find(({ chave }) => chave === premio)!
+}
 
 /** Só os destaques que existem (a API manda nulo quando ninguém levou). */
 export const destaquesPresentes = (destaques: Resultado['destaques']) =>

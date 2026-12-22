@@ -1,7 +1,7 @@
 import type { Categoria } from './notas.ts'
 
 /**
- * Cartas de prêmio (docs/regras-de-negocio.md, "Categorias da carta"): a inform do melhor da partida e do pódio,
+ * Cartas de prêmio (docs/regras-de-negocio.md, "Categorias da carta"): a inform dos destaques da partida e do pódio,
  * no metal da carta base de quem ganhou; a do top 12 do mês; a do top 12 do ano; e a Bola Bucha, do pior da partida.
  */
 export type Premio = `inform-${Categoria}` | 'mes' | 'ano' | 'bucha'

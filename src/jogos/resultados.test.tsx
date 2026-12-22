@@ -153,10 +153,14 @@ describe('destaques da partida', () => {
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Próximo' }).disabled).toBe(true)
   })
 
-  it('o melhor da partida vai de inform, no metal da carta base, com a nota e os números dele', async () => {
+  it('os destaques vão de inform, no metal da carta base, com o que deu o prêmio e os números deles', async () => {
     abrirResultados('/destaques')
     await tituloDaTela('Destaques')
     clicar('Próximo')
+
+    const artilheiro = screen.getByRole('figure', { name: 'Inform prata: Dani' })
+    expect(artilheiro.querySelector('.cartinha__geral')!.textContent).toBe('3')
+    expect(artilheiro.querySelector('.cartinha__rodape')!.textContent).toBe('Artilheiro')
     clicar('Próximo')
 
     const carta = screen.getByRole('figure', { name: 'Inform prata: Ana' })
@@ -176,11 +180,11 @@ describe('destaques da partida', () => {
     expect(await screen.findByRole('figure', { name: 'Bola Bucha · O pior da partida: Caio' })).toBeDefined()
   })
 
-  it('quem não tem conta aparece com as iniciais', async () => {
+  it('quem não tem conta também leva a inform, com a silhueta', async () => {
     abrirResultados('/destaques')
 
     const carta = await screen.findByRole('group', { name: 'Xerife: Tião, 6 desarmes' })
-    expect(within(carta).getByText('TI')).toBeDefined()
+    expect(within(carta).getByRole('figure', { name: 'Inform bronze: Tião' })).toBeDefined()
   })
 
   it('compartilha os destaques em texto, com o link', async () => {
