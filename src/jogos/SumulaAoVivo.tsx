@@ -12,7 +12,7 @@ import FinalizarEstatisticas from './FinalizarEstatisticas.tsx'
 import { contagem } from './momento.ts'
 import NomeDoJogador from './NomeDoJogador.tsx'
 import PorTime from './PorTime.tsx'
-import { linhasDaSumula, mensagemDaSumula } from './sumula.ts'
+import { linhasDaSumula, mensagemDaSumula, totaisDaSumula } from './sumula.ts'
 import TotaisDoJogo from './TotaisDoJogo.tsx'
 
 type Props = {
@@ -35,7 +35,7 @@ export default function SumulaAoVivo({ jogo, lancamento }: Props) {
     <>
       <div className="sumula-do-jogo">
         <header className="sumula-do-jogo__topo">
-          <TotaisDoJogo linhas={linhas} />
+          <TotaisDoJogo rotulo="Totais do jogo" valores={totaisDaSumula(linhas)} />
           {rolando ? <CronometroDaPartida jogoId={jogo.id} /> : <PrazoDoLancamento falta={lancamento} />}
         </header>
         {rolando && (

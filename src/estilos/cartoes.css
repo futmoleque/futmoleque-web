@@ -259,6 +259,43 @@
   margin-bottom: var(--espaco-3);
 }
 
+/* Fim do mensal e do jogo: a minha carta, ao lado os números só dali e embaixo os atributos. */
+.sua-carta__corpo {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--espaco-3);
+}
+
+.sua-carta .cartinha {
+  --largura-da-cartinha: clamp(8rem, 42vw, 12rem);
+}
+
+.sua-carta .totais-do-jogo {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.sua-carta .atributos-em-linha {
+  grid-column: 1 / -1;
+}
+
+/* Com largura, os números numa linha só e os atributos embaixo deles, ao lado da carta. */
+@media (min-width: 40rem) {
+  .sua-carta .cartinha {
+    grid-row: span 2;
+  }
+
+  .sua-carta .totais-do-jogo {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-self: end;
+  }
+
+  .sua-carta .atributos-em-linha {
+    grid-column: 2;
+    align-self: start;
+  }
+}
+
 /* Ranking do ano: a linha e os três primeiros com a medalha. */
 .resumo-do-ranking {
   display: grid;

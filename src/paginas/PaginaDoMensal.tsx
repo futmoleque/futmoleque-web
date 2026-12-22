@@ -15,9 +15,10 @@ import MinhaPresenca from '../jogos/MinhaPresenca.tsx'
 import type { Momento } from '../jogos/momento.ts'
 import ResumoDoRanking from '../jogos/ResumoDoRanking.tsx'
 import SolicitacoesPendentes from '../jogos/SolicitacoesPendentes.tsx'
+import { SuaCartaNoMensal } from '../jogos/SuaCarta.tsx'
 import { useMomentoDoJogo } from '../jogos/useMomentoDoJogo.ts'
 
-/** /mensais/:id: a capa, o jogo da vez em cartão, o ranking do ano, os mensalistas e os últimos jogos. */
+/** /mensais/:id: a capa, o jogo da vez em cartão, o ranking do ano, os mensalistas, os últimos jogos e, no fim, a minha carta. */
 export default function PaginaDoMensal() {
   const { id = '' } = useParams()
   return <ComMensal id={id}>{(mensal) => <ConteudoDoMensal mensal={mensal} />}</ComMensal>
@@ -82,6 +83,8 @@ function ConteudoDoMensal({ mensal }: { mensal: Mensal }) {
             ))}
           </dl>
         </section>
+
+        <SuaCartaNoMensal mensalId={mensal.id} />
       </div>
     </article>
   )

@@ -1,4 +1,5 @@
 // Dados de exemplo dos jogos para os testes (no formato do contrato docs/contrato-jogos.md do futmoleque-api).
+import { screen } from '@testing-library/react'
 import { vi } from 'vitest'
 
 const amanha = new Date(Date.now() + 86_400_000).toISOString()
@@ -113,6 +114,9 @@ export const mensalResumo = {
   mensalistas: 12,
   proximoJogo: jogoDoMensal,
 }
+
+/** Os quatro totais na tela, já com o nome ("Gols7"). */
+export const numerosDe = (rotulo: string) => [...screen.getByLabelText(rotulo).children].map((box) => box.textContent)
 
 /**
  * Hora fixa para os testes que dependem do relógio do jogo: por padrão 19/12/2026 12:00 (Brasília),

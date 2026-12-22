@@ -6,10 +6,11 @@ import { fichaDoJogo, separarJogadores } from './detalhes.ts'
 import { dataPorExtenso, horario } from './formato.ts'
 import type { Momento } from './momento.ts'
 import OrganizadorDoJogo from './OrganizadorDoJogo.tsx'
+import { SuaCartaNoJogo } from './SuaCarta.tsx'
 
 type Props = { jogo: Jogo; momento: Momento; verJogadores: () => void; verEstatisticas: () => void }
 
-/** Aba Info: o momento do jogo, quando e onde, a lotação, o organizador e a ficha; embaixo, a barra da minha presença. */
+/** Aba Info: o momento do jogo, quando e onde, a lotação, o organizador, a ficha e a minha carta; embaixo, a barra da minha presença. */
 export default function InfoDoJogo({ jogo, momento, verJogadores, verEstatisticas }: Props) {
   return (
     <>
@@ -40,6 +41,7 @@ export default function InfoDoJogo({ jogo, momento, verJogadores, verEstatistica
             ))}
           </dl>
         </section>
+        <SuaCartaNoJogo jogo={jogo} />
       </div>
       <BarraDaInfo jogo={jogo} momento={momento} verEstatisticas={verEstatisticas} />
     </>

@@ -1,35 +1,45 @@
 import { Link } from 'react-router'
 import { nomeDeExibicao, type Perfil } from '../api/cliente.ts'
-import { notaDoAtributo, notaGeral, pontosDos } from '../cartinha/notas.ts'
+import type { ChaveDoAtributo } from '../cadastro/passos.ts'
+import { notaGeral } from '../cartinha/notas.ts'
+import { useMeusTotais } from './api.ts'
+import AtributosEmLinha from './AtributosEmLinha.tsx'
 import CartaDaHome from './CartaDaHome.tsx'
+import { contarJogos } from './formato.ts'
+import TotaisDoJogo from './TotaisDoJogo.tsx'
 
 /** Os 5 atributos da faixa (o modelo mostra estes; os 7 ficam no perfil). */
-const NA_FAIXA = ['velocidade', 'chute', 'passe', 'fisico', 'defesa']
+const NA_FAIXA: ChaveDoAtributo[] = ['velocidade', 'chute', 'passe', 'fisico', 'defesa']
 
-/** Painel do jogador na home: a carta (com os prêmios que ainda valem), o anel dourado com a nota geral, 5 atributos e "Ver perfil completo". No celular vira a faixa do topo. */
+/** Painel do jogador na home: a carta (com os prêmios que ainda valem), o anel dourado com a nota geral, 5 atributos, "Ver perfil completo" e os números de todos os jogos. No celular vira a faixa do topo. */
 export default function PainelDoJogador({ perfil }: { perfil: Perfil }) {
   const posicao = perfil.posicoes?.principal
   const geral = notaGeral(perfil.atributos, posicao)
-  const todos = pontosDos(perfil.atributos, posicao)
-  const atributos = NA_FAIXA.map((chave) => todos.find((atributo) => atributo.chave === chave)!)
   return (
     <aside className="painel-jogador" aria-label={`Jogador ${nomeDeExibicao(perfil)}`}>
       <CartaDaHome perfil={perfil} />
       <div className="painel-jogador__dados">
         <AnelDaNota nota={geral} />
-        <ul className="painel-jogador__atributos">
-          {atributos.map(({ chave, sigla, rotulo, pontos }) => (
-            <li key={chave} title={rotulo}>
-              <b>{notaDoAtributo(pontos, chave, posicao)}</b>
-              <span>{sigla}</span>
-            </li>
-          ))}
-        </ul>
+        <AtributosEmLinha perfil={perfil} chaves={NA_FAIXA} />
         <Link to="/perfil" className="botao botao--dourado painel-jogador__perfil">
           Ver perfil completo
         </Link>
       </div>
+      <MeusTotais />
     </aside>
+  )
+}
+
+/** A soma dos meus números em todos os jogos que já terminaram. */
+function MeusTotais() {
+  const totais = useMeusTotais().data
+  return (
+    <div className="painel-jogador__totais">
+      <h2>
+        Seus números {totais && <small>· {contarJogos(totais.partidas)}</small>}
+      </h2>
+      <TotaisDoJogo rotulo="Seus números em todos os jogos" valores={totais?.estatisticas} />
+    </div>
   )
 }
 

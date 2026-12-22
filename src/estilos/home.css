@@ -127,7 +127,7 @@
 }
 
 .home__grade {
-  --altura-da-cartinha: calc(100dvh - 20.5rem);
+  --altura-da-cartinha: calc(100dvh - 26rem);
 
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -168,7 +168,7 @@
 }
 
 .painel-jogador:has(.carta-da-home) {
-  --altura-da-cartinha: calc(100dvh - 23.5rem);
+  --altura-da-cartinha: calc(100dvh - 29rem);
 }
 
 .carta-da-home__premios {
@@ -240,25 +240,26 @@
 }
 
 .anel-da-nota__numero small {
-  margin-top: 0.15rem;
+  margin-top: 0.1rem;
   font-family: var(--fonte);
-  font-size: 0.5625rem;
+  font-size: 0.5rem;
   font-weight: 800;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--dourado);
 }
 
-.painel-jogador__atributos {
+.atributos-em-linha {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
   gap: 0.25rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.painel-jogador__atributos li {
+.atributos-em-linha li {
   display: grid;
   justify-items: center;
   padding: 0.375rem 0.125rem;
@@ -266,14 +267,14 @@
   border-radius: var(--raio-pequeno);
 }
 
-.painel-jogador__atributos b {
+.atributos-em-linha b {
   font-family: var(--fonte-titulo);
   font-size: 1rem;
   font-weight: 900;
   color: var(--branco);
 }
 
-.painel-jogador__atributos span {
+.atributos-em-linha span {
   font-size: 0.625rem;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -283,6 +284,39 @@
 .painel-jogador__perfil {
   grid-column: 1 / -1;
   width: 100%;
+}
+
+/* A soma de todos os jogos: título e quatro boxes na largura toda do painel. */
+.painel-jogador__totais {
+  display: grid;
+  gap: 0.375rem;
+  width: 100%;
+}
+
+.painel-jogador__totais h2 {
+  font-size: 0.875rem;
+  text-transform: none;
+}
+
+.painel-jogador__totais small {
+  font-family: var(--fonte);
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--texto-suave);
+}
+
+.painel-jogador__totais .totais-do-jogo {
+  gap: 0.25rem;
+}
+
+.painel-jogador__totais .totais-do-jogo > div {
+  padding-block: 0.375rem;
+  background: var(--superficie-baixa);
+  border-radius: var(--raio-pequeno);
+}
+
+.painel-jogador__totais .totais-do-jogo dd {
+  font-size: 1.125rem;
 }
 
 /* Direita (no celular, embaixo): a busca com as solicitações, os Mensais e os Avulsos. */
@@ -604,8 +638,11 @@
 
   /* A faixa do jogador: cartinha pequena à esquerda e, à direita, a nota, os atributos e o botão. */
   .painel-jogador {
+    --largura-na-faixa: clamp(6.5rem, 40vw - 1.5rem, 9.5rem);
+
+    padding-inline: clamp(0.75rem, 4vw, 1.125rem);
     position: static;
-    flex-direction: row;
+    flex-flow: row wrap;
     gap: var(--espaco-3);
     background:
       repeating-linear-gradient(90deg, rgb(28 100 231 / 0.1) 0 2rem, transparent 2rem 4rem),
@@ -613,16 +650,21 @@
   }
 
   .painel-jogador .cartinha {
-    --largura-da-cartinha: clamp(6.5rem, 30vw, 9rem);
+    --largura-da-cartinha: var(--largura-na-faixa);
+  }
+
+  .anel-da-nota {
+    width: 4.5rem;
   }
 
   /* Um prêmio por linha, na largura da carta. */
   .carta-da-home {
     flex: none;
-    width: clamp(6.5rem, 30vw, 9rem);
+    width: var(--largura-na-faixa);
   }
 
   .painel-jogador__dados {
+    flex: 1;
     min-width: 0;
   }
 
@@ -636,16 +678,20 @@
     justify-items: center;
   }
 
-  .painel-jogador__atributos {
+  .atributos-em-linha {
     width: 100%;
   }
 
-  .painel-jogador__atributos b {
+  .atributos-em-linha b {
     font-size: 0.875rem;
   }
 
+  .atributos-em-linha span {
+    letter-spacing: 0.02em;
+  }
+
   .painel-jogador__perfil {
-    padding-inline: 0.5rem;
+    padding-inline: 0.25rem;
     font-size: 0.8125rem;
   }
 

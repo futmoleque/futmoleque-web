@@ -131,6 +131,32 @@
   translate: -50% 0;
 }
 
+/* A nota da partida, do outro lado da geral: num selo escuro, por cima da foto e da fita da Bola Bucha. */
+.cartinha__nota {
+  position: absolute;
+  z-index: 4;
+  top: 14cqw;
+  right: 9cqw;
+  display: grid;
+  justify-items: center;
+  margin: 0;
+  padding: 1.6cqw 2.4cqw;
+  font-size: 5cqw;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--branco);
+  background: rgb(5 6 9 / 0.78);
+  border: 0.6cqw solid var(--metal);
+  border-radius: 2.5cqw;
+}
+
+.cartinha__nota b {
+  font-family: var(--fonte-titulo);
+  font-size: 11cqw;
+  font-variant-numeric: tabular-nums;
+  color: var(--metal-claro);
+}
+
 /* Clarão que gira atrás da carta. */
 .cartinha__raios {
   position: absolute;

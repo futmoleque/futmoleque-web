@@ -8,8 +8,10 @@ export type CartaDePremioProps = {
   nome: string
   posicao?: string | null
   foto?: string | null
-  /** A nota que deu o prêmio, já escrita ("9,0"). */
-  nota: string
+  /** A nota que deu o prêmio, já escrita ("9,0"). Com o geral, pode faltar. */
+  nota: string | null
+  /** A nota geral do jogador: vai no alto, e a do prêmio passa para o outro lado, com o nome. */
+  geral?: number
   /** Os números da partida, do mês ou do ano. */
   numeros: NumeroDaCarta[]
   /** Padrão: o nome do prêmio. */
@@ -19,13 +21,13 @@ export type CartaDePremioProps = {
 const RODAPES: Partial<Record<Premio, string>> = { mes: 'Melhores do mês', ano: 'Melhores do ano', bucha: 'O pior da partida' }
 
 /** Carta de quem levou o prêmio, com a nota (ou o que deu o lugar) no lugar da geral e os números do período no lugar dos atributos. */
-export default function CartaDePremio({ premio, nome, posicao, foto, nota, numeros, rodape = RODAPES[premio] ?? 'Melhor da partida' }: CartaDePremioProps) {
+export default function CartaDePremio({ premio, nome, posicao, foto, nota, geral, numeros, rodape = RODAPES[premio] ?? 'Melhor da partida' }: CartaDePremioProps) {
   const bucha = premio === 'bucha'
   return (
     <MolduraDaCarta
       tipo={premio.startsWith('inform') ? `inform cartinha--${premio}` : premio}
       rotulo={`${PREMIOS[premio]}: ${nome}`}
-      destaque={nota}
+      destaque={geral ?? nota ?? ''}
       posicao={bucha ? 'BUCHA' : posicao}
       nome={nome}
       foto={foto}
@@ -35,6 +37,11 @@ export default function CartaDePremio({ premio, nome, posicao, foto, nota, numer
       enfeites={
         <>
           {(premio === 'mes' || premio === 'ano') && <Relampagos />}
+          {geral !== undefined && nota && (
+            <p className="cartinha__nota">
+              <b>{nota}</b> Nota
+            </p>
+          )}
           {bucha ? <Remendos /> : <Icone nome="coroa" className="cartinha__coroa" />}
         </>
       }
