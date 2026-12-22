@@ -265,13 +265,13 @@
 
 /*
  * Direita: Mensais e Avulsos lado a lado e as Próximas peladas na largura toda (só as listas rolam).
- * A primeira linha cresce: sem pelada, Mensais e Avulsos em cima e o vazio compacto das Próximas embaixo;
+ * Em cima, a busca. A linha seguinte cresce: sem pelada, Mensais e Avulsos em cima e o vazio compacto das Próximas embaixo;
  * com pelada (home__jogos--peladas-primeiro), as Próximas em cima e Mensais e Avulsos embaixo.
  */
 .home__jogos {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   gap: inherit;
   min-height: 0;
 }

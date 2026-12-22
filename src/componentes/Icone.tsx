@@ -65,6 +65,12 @@ const desenhos = {
       <circle cx="12" cy="18.5" r="1" />
     </>
   ),
+  remover: (
+    <>
+      <circle cx="9" cy="8" r="3.5" />
+      <path d="M2.5 20c.7-3.6 3.4-5.5 6.5-5.5s5.8 1.9 6.5 5.5M16 11h6" />
+    </>
+  ),
   adicionar: (
     <>
       <circle cx="9" cy="8" r="3.5" />

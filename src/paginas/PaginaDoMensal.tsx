@@ -11,6 +11,7 @@ import { diasNoPlural, resumoDosHorarios } from '../jogos/horarios.ts'
 import ListaDeJogos from '../jogos/ListaDeJogos.tsx'
 import MensalistasDoMensal from '../jogos/MensalistasDoMensal.tsx'
 import { RelogioCompacto } from '../jogos/RelogioDoJogo.tsx'
+import SolicitacoesPendentes from '../jogos/SolicitacoesPendentes.tsx'
 import { useRelogioDoJogo } from '../jogos/useRelogioDoJogo.ts'
 import { ComMensal } from './PassosDoMensal.tsx'
 
@@ -79,6 +80,7 @@ function ConteudoDoMensal({ mensal }: { mensal: Mensal }) {
         </section>
 
         <aside className="pagina-do-mensal__lado">
+          {admin && <SolicitacoesPendentes peladaId={mensal.id} />}
           <MensalistasDoMensal mensal={mensal} />
           {admin && (
             <Link to={`/avulsos/novo?mensal=${mensal.id}`} className="botao botao--dourado">

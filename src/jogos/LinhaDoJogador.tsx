@@ -5,6 +5,8 @@ import type { JogadorNoJogo } from './api.ts'
 import { rotuloDaPosicao } from './detalhes.ts'
 import MenuDaLinha, { type AcaoDoMenu } from './MenuDaLinha.tsx'
 
+export type Remover = { rotulo: string; pergunta: string; executar: () => void }
+
 type Props = {
   nome: string
   posicao: JogadorNoJogo['posicao']
@@ -16,15 +18,15 @@ type Props = {
   selo?: { texto: string; tom: string }
   /** Só para admin: a presença (ligada = confirmado). */
   chave?: { ligada: boolean; aoTrocar: (ligada: boolean) => void; ocupada: boolean }
+  /** Só para admin: o botão de remover, que confirma antes (o organizador não sai). */
+  remover?: Remover
   /** Só para admin: o menu ⋮ (sem ações, sem menu). */
   acoes?: AcaoDoMenu[]
 }
 
-/** Linha de um jogador no jogo ou no mensal: inicial, nome, posição e selos embaixo do nome e, para admin, a chave e o menu ⋮. */
-export default function LinhaDoJogador({ nome, posicao, prefixo = '', organizador, administrador, selo, chave, acoes = [] }: Props) {
-  const [confirmando, setConfirmando] = useState<AcaoDoMenu | null>(null)
-
-  const escolher = (acao: AcaoDoMenu) => (acao.confirmar ? setConfirmando(acao) : acao.executar?.())
+/** Linha de um jogador no jogo ou no mensal: inicial, nome, posição e selos embaixo do nome e, para admin, a chave, remover e o menu ⋮. */
+export default function LinhaDoJogador({ nome, posicao, prefixo = '', organizador, administrador, selo, chave, remover, acoes = [] }: Props) {
+  const [confirmando, setConfirmando] = useState(false)
 
   return (
     <li className="jogador-no-jogo">
@@ -41,26 +43,38 @@ export default function LinhaDoJogador({ nome, posicao, prefixo = '', organizado
           <SelosDoJogador organizador={organizador} administrador={administrador} selo={selo} />
         </span>
       </div>
-      {(chave || acoes.length > 0) && (
+      {(chave || remover || acoes.length > 0) && (
         <div className="jogador-no-jogo__controles">
           {chave && <Chave ligada={chave.ligada} rotulo={`Presença de ${nome}`} aoTrocar={chave.aoTrocar} ocupada={chave.ocupada} />}
-          {acoes.length > 0 && <MenuDaLinha nome={nome} acoes={acoes} aoEscolher={escolher} />}
+          {remover && (
+            <button
+              type="button"
+              className="jogador-no-jogo__remover"
+              aria-label={`${remover.rotulo}: ${nome}`}
+              title={remover.rotulo}
+              aria-expanded={confirmando}
+              onClick={() => setConfirmando(!confirmando)}
+            >
+              <Icone nome="remover" />
+            </button>
+          )}
+          {acoes.length > 0 && <MenuDaLinha nome={nome} acoes={acoes} />}
         </div>
       )}
-      {confirmando?.confirmar && (
-        <div className="jogador-no-jogo__confirmar" role="group" aria-label={confirmando.confirmar.pergunta}>
-          <p>{confirmando.confirmar.pergunta}</p>
+      {remover && confirmando && (
+        <div className="jogador-no-jogo__confirmar" role="group" aria-label={remover.pergunta}>
+          <p>{remover.pergunta}</p>
           <button
             type="button"
             className="botao botao--pequeno botao--perigo"
             onClick={() => {
-              confirmando.executar?.()
-              setConfirmando(null)
+              remover.executar()
+              setConfirmando(false)
             }}
           >
-            {confirmando.confirmar.botao}
+            Sim, remover
           </button>
-          <button type="button" className="botao botao--pequeno botao--secundario" onClick={() => setConfirmando(null)}>
+          <button type="button" className="botao botao--pequeno botao--secundario" onClick={() => setConfirmando(false)}>
             Voltar
           </button>
         </div>

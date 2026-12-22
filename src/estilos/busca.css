@@ -1,0 +1,257 @@
+/* ---------- Busca de peladas e solicitações para entrar (home, Próximas peladas, mensal e jogo) ---------- */
+
+/* Na home, a busca e as solicitações ocupam a primeira linha, na largura toda; os resultados abrem por cima das seções. */
+.home__busca {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr);
+  gap: inherit;
+}
+
+.busca-de-peladas {
+  position: relative;
+  z-index: 2;
+}
+
+.busca-de-peladas__campo {
+  position: relative;
+}
+
+.busca-de-peladas__campo .icone {
+  position: absolute;
+  top: 50%;
+  left: 0.875rem;
+  color: var(--dourado);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.busca-de-peladas__campo input {
+  width: 100%;
+  padding-left: 2.75rem;
+  border-color: var(--moldura-dourada);
+}
+
+.busca-de-peladas__painel {
+  position: absolute;
+  top: calc(100% + 0.375rem);
+  right: 0;
+  left: 0;
+  max-height: min(24rem, 55vh);
+  padding: 0.625rem;
+  overflow-y: auto;
+  background: var(--superficie-escura);
+  border: 1px solid var(--moldura-dourada);
+  border-radius: var(--raio);
+  box-shadow: 0 1.25rem 3rem rgb(0 0 0 / 0.6);
+}
+
+.busca-de-peladas__ajuda {
+  margin: 0;
+  padding: 0.25rem;
+  font-size: 0.875rem;
+  color: var(--texto-suave);
+}
+
+.busca-de-peladas__itens,
+.solicitacoes__itens {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pelada-encontrada {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.625rem var(--espaco-3);
+  padding: 0.625rem 0.875rem;
+  background: var(--superficie-baixa);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+}
+
+.pelada-encontrada__dados {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  min-width: 0;
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+  color: var(--texto-suave);
+}
+
+.pelada-encontrada__nome {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.pelada-encontrada__nome .selo {
+  flex: none;
+}
+
+.pelada-encontrada__nome strong {
+  min-width: 0;
+  font-size: 1rem;
+  color: var(--branco);
+}
+
+.pelada-encontrada__dados > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.pelada-encontrada__dados .pelada-encontrada__quando {
+  font-weight: 700;
+  color: var(--texto);
+}
+
+.pelada-encontrada__dados .icone {
+  color: var(--dourado);
+}
+
+.pelada-encontrada__enviada {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  color: var(--verde-texto);
+}
+
+/* Solicitações pendentes: moldura dourada, uma linha por pedido; com muitos, a lista rola por dentro. */
+.cartao.solicitacoes {
+  flex: none;
+  gap: clamp(0.375rem, 1.2vh, 0.625rem);
+  padding: clamp(0.625rem, 1.6vh, 1rem) clamp(0.75rem, 2vh, 1.25rem);
+  border-color: var(--moldura-dourada);
+}
+
+.solicitacoes__cabeca {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+.solicitacoes__cabeca h2 {
+  font-size: clamp(1rem, 2.6vh, 1.25rem);
+}
+
+.solicitacoes__itens {
+  max-height: clamp(3.75rem, 17vh, 11rem);
+  overflow-y: auto;
+}
+
+.solicitacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.625rem;
+  padding: 0.5rem 0.625rem;
+  background: var(--superficie-baixa);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+}
+
+.solicitacao__quem {
+  display: grid;
+  flex: 1 1 8rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.solicitacao__quem strong {
+  color: var(--branco);
+}
+
+.solicitacao__quem small {
+  font-size: 0.75rem;
+  color: var(--texto-suave);
+}
+
+.solicitacao__acoes {
+  display: flex;
+  flex: none;
+  gap: 0.375rem;
+  margin-left: auto;
+}
+
+/* No PC, na largura toda: o título ao lado dos pedidos, para sobrar altura às listas da página. */
+@media (min-width: 52.01rem) {
+  .home__busca .solicitacoes,
+  .pagina-de-jogos .solicitacoes,
+  .jogadores-do-jogo .solicitacoes {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--espaco-3);
+  }
+
+  .home__jogos:has(.solicitacoes) .itens-da-secao {
+    max-height: clamp(4.5rem, 14vh, 12rem);
+  }
+}
+
+/* Remover jogador: botão redondo em âmbar, sempre à vista para os admins. */
+.jogador-no-jogo__remover {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  color: var(--ambar-texto);
+  cursor: pointer;
+  background: none;
+  border: 1px solid var(--borda);
+  border-radius: 50%;
+}
+
+.jogador-no-jogo__remover:hover,
+.jogador-no-jogo__remover:focus-visible {
+  color: var(--preto);
+  background: var(--ambar-texto);
+  outline: none;
+}
+
+.jogador-no-jogo__remover .icone {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* Celular: a página rola inteira, os botões descem e dividem a largura. */
+@media (max-width: 52rem) {
+  .busca-de-peladas__painel {
+    max-height: 60vh;
+  }
+
+  .pelada-encontrada {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pelada-encontrada__enviada {
+    justify-content: center;
+  }
+
+  .solicitacoes__itens {
+    max-height: none;
+  }
+
+  .solicitacao__acoes {
+    flex-basis: 100%;
+  }
+
+  .solicitacao__acoes .botao {
+    flex: 1;
+  }
+}

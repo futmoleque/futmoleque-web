@@ -12,16 +12,16 @@ import type { AcaoDoMenu } from './MenuDaLinha.tsx'
 type Painel = 'convidar' | 'admins' | null
 
 /**
- * Mensalistas na página do mensal: a lista (Ver lista) e o link de convite; para os admins, o menu ⋮ de cada um
- * (remover e tornar ou tirar admin) e os painéis Convidar (busca por apelido) e Selecionar admins.
+ * Mensalistas na página do mensal: a lista (aberta para os admins; Ver lista para os outros) e o link de convite; para os admins,
+ * remover e o menu ⋮ (tornar ou tirar admin) de cada um e os painéis Convidar (busca por apelido) e Selecionar admins.
  */
 export default function MensalistasDoMensal({ mensal }: { mensal: Mensal }) {
-  const [comLista, setComLista] = useState(false)
+  const admin = mensal.souAdministrador
+  const [comLista, setComLista] = useState(admin)
   const [painel, setPainel] = useState<Painel>(null)
   const membros = useMembros(mensal.id, comLista || painel !== null)
   const novoCodigo = useNovoCodigoDoMensal(mensal.id)
-  const acoesDe = useAcoesNoMensal(mensal.id, membros.data ?? [])
-  const admin = mensal.souAdministrador
+  const gestao = useGestaoDoMensal(mensal.id, membros.data ?? [])
   const alternar = (qual: Painel) => setPainel(painel === qual ? null : qual)
 
   return (
@@ -45,7 +45,7 @@ export default function MensalistasDoMensal({ mensal }: { mensal: Mensal }) {
             </button>
           </div>
         )}
-        {comLista && <ListaDeMembros consulta={membros} total={Number(mensal.mensalistas)} acoesDe={admin ? acoesDe : undefined} semTitulo />}
+        {comLista && <ListaDeMembros consulta={membros} total={Number(mensal.mensalistas)} gestao={admin ? gestao : undefined} semTitulo />}
         {mensal.codigoConvite && <LinkDeConvite codigo={mensal.codigoConvite} aoGerarNovo={() => novoCodigo.mutate()} gerando={novoCodigo.isPending} />}
       </section>
       {admin && painel === 'convidar' && <ConvidarNoMensal mensal={mensal} membros={membros.data ?? []} aoFechar={() => setPainel(null)} />}
@@ -76,8 +76,8 @@ function AdminsDoMensal({ mensal, membros, aoFechar }: { mensal: Mensal; membros
   return <EscolherAdmins candidatos={candidatos} salvar={salvar} ajuda="Valem para o mensal e todos os jogos dele." aoFechar={aoFechar} />
 }
 
-/** Menu ⋮ de cada mensalista (o organizador não tem): remover do mensal (com confirmação) e tornar ou tirar admin. */
-function useAcoesNoMensal(mensalId: string, membros: MembroDoMensal[]) {
+/** O que o admin faz com cada mensalista (o organizador fica de fora): remover do mensal e, no menu ⋮, tornar ou tirar admin. */
+function useGestaoDoMensal(mensalId: string, membros: MembroDoMensal[]) {
   const remover = useRemoverDoMensal(mensalId)
   const admins = useAdminsDoMensal(mensalId)
   const notificar = useNotificar()
@@ -91,19 +91,21 @@ function useAcoesNoMensal(mensalId: string, membros: MembroDoMensal[]) {
     })
   }
 
-  return (membro: MembroDoMensal): AcaoDoMenu[] =>
-    membro.papel === 'organizador'
-      ? []
-      : [
-          {
-            rotulo: 'Remover do mensal',
-            confirmar: { pergunta: `Remover ${membro.nome} do mensal? Sai dos jogos que ainda não começaram.`, botao: 'Sim, remover' },
-            executar: () =>
-              remover.mutate(membro.id, {
-                onSuccess: () => notificar({ tipo: 'sucesso', titulo: 'Mensalista removido', mensagem: `${membro.nome} saiu do mensal.` }),
-                onError: (erro) => notificar(avisoDeErro('Não deu para remover', erro)),
-              }),
-          },
-          { rotulo: membro.papel === 'administrador' ? 'Tirar admin' : 'Tornar admin', executar: () => trocarAdmin(membro) },
-        ]
+  const removerDe = (membro: MembroDoMensal) => {
+    if (membro.papel === 'organizador') return undefined
+    return {
+      rotulo: 'Remover do mensal',
+      pergunta: `Remover ${membro.nome} do mensal? Sai dos jogos que ainda não começaram.`,
+      executar: () =>
+        remover.mutate(membro.id, {
+          onSuccess: () => notificar({ tipo: 'sucesso', titulo: 'Mensalista removido', mensagem: `${membro.nome} saiu do mensal.` }),
+          onError: (erro) => notificar(avisoDeErro('Não deu para remover', erro)),
+        }),
+    }
+  }
+
+  const acoesDe = (membro: MembroDoMensal): AcaoDoMenu[] =>
+    membro.papel === 'organizador' ? [] : [{ rotulo: membro.papel === 'administrador' ? 'Tirar admin' : 'Tornar admin', executar: () => trocarAdmin(membro) }]
+
+  return { removerDe, acoesDe }
 }

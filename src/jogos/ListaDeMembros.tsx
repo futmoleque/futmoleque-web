@@ -1,6 +1,6 @@
 import type { MembroDoMensal } from './api.ts'
 import EstadoDaLista from './EstadoDaLista.tsx'
-import LinhaDoJogador from './LinhaDoJogador.tsx'
+import LinhaDoJogador, { type Remover } from './LinhaDoJogador.tsx'
 import type { AcaoDoMenu } from './MenuDaLinha.tsx'
 
 type Consulta = { isPending: boolean; isError: boolean; refetch: () => unknown; data?: MembroDoMensal[] }
@@ -8,8 +8,8 @@ type Consulta = { isPending: boolean; isError: boolean; refetch: () => unknown; 
 type Props = {
   consulta: Consulta
   total: number
-  /** Só para admin: o menu ⋮ de cada mensalista (remover e tornar ou tirar admin). */
-  acoesDe?: (membro: MembroDoMensal) => AcaoDoMenu[]
+  /** Só para admin: o botão de remover e o menu ⋮ (tornar ou tirar admin) de cada mensalista. */
+  gestao?: { removerDe: (membro: MembroDoMensal) => Remover | undefined; acoesDe: (membro: MembroDoMensal) => AcaoDoMenu[] }
   /** Sem o título "Mensalistas" (quando quem usa já tem o seu, como a página do mensal). */
   semTitulo?: boolean
 }
@@ -17,7 +17,7 @@ type Props = {
 const SELO_DO_MENSALISTA = { texto: 'Mensalista', tom: 'azul' }
 
 /** Quem já entrou no mensal, na mesma linha de jogador da página do jogo: organizador com coroa, admins e mensalistas. */
-export default function ListaDeMembros({ consulta, total, acoesDe, semTitulo }: Props) {
+export default function ListaDeMembros({ consulta, total, gestao, semTitulo }: Props) {
   return (
     <section className="lista-de-membros" aria-label="Mensalistas">
       {!semTitulo && (
@@ -35,7 +35,8 @@ export default function ListaDeMembros({ consulta, total, acoesDe, semTitulo }: 
               organizador={membro.papel === 'organizador'}
               administrador={membro.papel === 'administrador'}
               selo={membro.papel === 'mensalista' ? SELO_DO_MENSALISTA : undefined}
-              acoes={acoesDe?.(membro)}
+              remover={gestao?.removerDe(membro)}
+              acoes={gestao?.acoesDe(membro)}
             />
           ))}
         </ul>

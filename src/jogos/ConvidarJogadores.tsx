@@ -1,8 +1,9 @@
 import type { UseMutationResult } from '@tanstack/react-query'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { ErroDaApi } from '../api/cliente.ts'
 import Icone from '../componentes/Icone.tsx'
 import { useNotificar } from '../componentes/notificacoes.ts'
+import { useComAtraso } from '../componentes/useComAtraso.ts'
 import { BUSCA_MINIMA, useBuscarJogadores, type JogadorEncontrado } from './api.ts'
 import { rotuloDaPosicao } from './detalhes.ts'
 
@@ -105,16 +106,6 @@ function ResultadosDaBusca({ curta, busca, jaEstao, ocupado, aoAdicionar }: Prop
       })}
     </ul>
   )
-}
-
-/** O valor só muda depois de um tempo sem digitar (a busca não vai à API a cada letra). */
-function useComAtraso(valor: string, ms: number) {
-  const [atrasado, setAtrasado] = useState(valor)
-  useEffect(() => {
-    const espera = setTimeout(() => setAtrasado(valor), ms)
-    return () => clearTimeout(espera)
-  }, [valor, ms])
-  return atrasado
 }
 
 function mensagemDoErro(erro: Error) {

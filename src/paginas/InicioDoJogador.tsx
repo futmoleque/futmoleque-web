@@ -1,15 +1,18 @@
 import { Link } from 'react-router'
 import type { Perfil } from '../api/cliente.ts'
 import { useMensais, useProximosJogos, type JogoResumo, type MensalResumo } from '../jogos/api.ts'
+import BuscaDePeladas from '../jogos/BuscaDePeladas.tsx'
 import EstadoDaLista from '../jogos/EstadoDaLista.tsx'
 import { dataEHora } from '../jogos/formato.ts'
 import { resumoDosHorarios } from '../jogos/horarios.ts'
 import ListaDeJogos from '../jogos/ListaDeJogos.tsx'
 import PainelDoJogador from '../jogos/PainelDoJogador.tsx'
+import SolicitacoesPendentes from '../jogos/SolicitacoesPendentes.tsx'
 import AbasDosJogos from '../layout/AbasDosJogos.tsx'
 
 /**
- * Home de quem está logado (modelo de 19/12/2026). PC: o painel do jogador à esquerda e, à direita, Mensais e Avulsos
+ * Home de quem está logado (modelo de 19/12/2026). PC: o painel do jogador à esquerda e, à direita, a busca de
+ * peladas (com as solicitações pendentes, para os admins), Mensais e Avulsos
  * lado a lado e as Próximas peladas na largura toda, sem rolar a página (só as listas rolam). Celular: a faixa do jogador,
  * as abas e as seções uma abaixo da outra. Com alguma pelada marcada, as Próximas peladas vêm primeiro.
  */
@@ -28,6 +31,10 @@ export default function InicioDoJogador({ perfil }: { perfil: Perfil }) {
         <PainelDoJogador perfil={perfil} />
         <AbasDosJogos className="abas--home" />
         <div className={comPelada ? 'home__jogos home__jogos--peladas-primeiro' : 'home__jogos'}>
+          <div className="home__busca">
+            <BuscaDePeladas />
+            <SolicitacoesPendentes />
+          </div>
           {comPelada ? [daProximas, ...doGrupo] : [...doGrupo, daProximas]}
         </div>
       </div>

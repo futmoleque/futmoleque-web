@@ -1,7 +1,9 @@
 import { Link } from 'react-router'
 import { useProximosJogos } from '../jogos/api.ts'
+import BuscaDePeladas from '../jogos/BuscaDePeladas.tsx'
 import EstadoDaLista from '../jogos/EstadoDaLista.tsx'
 import ListaDeJogos from '../jogos/ListaDeJogos.tsx'
+import SolicitacoesPendentes from '../jogos/SolicitacoesPendentes.tsx'
 
 /** Todas as próximas peladas ("Ver todas" da home e "Jogos" da barra de baixo). */
 export default function Jogos() {
@@ -22,6 +24,8 @@ export default function Jogos() {
           </Link>
         </div>
       </header>
+      <BuscaDePeladas />
+      <SolicitacoesPendentes />
       <section className="cartao secao-da-home secao-da-home--proximas" aria-label="Próximas peladas">
         <EstadoDaLista
           consulta={proximos}
