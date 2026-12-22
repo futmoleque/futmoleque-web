@@ -78,6 +78,7 @@ describe('súmula ao vivo', () => {
     expect(valorDe('Gols de Ana')).toBe('2')
     expect(valorDe('Defesas de Bruno')).toBe('30')
     expect(totais()).toEqual(['2', '1', '30', '0'])
+    expect([...screen.getByLabelText('Totais do jogo').querySelectorAll('dt')].map((nome) => nome.textContent)).toEqual(['Gols', 'Assist.', 'Def.', 'Des.'])
     // Na espera e "não vou" ficam fora da súmula.
     expect(screen.queryByRole('group', { name: 'Gols de Caio' })).toBeNull()
     expect(screen.queryByRole('group', { name: 'Gols de Edu' })).toBeNull()

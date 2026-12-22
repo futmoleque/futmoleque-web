@@ -19,8 +19,9 @@
 
 .totais-do-jogo > div {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: center;
-  justify-items: center;
+  text-align: center;
   gap: 0.25rem;
   padding: 0.625rem 0.125rem;
   background: var(--superficie-escura);
@@ -28,8 +29,12 @@
 }
 
 .totais-do-jogo dt {
-  font-size: clamp(0.5625rem, 2.6vw, 0.6875rem);
+  font-size: 0.75rem;
   color: var(--texto-suave);
+}
+
+.totais-do-jogo abbr {
+  text-decoration: none;
 }
 
 .totais-do-jogo dd {
