@@ -165,6 +165,7 @@
 
 .lista-de-membros__itens {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.375rem;
   max-height: clamp(6rem, 22vh, 14rem);
   margin: 0;
@@ -182,6 +183,12 @@
   gap: clamp(0.75rem, 2vh, 1.25rem);
   max-width: 88rem;
   padding-block: clamp(0.75rem, 2.5vh, 1.5rem);
+}
+
+/* Nome, local e dias são texto livre: uma palavra comprida quebra em vez de alargar o cartão. */
+.pagina-do-mensal__cabeca,
+.proximo-jogo {
+  overflow-wrap: anywhere;
 }
 
 .pagina-do-mensal__cabeca {
@@ -203,6 +210,7 @@
 .pagina-do-mensal__titulo {
   grid-area: titulo;
   display: grid;
+  min-width: 0;
   gap: 0.125rem;
 }
 
@@ -466,6 +474,17 @@
 
   .proximo-jogo__acoes {
     justify-items: start;
+  }
+}
+
+/* Celular bem estreito: o nome do jogo em cima, hora e minuto embaixo na largura toda. */
+@media (max-width: 22rem) {
+  .linha-de-horario {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .linha-de-horario .campo-horario__partes {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   }
 }
 
