@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router'
 import Escudo from '../componentes/Escudo.tsx'
 import Icone from '../componentes/Icone.tsx'
 import { useMensal, type JogoResumo, type Mensal } from '../jogos/api.ts'
+import ChaveDaMinhaPresenca from '../jogos/ChaveDaMinhaPresenca.tsx'
 import CompartilharPelada from '../jogos/CompartilharPelada.tsx'
 import { emReais, formatoDoJogo } from '../jogos/detalhes.ts'
 import { divulgacaoDoProximoJogo, linkDoJogo } from '../jogos/divulgacao.ts'
@@ -9,7 +10,6 @@ import { dataEHora, horario, rotuloDaDuracao } from '../jogos/formato.ts'
 import { diasNoPlural, resumoDosHorarios } from '../jogos/horarios.ts'
 import ListaDeJogos from '../jogos/ListaDeJogos.tsx'
 import MensalistasDoMensal from '../jogos/MensalistasDoMensal.tsx'
-import PresencaRapida from '../jogos/PresencaRapida.tsx'
 import { RelogioCompacto } from '../jogos/RelogioDoJogo.tsx'
 import { useRelogioDoJogo } from '../jogos/useRelogioDoJogo.ts'
 import { ComMensal } from './PassosDoMensal.tsx'
@@ -102,7 +102,7 @@ function ConteudoDoMensal({ mensal }: { mensal: Mensal }) {
 
 /**
  * O próximo jogo em destaque: data, horário e local, o relógio no dia do jogo, as vagas (número neutro),
- * a presença (até o início, só pela PresencaRapida, sem selo repetindo o estado) e compartilhar.
+ * a presença (até o início, pela chave, sem selo repetindo o estado) e compartilhar.
  */
 function ProximoJogo({ jogo, mensal }: { jogo: JogoResumo; mensal: Mensal }) {
   const relogio = useRelogioDoJogo(jogo)
@@ -121,7 +121,7 @@ function ProximoJogo({ jogo, mensal }: { jogo: JogoResumo; mensal: Mensal }) {
         </span>
       </div>
       <div className="proximo-jogo__acoes">
-        {aberto && <PresencaRapida jogo={jogo} />}
+        {aberto && <ChaveDaMinhaPresenca jogo={jogo} />}
         {relogio.fase !== 'cancelado' && <CompartilharPelada divulgacao={divulgacaoDoProximoJogo(mensal, jogo)} link={linkDoJogo(jogo.id)} />}
         <Link to={`/jogos/${jogo.id}`} className="acao-dourada">
           Ver detalhes →

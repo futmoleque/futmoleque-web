@@ -1,31 +1,49 @@
-import { Link, NavLink, Outlet } from 'react-router'
+import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { usePerfil } from '../sessao/sessao.ts'
 import Escudo from '../componentes/Escudo.tsx'
+import Icone from '../componentes/Icone.tsx'
 import AbasDosJogos from './AbasDosJogos.tsx'
 import BarraInferior from './BarraInferior.tsx'
+import { useVoltar } from './historico.ts'
 import MenuDoUsuario from './MenuDoUsuario.tsx'
 import { itensDoMenuLateral } from './itensDoMenuLateral.ts'
 import MenuLateral from './MenuLateral.tsx'
+import { tituloDaTela } from './telas.ts'
 
 /**
  * Topo de ponta a ponta: escudo e marca no canto esquerdo (levam ao início) e, no direito,
  * o menu do usuário (logado) ou Entrar e Criar conta. Com o cadastro completo, o topo ganha as abas
  * no centro (PC) e o celular ganha a barra de baixo.
+ * Em toda tela menos o início há o Voltar: no PC ao lado da marca; no celular a seta no canto esquerdo,
+ * com o título da tela no centro (o padrão da barra de navegação do iOS e do Android).
  * Abaixo do escudo fica o menu lateral da área logada, que só aparece quando tiver itens.
  */
 export default function Layout() {
   const perfil = usePerfil().data
   const comLateral = Boolean(perfil) && itensDoMenuLateral.length > 0
   const completo = Boolean(perfil?.cadastroCompleto)
+  const caminho = useLocation().pathname
+  const voltar = useVoltar()
+  // O início é a primeira tela; no passo 1 do primeiro cadastro também não há para onde voltar (trava do cadastro).
+  const comVoltar = caminho !== '/' && !(caminho === '/cadastro/dados' && !completo)
 
   return (
     <div className={completo ? 'layout layout--jogador' : 'layout'}>
-      <header className="topo">
+      <header className={comVoltar ? 'topo topo--interno' : 'topo'}>
         <div className="topo__barra">
-          <Link to="/" className="marca">
-            <Escudo className="marca__escudo" />
-            FutMoleque
-          </Link>
+          <div className="topo__esquerda">
+            <Link to="/" className="marca">
+              <Escudo className="marca__escudo" />
+              FutMoleque
+            </Link>
+            {comVoltar && (
+              <button type="button" className="voltar" aria-label="Voltar para a tela anterior" onClick={voltar}>
+                <Icone nome="voltar" />
+                <span className="voltar__texto">Voltar</span>
+              </button>
+            )}
+          </div>
+          {comVoltar && <span className="topo__titulo">{tituloDaTela(caminho)}</span>}
           {completo && <AbasDosJogos className="abas--topo" />}
           {perfil ? (
             <div className="topo__direita">

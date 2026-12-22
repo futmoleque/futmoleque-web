@@ -9,6 +9,7 @@ type Resposta = { status: number; corpo?: unknown; cabecalhos?: Record<string, s
 afterEach(() => {
   cleanup()
   localStorage.clear()
+  sessionStorage.clear()
   vi.unstubAllGlobals()
   vi.useRealTimers()
 })

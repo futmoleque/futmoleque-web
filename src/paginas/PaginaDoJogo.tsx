@@ -5,6 +5,7 @@ import Icone from '../componentes/Icone.tsx'
 import AcoesDoAdmin from '../jogos/AcoesDoAdmin.tsx'
 import { abaDoPosJogo, fechaAs } from '../jogos/avaliacao.ts'
 import AvaliacaoDoJogo from '../jogos/AvaliacaoDoJogo.tsx'
+import ChaveDaMinhaPresenca from '../jogos/ChaveDaMinhaPresenca.tsx'
 import { useJogo, type Jogo } from '../jogos/api.ts'
 import CompartilharPelada from '../jogos/CompartilharPelada.tsx'
 import EncerrarPartida from '../jogos/EncerrarPartida.tsx'
@@ -13,7 +14,6 @@ import { divulgacaoDoJogo, linkDoJogo, textoDaLista } from '../jogos/divulgacao.
 import EstatisticasDoJogo from '../jogos/EstatisticasDoJogo.tsx'
 import { partesDe } from '../jogos/formato.ts'
 import JogadoresDoJogo from '../jogos/JogadoresDoJogo.tsx'
-import PresencaNoJogo from '../jogos/PresencaNoJogo.tsx'
 import ResultadosDoJogo from '../jogos/ResultadosDoJogo.tsx'
 import type { EstadoDoRelogio } from '../jogos/relogio.ts'
 import { RelogioDoJogo } from '../jogos/RelogioDoJogo.tsx'
@@ -140,7 +140,7 @@ function InfoDoJogo({ jogo, relogio, aberto, verJogadores, verPosJogo }: PropsDa
           <AvisoDaAvaliacao avaliacao={jogo.avaliacao} abrir={verPosJogo} />
           {aberto && (
             <>
-              <PresencaNoJogo jogo={jogo} confirmados={grupos.confirmados.length} />
+              <ChaveDaMinhaPresenca jogo={jogo} lotacao={`${grupos.confirmados.length} de ${jogo.dados.vagas} vagas preenchidas`} />
               {jogo.souAdministrador && <AcoesDoAdmin jogo={jogo} />}
             </>
           )}
